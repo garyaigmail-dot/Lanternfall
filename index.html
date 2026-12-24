@@ -100,7 +100,15 @@ kbd{font:inherit;padding:0 calc(var(--p)*3);color:var(--text);background:#4a3020
 .card:disabled .nm,.card:disabled .st,.card:disabled .cat{color:#8a8298}
 .card:disabled .pic{filter:brightness(.4)}
 .card.done .st{color:#8fe39a}
-.perk{padding-top:calc(var(--p)*7)}
+.card.perk{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:calc(var(--p)*7);row-gap:calc(var(--p)*1);align-items:start;justify-items:start;text-align:left;padding:calc(var(--p)*7) calc(var(--p)*6) calc(var(--p)*4)}
+.board.shrine{gap:calc(var(--p)*5);margin-bottom:calc(var(--p)*1);padding-top:calc(var(--p)*19);padding-bottom:calc(var(--p)*5)}
+.shrine .cards{gap:calc(var(--p)*7) calc(var(--p)*9)}
+.shrine .mbtn{padding-top:calc(var(--p)*4);padding-bottom:calc(var(--p)*4)}
+.perk .ico{grid-row:1/4;align-self:center}
+.perk .buy{display:flex;align-items:center;gap:calc(var(--p)*6)}
+.mbtn[hidden]{display:none}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--p)*9);width:100%}
+.tabs .mbtn{justify-content:center;text-align:center;width:auto}
 .pips{display:flex;gap:calc(var(--p)*2)}
 .pips i{width:calc(var(--p)*7);height:calc(var(--p)*7);background:#1a1628;box-shadow:inset 0 0 0 calc(var(--p)*1) #6a6284}
 .pips i.on{background:linear-gradient(135deg,#fff0c0 0 30%,#ff9a3a 30% 65%,#c9402a 65%);box-shadow:none}
@@ -199,11 +207,11 @@ body.has-touch .touch{display:block}
     </div>
 
     <div class="overlay" id="ovShrine" hidden>
-      <div class="board">
+      <div class="board shrine">
         <h2 class="ribbon">Lantern Shrine</h2>
-        <p class="eyebrow"><span id="shrineEmbers">0</span> embers to spend</p>
-        <div class="cards" id="perkCards"></div>
-        <p class="hint">Embers come from rooms cleared and bosses beaten. Upgrades last forever.</p>
+        <p class="eyebrow"><span id="shrineEmbers">0</span> embers to spend. Upgrades last forever</p>
+        <div class="tabs" id="perkTabs"><button class="mbtn" type="button">Might</button><button class="mbtn" type="button">Guard</button><button class="mbtn" type="button">Fortune</button></div>
+        <div class="cards two" id="perkCards"></div>
         <button class="mbtn mid1" id="btnShrineBack" type="button">Back to menu</button>
       </div>
     </div>
@@ -213,6 +221,7 @@ body.has-touch .touch{display:block}
         <h2 class="ribbon">Choose a boon</h2>
         <p class="eyebrow" id="upEyebrow">Hall cleared</p>
         <div class="cards" id="cards"></div>
+        <button class="mbtn mid1" id="btnRedraw" type="button" hidden>Draw again</button>
         <div class="build" id="build"></div>
       </div>
     </div>
@@ -1438,12 +1447,29 @@ checkUnlocks();
 meta.embers=meta.embers||0;meta.perks=meta.perks||{};
 if(meta.perks.wick){meta.embers+=[0,12,36][meta.perks.wick]||0;delete meta.perks.wick;saveMeta();}
 const PERKS=[
-  {id:'hp',name:'Stout heart',desc:'+1 max health',cost:[15,30]},
-  {id:'edge',name:'Keen edge',desc:'+7% damage',cost:[10,20,35]},
-  {id:'feet',name:'Sure feet',desc:'+4% move speed',cost:[10,20,30]},
-  {id:'purse',name:'Deep pockets',desc:'Start with 25 more gold',cost:[8,15,25]},
-  {id:'revive',name:'Last ember',desc:'Rise once per run',cost:[60]}
+  {id:'edge',cat:0,name:'Keen edge',desc:'+7% damage',cost:[10,20,35]},
+  {id:'swift',cat:0,name:'Quick hands',desc:'Attack 4% faster',cost:[12,25,40]},
+  {id:'crit',cat:0,name:'Sharp eye',desc:'+4% chance of double damage',cost:[12,25,40]},
+  {id:'first',cat:0,name:'First blow',desc:'+20% damage to unhurt foes',cost:[15,30]},
+  {id:'giant',cat:0,name:"Giant's bane",desc:'+6% to elites and bosses',cost:[10,20,30]},
+  {id:'arms',cat:0,name:'Old armoury',desc:'Start with a better weapon',cost:[45]},
+  {id:'hp',cat:1,name:'Stout heart',desc:'+1 max health',cost:[15,30]},
+  {id:'feet',cat:1,name:'Sure feet',desc:'+4% move speed',cost:[10,20,30]},
+  {id:'dash',cat:1,name:'Light step',desc:'Dashes return 10% faster',cost:[10,20,30]},
+  {id:'nerves',cat:1,name:'Steady nerves',desc:'Safe 15% longer after a hit',cost:[20,40]},
+  {id:'rest',cat:1,name:'Warm hearth',desc:'Bosses and fires heal 1 more',cost:[15,35]},
+  {id:'revive',cat:1,name:'Last ember',desc:'Rise once per run',cost:[60]},
+  {id:'purse',cat:2,name:'Deep pockets',desc:'Start with 25 more gold',cost:[8,15,25]},
+  {id:'haggle',cat:2,name:'Good name',desc:'Prices are 6% lower',cost:[10,20,30]},
+  {id:'redraw',cat:2,name:'Second thoughts',desc:'Redraw boons once per run',cost:[25,50]},
+  {id:'relic',cat:2,name:'Heirloom',desc:'Start with a random relic',cost:[50]},
+  {id:'keeper',cat:2,name:'Ember keeper',desc:'Earn 10% more embers',cost:[15,30,50]},
+  {id:'luck',cat:2,name:'Kind fate',desc:'Legendaries are 25% likelier',cost:[30,60]}
 ];
+let perkTab=0;
+/* what the shrine gave the player whose turn it is */
+const boon=id=>(G.seats[G.cur].boons||{})[id]||0;
+const armsOf=cls=>{const w=WEAPONS[CLASSES[cls].weapon];return Object.keys(WEAPONS).find(k=>WEAPONS[k].fam===w.fam&&WEAPONS[k].tier===1);};
 const perk=id=>meta.perks[id]||0;
 function buyPerk(k){
   const n=perk(k.id);
@@ -1454,15 +1480,17 @@ function buyPerk(k){
 function fillShrine(){
   $('shrineEmbers').textContent=meta.embers;
   const box=$('perkCards');const at=[...box.children].indexOf(document.activeElement);box.innerHTML='';
+  [...$('perkTabs').children].forEach((b,i)=>{b.classList.toggle('primary',i===perkTab);b.setAttribute('aria-pressed',i===perkTab);});
   for(const k of PERKS){
+    if(k.cat!==perkTab)continue;
     const n=perk(k.id),full=n>=k.cost.length;
-    const b=document.createElement('button');b.type='button';b.className='card perk';
+    const b=document.createElement('button');b.type='button';b.className='card perk '+['c-Offense','c-Vitality','c-Defense'][k.cat];
     b.disabled=full||meta.embers<k.cost[n];
     const mk=(c,t)=>{const e=document.createElement('span');e.className=c;e.textContent=t;b.appendChild(e);};
-    b.classList.toggle('done',full);b.appendChild(icoEl(k.id==='edge'?weaponSpr(CLASSES.knight.weapon,-Math.PI/4):iconSpr(...PERKI[k.id])));
+    b.classList.toggle('done',full);b.appendChild(icoEl(k.id==='edge'||k.id==='arms'?weaponSpr(k.id==='edge'?'sword':'warhammer',-Math.PI/4):iconSpr(...PERKI[k.id])));
     mk('nm',k.name);mk('ds',k.desc);
-    const pips=document.createElement('span');pips.className='pips';pips.setAttribute('aria-label',n+' of '+k.cost.length);for(let i=0;i<k.cost.length;i++){const q=document.createElement('i');if(i<n)q.className='on';pips.appendChild(q);}b.appendChild(pips);
-    mk('st',(full?'Complete':k.cost[n]+' embers'));
+    const pips=document.createElement('span');pips.className='pips';pips.setAttribute('aria-label',n+' of '+k.cost.length);for(let i=0;i<k.cost.length;i++){const q=document.createElement('i');if(i<n)q.className='on';pips.appendChild(q);}
+    const row=document.createElement('span'),st=document.createElement('span');row.className='buy';st.className='st';st.textContent=full?'Complete':k.cost[n]+' embers';row.append(pips,st);b.appendChild(row);
     b.addEventListener('click',()=>buyPerk(k));box.appendChild(b);
   }
   if(at>=0){const c=box.children[at];(c.disabled?$('btnShrineBack'):c).focus({preventScroll:true});}
@@ -1472,6 +1500,11 @@ function applyPerks(mate){
   q.maxHp+=perk('hp');q.hp=q.maxHp;
   q.dmgMul*=1+0.07*perk('edge');q.speed*=1+0.04*perk('feet');
   G.gold+=25*perk('purse');G.revive=perk('revive');
+  q.atkMul*=1-0.04*perk('swift');q.critAdd+=0.04*perk('crit');q.dashRecharge*=1-0.1*perk('dash');
+  if(perk('arms'))q.weapon=armsOf(q.cls);
+  const s=G.seats[G.cur];s.boons={};for(const k of PERKS)s.boons[k.id]=perk(k.id);
+  s.redraws=perk('redraw');
+  if(perk('relic')){const id=pickRelic();G.relics[id]=true;if(id==='boots')q.dashSpeed*=1.25;}
   recalc(q);
 }
 
@@ -1605,7 +1638,6 @@ const UPS=[
   {id:'after',cat:'Offense',name:'Aftershock',desc:'A second shockwave follows each slam.',max:2,only:['hammer'],apply:()=>{}},
   {id:'daze',cat:'Offense',name:'Concussion',desc:'Slams have a 30% chance to stun.',max:2,only:['hammer'],apply:()=>{}},
   {id:'fissure',cat:'Offense',name:'Fissure',desc:'Slams send a shockwave racing forward.',max:2,only:['hammer'],apply:()=>{}},
-  {id:'pull',cat:'Offense',name:'Undertow',desc:'Slams drag nearby foes into the blow.',max:1,only:['hammer'],apply:()=>{}},
   {id:'breaker',cat:'Offense',name:'Bonebreaker',desc:'+40% slam damage against elites and bosses.',max:2,only:['hammer'],apply:()=>{}},
   {id:'molten',cat:'Offense',name:'Molten head',desc:'Slams have a 25% chance to set foes alight.',max:2,only:['hammer'],apply:()=>{}},
   {id:'rampage',cat:'Offense',name:'Rampage',desc:'Kills speed up your hammer for a few seconds.',max:2,only:['hammer'],apply:()=>{}},
@@ -1616,7 +1648,7 @@ const UPS=[
   {id:'charge',cat:'Offense',name:'Overcharge',desc:'Every 5th cast hurls a huge bolt for triple damage.',max:2,only:['staff'],apply:()=>{}},
   {id:'swift',cat:'Offense',name:'Swift bolts',desc:'Bolts fly 25% faster and hit 10% harder.',max:3,only:['staff'],apply:()=>{}},
   {id:'chaos',cat:'Offense',name:'Wild magic',desc:'Bolts may burn, chill, poison or shock.',max:2,only:['staff'],apply:()=>{}},
-  {id:'nova',cat:'Mobility',name:'Blink nova',desc:'Dashing releases a ring of bolts.',max:2,only:['staff'],apply:()=>{}},
+  {id:'nova',cat:'Mobility',name:'Blink nova',desc:'Dashing releases a few small bolts.',max:2,only:['staff'],apply:()=>{}},
   {id:'orb',cat:'Offense',name:'Familiar',desc:'A floating orb shoots foes on its own.',max:2,only:['staff'],apply:()=>{}},
   {id:'greed',cat:'Defense',name:'Cutpurse',desc:'Find 25% more gold.',max:3,apply:()=>{}},
   {id:'heart',cat:'Vitality',name:'Iron heart',desc:'+1 max health and heal 1.',max:5,apply:p=>{p.maxHp++;heal(1);}},
@@ -1652,6 +1684,8 @@ const upLv=id=>(G&&G.ups&&G.ups[id])||0;
 /* extra damage from upgrades that depend on the target */
 function hitDmg(e,d){
   const p=G.player,big=e.type==='boss'||e.elite||e.mini;
+  if(big)d*=1+0.06*boon('giant');
+  if(e.hp>=e.maxHp)d*=1+0.2*boon('first');
   if(big&&upLv('breaker'))d*=1+0.4*upLv('breaker');
   if(upLv('vigor')&&p.hp>=p.maxHp)d*=1+0.35*upLv('vigor');
   if(upLv('finish')&&e.hp<=e.maxHp*0.35)d=e.type==='boss'?d*1.25:Math.max(d,e.hp+1);
@@ -1703,7 +1737,7 @@ function equip(id){
   ownBanner({t:1.5,max:1.5,title:w.name,sub:'Equipped'});
 }
 function makeShop(){
-  const pm=(1+0.05*(G.room-1))*D.price*(G.relics.haggle?0.75:1),pr=v=>Math.round(v*pm/5)*5;
+  const pm=(1+0.05*(G.room-1))*D.price*(G.relics.haggle?0.75:1)*(1-0.06*boon('haggle')),pr=v=>Math.round(v*pm/5)*5;
   const items=[{kind:'heal',price:pr(20),name:'Healing draught',desc:'Restore 2 health'}];
   const tier=clamp(1+Math.floor(G.room/5)+(Math.random()<0.3?1:0),1,3);
   const wid=pickWeapon(tier);
@@ -1912,7 +1946,7 @@ function pickRelic(){const l=RELICS.filter(r=>!r.leg&&!G.relics[r.id]);return l.
 function pickSpell(){const l=Object.keys(SPELLS).filter(k=>!SPELLS[k].leg&&(!G.spell||G.spell.id!==k));return l[ri(0,l.length-1)];}
 /* Legendaries only come from a few hard sources, each with a slim chance. */
 function rollLegendary(chance,x,y){
-  if(Math.random()>=chance*(G.worn?2:1))return false;
+  if(Math.random()>=chance*(G.worn?2:1)*(1+0.25*boon('luck')))return false;
   const fam=famOf(),onFloor=id=>G.pickups.some(k=>k.id===id);
   const pool=[];
   for(const id in WEAPONS)if(WEAPONS[id].leg&&WEAPONS[id].fam===fam&&G.player.weapon!==id&&!onFloor(id))pool.push({kind:'weapon',id});
@@ -2997,10 +3031,10 @@ function setupSpecial(){
 }
 /* campfire, altar and forge: each player gets an own set of offers */
 function stockSpecial(){
-  const pm=(1+0.05*(G.room-1))*D.price*(G.relics.haggle?0.75:1),pr=v=>Math.round(v*pm/5)*5;
+  const pm=(1+0.05*(G.room-1))*D.price*(G.relics.haggle?0.75:1)*(1-0.06*boon('haggle')),pr=v=>Math.round(v*pm/5)*5;
   const p=G.player,items=[];
   if(G.node==='rest'){
-    items.push({kind:'rest',id:'fire',name:'Rest by the fire',desc:'Restore 40% of your health',price:0,group:'r',ico:'fire'});
+    items.push({kind:'rest',id:'fire',name:'Rest by the fire',desc:'Restore 40% of your health'+(boon('rest')?' and '+boon('rest')+' more':''),price:0,group:'r',ico:'fire'});
     items.push({kind:'rest',id:'whet',name:'Sharpen your weapon',desc:'+8% damage for the rest of the run',price:0,group:'r',ico:'whet'});
   }else if(G.node==='altar'){
     const rid=pickRelic();
@@ -3079,7 +3113,7 @@ function applyNode(s){
   if(s.id==='vweapon'){equip(s.wid);return;}
   if(s.id==='vheal'){p.maxHp++;p.hp=p.maxHp;txt(p.x,p.y-30,'Fully restored','#7fe3a8');return;}
   if(s.id==='vgold'){G.gold+=150;txt(p.x,p.y-30,'+150 gold','#ffd76a');return;}
-  if(s.id==='fire'){heal(Math.ceil(p.maxHp*0.4));sfx('pick');}
+  if(s.id==='fire'){heal(Math.ceil(p.maxHp*0.4)+boon('rest'));sfx('pick');}
   else if(s.id==='whet'){p.dmgMul*=(s.kind==='rest'?1.08:1.1);recalc(p);txt(p.x,p.y-30,'Sharper','#ffd76a');}
   else if(s.id==='blood'){p.hp-=2;G.flash=0.3;giveRelic(s.rid);}
   else if(s.id==='bloodgold'){p.hp-=2;G.flash=0.3;G.gold+=100;txt(p.x,p.y-30,'+100 gold','#ffd76a');}
@@ -3125,17 +3159,12 @@ function slam(){
   G.slashFlip=!G.slashFlip;
   const R=p.range+12,at=reachTo(p.x,p.y,p.x+Math.cos(a)*36,p.y+Math.sin(a)*36),cx=at.x,cy=at.y;
   G.slashes.push({x:cx,y:cy,a,t:0,dur:0.34,range:R,arc:1.3,flip:G.slashFlip,slam:true});
-  if(upLv('pull'))for(const e of G.enemies){
-    if(e.dead||e.spawnT>0||e.type==='boss')continue;
-    const d=Math.hypot(cx-e.x,cy-e.y);
-    if(d<R*1.9&&d>8&&seesEnt(cx,cy,e)){const m=Math.min(d-8,55);moveEnt(e,(cx-e.x)/d*m,0);moveEnt(e,0,(cy-e.y)/d*m);}
-  }
   for(const e of G.enemies){
     if(e.dead||e.spawnT>0)continue;
     const dx=e.x-cx,dy=e.y-cy,d=Math.hypot(dx,dy);
     if(d>R+e.r||!seesEnt(cx,cy,e))continue;
     const r=rollDmg();
-    damageEnemy(e,hitDmg(e,r.dmg),Math.atan2(dy,dx),r.crit,false,!!upLv('pull'));
+    damageEnemy(e,hitDmg(e,r.dmg),Math.atan2(dy,dx),r.crit);
     weaponStatus(e);
     if(!e.dead&&e.type!=='boss'&&Math.random()<0.3*upLv('daze'))e.fx.shock=0.9;
     if(Math.random()<0.25*upLv('molten'))addStatus(e,'burn');
@@ -3316,7 +3345,7 @@ function hurtPlayer(n,fx,fy){
   }
   // blows get heavier with depth; attacks that already cost 2 hearts don't stack with the first step
   if(G.room>=D.dmgRoom)n=Math.max(n,2+Math.floor((G.room-D.dmgRoom)/6));
-  p.hp-=n;p.inv=1.0*D.inv;G.flash=0.35;G.shake=Math.max(G.shake,9);G.hitstop=0.07;
+  p.hp-=n;p.inv=D.inv*(1+0.15*boon('nerves'));G.flash=0.35;G.shake=Math.max(G.shake,9);G.hitstop=0.07;
   sfx('hurt');
   const a=Math.atan2(p.y-fy,p.x-fx);
   shove(p,Math.cos(a)*16,Math.sin(a)*16);
@@ -4488,7 +4517,7 @@ function updatePlayer(dt){
       p.inv=Math.max(p.inv,0.28);
       p.dashId++;
       if(upLv('riposte'))p.ripT=1.5;
-      if(upLv('nova')&&!guest){const k=4+4*upLv('nova');for(let i=0;i<k;i++)boltAt(i*TAU/k,p.dmg*0.8,false,420,6+p.boltAdd,false);}
+      if(upLv('nova')&&!guest){const k=2+2*upLv('nova');for(let i=0;i<k;i++){boltAt(i*TAU/k,p.dmg*0.9,false,420,5,false);Object.assign(G.shots[G.shots.length-1],{life:0.5,pierce:false,seek:0,bounce:0,boom:0});}} // plain small bolts: with the staff's own upgrades on them a dash cleared the room
       if(far)NET.hush++;
       sfx('dash');
       burst(p.x,p.y+8,'#bfe3ff',8,120,0.3,4);
@@ -4734,7 +4763,7 @@ function goBack(){
 function completeRoom(){
   if(isSpec()){G.score+=25*G.room;sfx('door');startRoom();return;}
   G.score+=50*G.room;
-  if(G.room%5===0)eachSeat(()=>heal(D.bossHeal));
+  if(G.room%5===0)eachSeat(()=>heal(D.bossHeal+boon('rest')));
   sfx('door');
   showUpgrade();
 }
@@ -4947,8 +4976,9 @@ function showUpgrade(){
   eachSeat(()=>{rollPicks();G.seats[G.cur].ready=false;});
   fillUpgrade();
 }
-function rollPicks(){
-  const pool=UPS.filter(eligible);
+function rollPicks(old){
+  let pool=UPS.filter(eligible);
+  if(old){const l=pool.filter(u=>!old.includes(u));if(l.length>=3)pool=l;}
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
   const picks=pool.slice(0,3);
   /* always show at least one upgrade made for this class, if any are left */
@@ -4982,7 +5012,16 @@ function fillUpgrade(){
     const s=document.createElement('span');s.className='chip';s.textContent=u.name+(n>1?' x'+n:'');
     bd.appendChild(s);
   }
+  const n=G.seats[G.cur].redraws||0;$('btnRedraw').hidden=!n;$('btnRedraw').disabled=false;$('btnRedraw').textContent='Draw again: '+n+' left';
   showOv('up');
+}
+/* shrine: Second thoughts */
+function redraw(){
+  const s=G.seats[G.cur];
+  if(state!=='upgrade'||s.ready||!(s.redraws>0))return;
+  if(NET.guest){const b=$('btnRedraw');if(!b.disabled){b.disabled=true;NET.redraw();}return;}
+  s.redraws--;rollPicks(G.picks);
+  if(G.cur===ME){sfx('pick');fillUpgrade();}
 }
 function choose(i){
   if(state!=='upgrade'||!G.picks[i]||G.seats[G.cur].ready)return;
@@ -5004,11 +5043,11 @@ function goOn(){
   if(state==='pause')pausedFrom='play';
   else{state='play';showOv(null);}
 }
-function waitUp(i){$('upEyebrow').textContent='Waiting for your partner';[...$('cards').children].forEach((b,j)=>{b.disabled=j!==i;});}
+function waitUp(i){$('btnRedraw').hidden=true;$('upEyebrow').textContent='Waiting for your partner';[...$('cards').children].forEach((b,j)=>{b.disabled=j!==i;});}
 function recordRun(){
   const top=Math.max(G.maxRoom||0,G.room);
   meta.runs++;meta.bestRoom=Math.max(meta.bestRoom,top);
-  G.earned=Math.floor(((top-1)+(G.worn?Math.max(0,top-25):0)+4*(G.bossKills||0)+(G.bonus||0))*(D.id==='nightmare'?1.5:1));
+  G.earned=Math.floor(((top-1)+(G.worn?Math.max(0,top-25):0)+4*(G.bossKills||0)+(G.bonus||0))*(D.id==='nightmare'?1.5:1)*(1+0.1*perk('keeper')));
   meta.embers+=G.earned;saveMeta();
   if(G.score>best.score)best.score=G.score;
   if(top>best.room)best.room=top;
@@ -5044,7 +5083,7 @@ function openClass(){
     const ds=document.createElement('span');ds.className='ds';ds.textContent=C.desc;
     const lk=document.createElement('span');lk.className='lock';
     if(!open)lk.textContent='LOCKED. '+C.unlock+'. Bosses: '+Math.min(meta.bosses,UNLOCK_AT[id])+'/'+UNLOCK_AT[id];
-    const st=document.createElement('span');st.className='st';st.textContent='Health '+(Math.max(3,C.hp+D.hpAdj)+perk('hp'))+', '+WEAPONS[C.weapon].name;
+    const st=document.createElement('span');st.className='st';st.textContent='Health '+(Math.max(3,C.hp+D.hpAdj)+perk('hp'))+', '+WEAPONS[perk('arms')?armsOf(id):C.weapon].name;
     const key=document.createElement('span');key.className='key';key.textContent=String(i+1);
     const pc=document.createElement('canvas');pc.className='pic';pc.width=40;pc.height=34;pc.dataset.cls=id;pc.setAttribute('aria-hidden','true');
     b.append(pc,cat,nm,ds,st,key);
@@ -5063,7 +5102,7 @@ function icoEl(S,cls){
   return c;
 }
 const catIcon=cat=>cat==='Offense'?weaponSpr(G.player.weapon,-Math.PI/4):cat==='Mobility'?iconSpr('boots','#8fd0ff'):cat==='Vitality'?iconSpr('keepheart','#ff6a8a'):iconSpr('aegis','#b08cff');
-const PERKI={hp:['keepheart','#ff6a8a'],feet:['boots','#8fd0ff'],purse:['lucky','#ffd76a'],revive:['ember','#ff9a3a']};
+const PERKI={swift:['chain','#ffe86a'],crit:['fang','#e8eef8'],first:['judge','#ffd76a'],giant:['rage','#e86a6a'],dash:['feather','#8fd0ff'],nerves:['aegis','#b08cff'],rest:['mend','#7fe3a8'],haggle:['haggle','#e8eef8'],redraw:['gale','#9fe8ff'],relic:['rime','#9fe8ff'],keeper:['meteor','#ff9a3a'],luck:['crown','#ffd76a'],hp:['keepheart','#ff6a8a'],feet:['boots','#8fd0ff'],purse:['lucky','#ffd76a'],revive:['ember','#ff9a3a']};
 function drawPortraits(){
   const n=Math.floor(performance.now()/200)%NFR;
   for(const c of document.querySelectorAll('#classCards .pic')){
@@ -6193,6 +6232,7 @@ window.addEventListener('keydown',e=>{
       if(c==='Digit1'||c==='Numpad1')choose(0);
       else if(c==='Digit2'||c==='Numpad2')choose(1);
       else if(c==='Digit3'||c==='Numpad3')choose(2);
+      else if(c==='KeyR')redraw();
     }
     if((state==='title'&&!$('ovTitle').hidden||state==='dead')&&c==='Enter'&&e.target.tagName!=='BUTTON')openClass();
     if(state==='class'){
@@ -6282,6 +6322,8 @@ $('btnResume').addEventListener('click',resumeGame);
 $('btnPSound').addEventListener('click',toggleMute);
 $('btnShrine').addEventListener('click',openShrine);
 $('btnShrineBack').addEventListener('click',closeShrine);
+[...$('perkTabs').children].forEach((b,i)=>b.addEventListener('click',()=>{perkTab=i;fillShrine();}));
+$('btnRedraw').addEventListener('click',redraw);
 $('btnSettings').addEventListener('click',()=>{fillSettings();sub('menuSet');});
 $('btnSetBack').addEventListener('click',()=>sub(null));
 $('sMusic').addEventListener('click',()=>cycleSet('music',4));
@@ -6307,7 +6349,7 @@ $('btnPause').addEventListener('click',pauseGame);
    has changed since the last time (snap / apply). The two browsers talk straight to each other; the players hand over the
    two codes themselves. Everything between the "online" marks is cut from the claude.ai version. */
 {
-const VER=2,RATE=.048,STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
+const VER=3,RATE=.048,STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
 let pc=null,dc=null,role='',open=false,live=false,run=0,EV=[],shadow=null,nid=0,sinceSnap=0,sinceIn=0,lastRx=0,rtt=.05,echo=null,mine=null,mate=null,beat=0,tries=0;
 const now=()=>performance.now(),num=(v,d)=>Number.isFinite(+v)?+v:d||0;
 const send=m=>{if(open&&dc&&dc.readyState==='open')try{dc.send(JSON.stringify(m));}catch(e){}};
@@ -6355,7 +6397,7 @@ function snap(){
   g.grid=grid.join('');g.stopT=G.stopT>0?Math.ceil(G.stopT*5)/5:0;
   const gd=diff(g,sh.g,new Set());if(gd)m.g=gd;
   G.seats.forEach((s,i)=>{
-    const p=diff(s.player,sh.p[i],i?new Set([...OWNK,...PSKIP]):PSKIP),q={gold:s.gold,relics:s.relics,spell:s.spell,ups:s.ups,revive:s.revive,ready:s.ready,vote:s.vote==null?-1:s.vote};
+    const p=diff(s.player,sh.p[i],i?new Set([...OWNK,...PSKIP]):PSKIP),q={gold:s.gold,relics:s.relics,spell:s.spell,ups:s.ups,revive:s.revive,ready:s.ready,vote:s.vote==null?-1:s.vote,redraws:s.redraws||0};
     if(i){q.shop=s.shop;q.picks=s.picks.map(u=>u.id);}
     const d=diff(q,sh.s[i],new Set());
     if(p)(m.p||(m.p={}))[i]=p;
@@ -6469,7 +6511,7 @@ function apply(m){
     }
     Object.assign(s.player,ch);
   }
-  for(const i in m.s||{}){const s=G.seats[i],d=m.s[i];if(!s)continue;if(d.picks)d.picks=d.picks.map(pickOf).filter(Boolean);Object.assign(s,d);}
+  for(const i in m.s||{}){const s=G.seats[i],d=m.s[i];if(!s)continue;if(d.picks)d.picks=d.picks.map(pickOf).filter(Boolean);Object.assign(s,d);if(d.picks&&+i===ME&&state==='upgrade'&&m.st==='upgrade'&&!s.ready){sfx('pick');fillUpgrade();}}
   for(const e of m.ev||[])happen(e);
   if(m.st!==state)turn(m.st);
   else if(state==='crown')crownNote();
@@ -6539,6 +6581,7 @@ NET.swing=(p,S)=>{
   }else sfx('cast');
 };
 NET.pick=i=>{G.seats[ME].pk=i;send({k:'pick',i,rn:run});};
+NET.redraw=()=>send({k:'redraw',rn:run});
 NET.vote=i=>send({k:'vote',i,rn:run});
 NET.ask=w=>send({k:w});
 function report(){
@@ -6630,6 +6673,7 @@ function got(ev){
   else if(m.k==='cls'){if(Object.hasOwn(CLASSES,m.cls)){mate={cls:m.cls,perks:m.perks&&typeof m.perks==='object'?m.perks:{}};note();tryStart();}}
   else if(m.k==='go'){if(role==='guest')joinRun(m);}
   else if(m.k==='pick'){if(live&&!NET.guest&&m.rn===run&&(state==='upgrade'||(state==='pause'&&pausedFrom==='upgrade')))as(1,()=>takePick(num(m.i)));}
+  else if(m.k==='redraw'){if(live&&!NET.guest&&m.rn===run&&state==='upgrade')as(1,redraw);}
   else if(m.k==='vote'){if(live&&!NET.guest&&m.rn===run)voteCrown(1,Math.max(-1,Math.min(1,Math.round(num(m.i,-1)))));}
   else if(m.k==='pause'){if(live&&!NET.guest)pauseGame();}
   else if(m.k==='resume'){if(live&&!NET.guest)resumeGame();}

@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Lanternfall</title>
-<meta name="claude:search" content="Lanternfall is a pixel-art medieval action roguelike you play in the browser. Fight through a ruined castle room by room, choose boons, buy from merchants and face bosses. Play as a knight first, then unlock a hammer-wielding mercenary and a staff-wielding mage by defeating bosses. It has combo kills, a shrine of permanent upgrades, settings, a main menu set in a castle hall, a pause screen and touch controls.">
+<meta name="claude:search" content="Lanternfall is a pixel-art medieval action roguelike you play in the browser. Fight through a ruined castle room by room, choose boons, buy from merchants and face bosses. Play as a knight first, then unlock a hammer-wielding mercenary and a staff-wielding mage by defeating bosses. It has a shrine of permanent upgrades, settings, a main menu set in a castle hall, a pause screen and touch controls.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -783,7 +783,6 @@ const SFX={
   break:()=>{tone(300,80,0.16,'sawtooth',0.05);tone(120,50,0.2,'square',0.04);},
   slam:()=>{tone(110,35,0.3,'sawtooth',0.1);tone(220,60,0.18,'square',0.04);},
   cast:()=>tone(900,300,0.1,'triangle',0.05),
-  combo:()=>{const n=Math.min(10,(G&&G.combo)||3);tone(360+n*45,520+n*60,0.08,'triangle',0.035);},
   beat:()=>{tone(70,45,0.12,'sine',0.14);setTimeout(()=>tone(60,40,0.12,'sine',0.1),170);}
 };
 const sfx=n=>{if(SFX[n])SFX[n]();};
@@ -814,12 +813,12 @@ checkUnlocks();
 
 /* ---------- lantern shrine: permanent upgrades bought with embers ---------- */
 meta.embers=meta.embers||0;meta.perks=meta.perks||{};
+if(meta.perks.wick){meta.embers+=[0,12,36][meta.perks.wick]||0;delete meta.perks.wick;saveMeta();}
 const PERKS=[
   {id:'hp',name:'Stout heart',desc:'+1 max health',cost:[15,30]},
   {id:'edge',name:'Keen edge',desc:'+7% damage',cost:[10,20,35]},
   {id:'feet',name:'Sure feet',desc:'+4% move speed',cost:[10,20,30]},
   {id:'purse',name:'Deep pockets',desc:'Start with 25 more gold',cost:[8,15,25]},
-  {id:'wick',name:'Trimmed wick',desc:'+8% lantern reach',cost:[12,24]},
   {id:'revive',name:'Last ember',desc:'Rise once per run',cost:[60]}
 ];
 const perk=id=>meta.perks[id]||0;
@@ -847,7 +846,7 @@ function applyPerks(){
   const q=G.player;
   q.maxHp+=perk('hp');q.hp=q.maxHp;
   q.dmgMul*=1+0.07*perk('edge');q.speed*=1+0.04*perk('feet');
-  G.gold+=25*perk('purse');G.wickMul=1+0.08*perk('wick');G.revive=perk('revive');
+  G.gold+=25*perk('purse');G.revive=perk('revive');
   recalc(q);
 }
 
@@ -937,7 +936,7 @@ const UPS=[
   {id:'grip',cat:'Offense',name:"Giant's grip",desc:'Hammer slam damage +35%.',max:3,only:['hammer'],apply:p=>{p.dmgMul*=1.35;}},
   {id:'wide',cat:'Offense',name:'Wide bolts',desc:'Bolts are larger and easier to land.',max:3,only:['staff'],apply:p=>{p.boltAdd+=3;}},
   {id:'heart',cat:'Vitality',name:'Iron heart',desc:'+1 max health and heal 1.',max:5,apply:p=>{p.maxHp++;heal(1);}},
-  {id:'leech',cat:'Vitality',name:'Wick leech',desc:'Heal 1 every few kills.',max:3,apply:p=>{p.leechN=p.leechN?Math.max(3,p.leechN-2):8;p.leechC=0;}},
+  {id:'leech',cat:'Vitality',name:'Leech',desc:'Heal 1 every few kills.',max:3,apply:p=>{p.leechN=p.leechN?Math.max(3,p.leechN-2):8;p.leechC=0;}},
   {id:'fleet',cat:'Mobility',name:'Fleet foot',desc:'Move 12% faster.',max:4,apply:p=>{p.speed*=1.12;}},
   {id:'dashc',cat:'Mobility',name:'Second wind',desc:'+1 dash charge.',max:3,apply:p=>{p.dashMax++;p.dashCharges++;}},
   {id:'slip',cat:'Mobility',name:'Slipstream',desc:'Dash charges recover 25% faster.',max:3,apply:p=>{p.dashRecharge*=0.75;}},
@@ -1091,7 +1090,7 @@ function interact(o){
 function addStatus(e,k){
   if(e.dead||!e.fx)return;
   const fx=e.fx,boss=e.type==='boss';
-  if(!(fx[k]>0)&&!(k==='shock'&&boss))txt(e.x,e.y-e.r-24,STNAME[k],STCOL[k]);
+  if(!(fx[k]>0)&&!(k==='shock'&&boss))burst(e.x,e.y-8,STCOL[k],14,150,0.4,4);
   if(k==='burn'){fx.burn=3;fx.bt=0.4;}
   else if(k==='poison'){fx.poison=4;fx.pt=0.5;}
   else if(k==='chill'){fx.chill=boss?1.5:2.5;}
@@ -1178,7 +1177,6 @@ const RELICS=[
   {id:'rage',name:"Berserker's mark",desc:'+40% damage at half health or less.',col:'#e86a6a'},
   {id:'keg',name:'Powder keg',desc:'Slain enemies sometimes explode.',col:'#ff8a3a'},
   {id:'haggle',name:'Silver tongue',desc:'Merchant prices are 25% lower.',col:'#e8eef8'},
-  {id:'wick',name:'Silver wick',desc:'Your lantern reaches much farther.',col:'#fff0c0'},
   {id:'feather',name:'Phoenix feather',desc:'Cheat death once, then it burns away.',col:'#ff7a4a'},
   {id:'briar',name:'Iron briar',desc:'When you are hit, the nearest foe takes 6 damage.',col:'#8fe36a'}
 ];
@@ -1267,7 +1265,7 @@ function castSpell(){
   const sp=G.spell;
   if(!sp||sp.t>0||state!=='play')return;
   const S=SPELLS[sp.id],p=G.player;
-  sp.t=S.cd;sfx('cast');G.weakT=G.clock;
+  sp.t=S.cd;sfx('cast');
   const live=()=>G.enemies.filter(e=>!e.dead&&e.spawnT<=0);
   if(sp.id==='frostnova'){
     ringFx(p.x,p.y,150,0.5,S.col);
@@ -1560,7 +1558,7 @@ function paintDecor(c){
   const n=ri(9,14);
   for(let i=0;i<n;i++){
     const q=ri(1,COLS-2),r=ri(1,ROWS-2);
-    if(grid[r*COLS+q]!==0)continue;
+    if(grid[r*COLS+q]!==0||(G.broken&&G.broken[r*COLS+q]))continue;
     const x=q*20+ri(4,14),y=r*20+ri(4,14),k=Math.random();
     if(k<0.28)bones(c,x,y);
     else if(k<0.55)rubble(c,x,y);
@@ -1674,7 +1672,14 @@ function paintFeatures(c){
   }
   web(c,20,20,1,1);web(c,460,20,-1,1);web(c,20,280,1,-1);web(c,460,280,-1,-1);
 }
-function paintRoom(){
+// The room art is drawn from a saved seed, so it can be repainted after a pillar breaks without changing.
+function paintRoom(keep){
+  if(!keep){G.paintSeed=(Math.random()*4294967296)>>>0;G.broken={};}
+  const real=Math.random;let a=G.paintSeed;
+  Math.random=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};
+  try{paintLayers();}finally{Math.random=real;}
+}
+function paintLayers(){
   const c=rctx;
   c.clearRect(0,0,LW,LH);
   paintFloor(c);
@@ -1698,10 +1703,10 @@ function txt(x,y,s,col){G.texts.push({x,y,s,col,t:0.7});}
 
 /* ---------- floor themes ---------- */
 const THEMES=[
-  {tint:null,sat:0,dark:0.4,pl:330},
-  {tint:'#aebfb8',sat:0.85,dark:0.4,pl:330},
-  {tint:'#7fa6d0',sat:0.55,dark:0.4,pl:330},
-  {tint:'#6d5f9a',sat:0.8,dark:0.5,pl:300}
+  {tint:null,sat:0,dark:0.16},
+  {tint:'#aebfb8',sat:0.85,dark:0.16},
+  {tint:'#7fa6d0',sat:0.55,dark:0.16},
+  {tint:'#6d5f9a',sat:0.8,dark:0.24}
 ];
 function themeIdx(){return Math.floor((Math.max(G?G.room:1,1)-1)/5)%4;}
 const TH=()=>THEMES[themeIdx()];
@@ -1709,7 +1714,7 @@ function floorCells(){
   const out=[];
   for(let r=2;r<ROWS-2;r++)for(let c=2;c<COLS-2;c++){
     let ok=true;
-    for(let y=-1;y<=1&&ok;y++)for(let x=-1;x<=1;x++)if(grid[(r+y)*COLS+c+x]!==0){ok=false;break;}
+    for(let y=-1;y<=1&&ok;y++)for(let x=-1;x<=1;x++){const i=(r+y)*COLS+c+x;if(grid[i]!==0||(G.broken&&G.broken[i])){ok=false;break;}}
     if(ok)out.push([c,r]);
   }
   return out;
@@ -2151,7 +2156,6 @@ function startRoom(kind){
 
 /* ---------- routes, room modifiers, rest / altar / forge ---------- */
 const MODS={
-  gloom:{name:'Gloom',col:'#9a8ad0',desc:'Darker hall, richer purses',gold:1.4},
   frenzy:{name:'Frenzy',col:'#ff6a5a',desc:'Faster foes, richer purses',gold:1.5},
   spores:{name:'Spores',col:'#8fd06a',desc:'Poison clouds drift through the hall'},
   powder:{name:'Powder',col:'#ffb04a',desc:'Barrels explode when broken'},
@@ -2373,7 +2377,8 @@ function slashBlade(){
     const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);
     if(d>p.range+e.r)continue;
     const ang=Math.atan2(dy,dx);
-    if(Math.abs(angDiff(ang,a))>p.arc+Math.atan2(e.r,Math.max(d,1)))continue;
+    // anything right on top of you is hit whichever way you swing
+    if(d>p.r+e.r+4&&Math.abs(angDiff(ang,a))>p.arc+Math.atan2(e.r,Math.max(d,1)))continue;
     const r=rollDmg();
     damageEnemy(e,r.dmg,a,r.crit);
     weaponStatus(e);
@@ -2434,9 +2439,6 @@ function killEnemy(e){
   for(let i=0;i<(e.type==='boss'?26:7)&&G.parts.length<500;i++)G.parts.push({x:e.x+rand(-6,6),y:e.y-12,vx:rand(-190,190),vy:rand(-260,-60),g:900,life:rand(0.5,0.8),max:0.8,size:rand(5,8),col:i%3?ECOL[e.type]:'#120f1a'});
   for(let i=0;i<4&&G.parts.length<500;i++)G.parts.push({x:e.x+rand(-4,4),y:e.y-10-i*5,vx:rand(-10,10),vy:-rand(40,70),g:-60,life:0.9,max:0.9,size:4,col:'#cfe8ff'});
   sfx('kill');
-  G.combo=G.comboT>0?(G.combo||0)+1:1;G.comboT=2.6;
-  if(G.combo>=3){G.score+=G.combo*3;sfx('combo');}
-  if(G.combo%5===0){dropCoins(e.x,e.y,5);txt(e.x,e.y-44,'Combo bonus','#ffd76a');}
   if(e.type==='boss')G.bossKills=(G.bossKills||0)+1;
   if(e.type==='boss'){
     G.hitstop=0.15;G.shake=14;
@@ -2567,6 +2569,27 @@ function chase(e,dt,sp,ang){
   const b1=moveEnt(e,Math.cos(a)*sp*dt,0),b2=moveEnt(e,0,Math.sin(a)*sp*dt);
   if((b1||b2)&&e.detour<=0){e.detour=0.5;e.side=Math.random()<0.5?1:-1;}
 }
+/* The Warden smashes any pillar he charges into, and it costs him an eighth of his health. */
+function breakPillar(e){
+  const x=e.x+Math.cos(e.lockA)*10,y=e.y+Math.sin(e.lockA)*10,r=e.r*0.8+2,stack=[];
+  for(let cy=Math.floor((y-r)/T);cy<=Math.floor((y+r)/T);cy++)
+    for(let cx=Math.floor((x-r)/T);cx<=Math.floor((x+r)/T);cx++)if(grid[cy*COLS+cx]===2)stack.push(cy*COLS+cx);
+  if(!stack.length)return false;
+  while(stack.length){
+    const i=stack.pop();if(grid[i]!==2)continue;
+    grid[i]=0;G.broken[i]=1;
+    const px0=(i%COLS+0.5)*T,py0=(Math.floor(i/COLS)+0.5)*T;
+    for(let n=0;n<10&&G.parts.length<500;n++)G.parts.push({x:px0+rand(-18,18),y:py0+rand(-18,10),vx:rand(-200,200),vy:rand(-280,-40),g:900,life:rand(0.5,0.9),max:0.9,size:rand(7,13),col:['#6d7188','#565a70','#2b2d3b'][n%3]});
+    stack.push(i-1,i+1,i-COLS,i+COLS);
+  }
+  paintRoom(true);
+  sfx('slam');sfx('break');G.shake=Math.max(G.shake,14);
+  const hit=Math.ceil(e.maxHp/8);
+  e.hp-=hit;e.flash=0.3;
+  if(set.nums)G.texts.push({x:e.x,y:e.y-e.r-8,s:hit+'!',col:'#ffc866',t:1.1,big:true});
+  if(e.hp<=0&&!e.dead)killEnemy(e);
+  return true;
+}
 function updateEnemy(e,dt){
   const p=G.player;
   if(e.spawnT>0){e.spawnT-=dt;return;}
@@ -2640,8 +2663,10 @@ function updateEnemy(e,dt){
     }
     case 'bat':{
       const pa=pathAngle(e,dt,ang);
-      const a=pa+Math.sin(e.t*5+e.side)*(e.los?1.0:0.25);
-      moveEnt(e,Math.cos(a)*e.sp*dt,0);moveEnt(e,0,Math.sin(a)*e.sp*dt);
+      let a=pa+Math.sin(e.t*5+e.side)*(e.los?1.0:0.25),sp=Math.min(e.sp,p.speed*0.85);
+      // after biting, a bat flaps away before it comes in again
+      if(e.state==='flee'){e.st-=dt;a=ang+Math.PI+e.side*0.5;if(e.st<=0)e.state='walk';}
+      moveEnt(e,Math.cos(a)*sp*dt,0);moveEnt(e,0,Math.sin(a)*sp*dt);
       e.dir=ang;break;
     }
     case 'bomber':{
@@ -2766,8 +2791,7 @@ function updateEnemy(e,dt){
             else if(r<0.7){e.state='blinkW';e.st=0.7;}
             else{e.state='summonW';e.st=0.7;}
           }else if(e.bid===3){
-            if(r<0.3){e.state='snuffW';e.st=0.8;}
-            else if(r<0.55){e.state='spiralW';e.st=0.6;}
+            if(r<0.4){e.state='spiralW';e.st=0.6;}
             else if(r<0.8){e.state='blinkW';e.st=0.7;}
             else{e.state='chargeW';e.st=0.9;e.lockA=ang;}
           }else if(e.bid===2){
@@ -2797,20 +2821,16 @@ function updateEnemy(e,dt){
       }else if(e.state==='charge'){
         e.dir=e.lockA;
         const b1=moveEnt(e,Math.cos(e.lockA)*360*dt,0),b2=moveEnt(e,0,Math.sin(e.lockA)*360*dt);
-        if(b1||b2){e.state='stun';e.st=1.1-0.2*ph;G.shake=Math.max(G.shake,9);burst(e.x,e.y,'#cfd8f5',16,220,0.4,4);}
+        if(b1||b2){
+          e.state='stun';e.st=1.1-0.2*ph;G.shake=Math.max(G.shake,9);burst(e.x,e.y,'#cfd8f5',16,220,0.4,4);
+          if(e.bid===0&&breakPillar(e)){e.st=1.6;return;}
+        }
         else if(e.st<=0){e.state='stun';e.st=0.7-0.1*ph;}
       }else if(e.state==='summonW'){
         if(e.st<=0){
           if(e.bid===1){for(let i=0;i<3+ph;i++){const pos=spawnPos();G.enemies.push(mkEnemy('bat',pos.x,pos.y));}}
           else for(let i=0;i<2+ph;i++){const pos=spawnPos();G.enemies.push(mkEnemy('crawler',pos.x,pos.y));}
           e.state='walk';e.st=rand(1.5,2.2);
-        }
-      }else if(e.state==='snuffW'){
-        if(e.st<=0){
-          G.weakT=G.clock;burst(e.x,e.y,'#9affff',30,260,0.6,4);ringFx(e.x,e.y,200,0.6,'#9affff');sfx('boss');
-          for(let i=0;i<2+ph;i++){const pos=spawnPos();G.enemies.push(mkEnemy('bat',pos.x,pos.y));}
-          txt(p.x,p.y-30,'Your light gutters','#9affff');
-          ring(e,0);e.state='walk';e.st=rand(1.4,2.0);
         }
       }else if(e.state==='spiralW'){
         if(e.st<=0){e.state='spiral';e.st=2.2+0.4*ph;e.sa=0;e.cd=0;}
@@ -2849,8 +2869,9 @@ function updateEnemy(e,dt){
       break;
     }
   }
-  if(e.state!=='stun'&&e.state!=='idle'&&e.state!=='wake'&&e.type!=='bomber'&&p.inv<=0&&p.dashT<=0&&d<e.r+p.r-3){
+  if(e.state!=='stun'&&e.state!=='idle'&&e.state!=='wake'&&e.state!=='flee'&&e.type!=='bomber'&&p.inv<=0&&p.dashT<=0&&d<e.r+p.r-3){
     hurtPlayer(e.type==='boss'&&e.state==='charge'?2:1,e.x,e.y);
+    if(e.type==='bat'){e.state='flee';e.st=1.1;}
   }
 }
 function updatePlayer(dt){
@@ -2952,7 +2973,6 @@ function updateFx(dt){
   if(G.shake>0)G.shake=Math.max(0,G.shake-dt*28);
 }
 function update(dt){
-  if(G.comboT>0)G.comboT-=dt;
   if(lowHp()){G.beatT=(G.beatT||0)-dt;if(G.beatT<=0){G.beatT=1.05;sfx('beat');}}else G.beatT=0;
   const p=G.player;
   updatePlayer(dt);
@@ -3514,11 +3534,69 @@ function enemySpr(e){
   if(e.type==='mimic')return SPR[e.state==='idle'?'mimicC':'mimicO'];
   return SPR[({guard:'guard',necro:'necro',slime:'slime',wraith:'wraith',crawler:'skeleton',archer:'cultist',charger:'brute',bat:'bat',bomber:'bomber',shaman:'shaman'})[e.type]];
 }
+/* Status and champion effects are painted on the body itself, with no words. */
+const shadeCache=new WeakMap();
+function shaded(src,key,make){
+  let m=shadeCache.get(src);if(!m){m={};shadeCache.set(src,m);}
+  return m[key]||(m[key]=make());
+}
+function tint(src,col){
+  return shaded(src,'t'+col,()=>{const c=mkC(src.width,src.height),g=c.getContext('2d');g.drawImage(src,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);return c;});
+}
+function outline(src,col){
+  return shaded(src,'o'+col,()=>{
+    const c=mkC(src.width+2,src.height+2),g=c.getContext('2d');
+    for(let y=0;y<3;y++)for(let x=0;x<3;x++)g.drawImage(src,x,y);
+    g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);
+    g.globalCompositeOperation='destination-out';g.drawImage(src,1,1);
+    return c;
+  });
+}
+function drawShade(img,S,x,y,k){
+  const w=Math.round(img.width*k),h=Math.round(img.height*k);
+  L.drawImage(img,Math.round(x/2-w/2),Math.round(y/2-h/2),w,h);
+}
+function drawEnemyFx(e,S,x,y,k){
+  const fx=e.fx||{},t=G.clock,cx=Math.round(x/2),cy=Math.round(y/2),hw=Math.round(S.w*k/2),hh=Math.round(S.h*k/2);
+  const wash=(col,a)=>{L.globalAlpha=a;drawShade(tint(S.c,col),S,x,y,k);L.globalAlpha=1;};
+  const rim=(col,a)=>{L.globalAlpha=a;drawShade(outline(S.c,col),S,x,y,k);L.globalAlpha=1;};
+  if(e.elite||e.mini){
+    const col=e.elite?AFFIX[e.elite].col:'#ffd76a',pulse=0.45+0.12*Math.sin(t*4);
+    rim(col,pulse);
+    if(e.elite==='iron'){wash('#aab4cc',0.25);const g=Math.floor(t*6)%10;if(g<4){px(cx-hw+2+g*3,cy-hh+4+g*2,1,3,'#ffffff');px(cx-hw+1+g*3,cy-hh+5+g*2,3,1,'#ffffff');}}
+    if(e.elite==='volatile'){wash('#ff6a1a',0.1+0.18*Math.max(0,Math.sin(t*8)));for(let i=0;i<2;i++){const a=t*3+i*3.14;px(cx+Math.round(Math.cos(a)*(hw+3)),cy+Math.round(Math.sin(a)*(hh+1)),2,2,i%2?'#ffd24d':'#ff6a1a');}}
+    const top=cy-hh-9;
+    px(cx-4,top,9,3,'#120f1a');px(cx-3,top,7,2,'#f2c14e');px(cx-3,top-3,1,3,'#f2c14e');px(cx,top-4,1,4,'#f2c14e');px(cx+3,top-3,1,3,'#f2c14e');
+  }
+  if(fx.burn>0){
+    wash('#ff5a10',0.25);rim('#ff9a3a',0.45);
+    for(let i=0;i<4;i++){
+      const u=(t*2.2+i*0.29)%1,fxx=cx-hw+1+((i*5)%(hw*2)),fyy=cy+hh-2-Math.round(u*(hh*2+6));
+      const h=u<0.5?5:3;px(fxx-1,fyy,3,h-1,u<0.6?'#ff6a1a':'#c9401a');px(fxx,fyy-2,1,h,'#ffd24d');
+    }
+  }
+  if(fx.chill>0){
+    wash('#5fb8ff',0.32);rim('#e8fbff',0.45);
+    for(let i=-1;i<=1;i++){const h=i?3:5,bx=cx+i*Math.max(3,Math.round(hw/2.5));px(bx-1,cy+hh-h+2,3,h,'#9fe8ff');px(bx,cy+hh-h,1,3,'#ffffff');}
+  }
+  if(fx.poison>0){
+    wash('#3fbf3a',0.28);rim('#8fe36a',0.45);
+    for(let i=0;i<3;i++){const u=(t*1.1+i*0.34)%1,bx=cx-hw+((i*7)%(hw*2+1)),by=cy+4-Math.round(u*(hh+14)),r=u<0.5?3:2;px(bx,by,r,r,'#2a6a22');px(bx,by,r-1,r-1,'#b8ff8a');}
+  }
+  if(fx.shock>0){
+    if(Math.floor(t*10)%2)wash('#ffe86a',0.35);
+    rim('#fff6a0',0.55);
+    for(let i=0;i<2;i++){
+      const a=Math.floor(t*12)*1.7+i*2.1;let px0=cx+Math.cos(a)*3,py0=cy+Math.sin(a)*3;
+      for(let j=1;j<=3;j++){const r=3+j*(hw+4)/3,z=(j%2?0.45:-0.45),x1=cx+Math.cos(a+z)*r,y1=cy+Math.sin(a+z)*r;pline(px0,py0,x1,y1,j<3?'#ffffff':'#ffe86a',1,0);px0=x1;py0=y1;}
+    }
+  }
+}
 function drawEnemy(e){
   const S=enemySpr(e);
   const flash=e.flash>0||(e.type==='bomber'&&e.state==='fuse'&&Math.floor(G.clock*14)%2===0);
   const boss=e.type==='boss';
-  const winding=(e.type==='charger'&&e.state==='wind')||(boss&&(e.state==='chargeW'||e.state==='ringW'||e.state==='summonW'||e.state==='spiralW'||e.state==='blinkW'||e.state==='leapW'||e.state==='snuffW'));
+  const winding=(e.type==='charger'&&e.state==='wind')||(boss&&(e.state==='chargeW'||e.state==='ringW'||e.state==='summonW'||e.state==='spiralW'||e.state==='blinkW'||e.state==='leapW'));
   const ox=winding?ri(-1,1)*2:0;
   const moving=e.state==='walk'||e.state==='dash'||e.state==='charge';
   const bob=moving?(Math.floor(e.t*(boss?4:7))%2)*2:0;
@@ -3527,20 +3605,16 @@ function drawEnemy(e){
   const cy=e.y-lift-bob-(e.type==='wraith'?4+Math.round(Math.sin(e.t*3)*2)*2:0);
   if(e.type==='wraith')L.globalAlpha=0.78;
   shadow(e.x,cy+S.h*bs-2,boss?36:e.r);
+  // swift foes leave after-images behind them
+  if(e.elite==='swift'){
+    const ang=e.dir||0;
+    for(let i=2;i>0;i--){L.globalAlpha=0.2/i;drawShade(tint(S.c,AFFIX.swift.col),S,e.x-Math.cos(ang)*i*9,cy-Math.sin(ang)*i*9,e.mini?bs:1);}
+    L.globalAlpha=e.type==='wraith'?0.78:1;
+  }
   if(boss||e.mini)drawSprScaled(S,e.x+ox,cy,flash,bs);else drawSpr(S,e.x+ox,cy,flash);
   L.globalAlpha=1;
   if(e.type==='guard'){const fa=e.fa==null?e.dir:e.fa,sx=Math.round(e.x/2+Math.cos(fa)*8*bs),sy=Math.round(cy/2+2+Math.sin(fa)*6*bs);pdisc(L,sx,sy,4,'#120f1a');pdisc(L,sx,sy,3,'#8a93a8');pdisc(L,sx,sy,1,'#f2c14e');}
-  if(e.fx){
-    const top=Math.round(cy/2-S.h*bs/2);let ix=0;
-    for(const k of ['burn','chill','shock','poison']){
-      if(e.fx[k]>0){px(Math.round(e.x/2)-5+ix,top-8,3,3,'#120f1a');px(Math.round(e.x/2)-5+ix+(0),top-8,2,2,STCOL[k]);ix+=4;}
-    }
-  }
-  if(e.elite){
-    const A=AFFIX[e.elite],ex=Math.round(e.x/2),ey=Math.round(e.y/2)+3,t0=Math.round(cy/2-S.h/2);
-    pring(ex,ey,Math.round(e.r/2)+3+Math.round(Math.sin(G.clock*6)),A.col);
-    px(ex-2,t0-11,5,2,'#f2c14e');px(ex-2,t0-13,1,2,'#f2c14e');px(ex,t0-14,1,3,'#f2c14e');px(ex+2,t0-13,1,2,'#f2c14e');
-  }
+  drawEnemyFx(e,S,e.x+ox,cy,boss||e.mini?bs:1);
   if(e.type==='archer'&&e.state==='aim'){
     const k=1-clamp(e.st/0.5,0,1);
     const ax=Math.round((e.x+Math.cos(e.dir)*16)/2),ay=Math.round((e.y-16+Math.sin(e.dir)*6)/2);
@@ -3678,23 +3752,15 @@ function glowAt(x,y,r,col){
   L.fillStyle=g;L.fillRect(cx-R,cy-R,R*2,R*2);
 }
 function torchPos(t){return [(t.c+0.5)*T+t.ox*26,(t.r+0.5)*T+t.oy*26];}
-const lantern=()=>(G.relics.wick?1.25:1)*(G.wickMul||1);
 function drawDark(){
   const p=G.player;
   dctx.setTransform(1,0,0,1,SHX,SHY);
   dctx.globalCompositeOperation='source-over';
   dctx.clearRect(-12,-12,LW+24,LH+24);
-  const gl=G.mod==='gloom';
-  dctx.fillStyle='rgba(5,4,10,'+Math.min(0.9,TH().dark+(gl?0.3:0))+')';
+  dctx.fillStyle='rgba(5,4,10,'+TH().dark+')';
   dctx.fillRect(-12,-12,LW+24,LH+24);
   dctx.globalCompositeOperation='destination-out';
-  const flick=Math.sin(G.clock*7)*4+Math.sin(G.clock*13.3)*3;
-  /* casting drains the lantern: it dips at once, then slowly recovers */
-  let weak=0;
-  if(G.weakT!=null){const e=G.clock-G.weakT;weak=Math.max(0,1-e/5);weak=weak*weak*Math.min(1,e/0.12);}
-  const lw=1-0.5*weak;
-  lightAt(p.x,p.y,(TH().pl*(gl?0.78:1)+flick)*lw*lantern(),1-0.2*weak);
-  /* torches give a small warm pool of light; the lantern is still the strongest source */
+  /* torches give a small warm pool of light */
   TORCHES.forEach((t,i)=>{
     const f=Math.sin(G.clock*9+i*2)*5+Math.sin(G.clock*17+i)*2;
     const q=torchPos(t);
@@ -3708,7 +3774,7 @@ function drawDark(){
   for(const h of G.haz)if(h.type!=='spike'&&(h.warn||(h.act&&h.type==='vent')))lightAt(h.x,h.y,h.type==='vent'?100:60,0.8);
   if(G.chest&&!G.chest.opened)lightAt(G.chest.x,G.chest.y,100,0.9);
   if(G.kind==='shop')lightAt(W/2,170,180,0.9);
-  else if(isSpec()&&G.node!=='rune'&&G.node!=='riddle')lightAt(W/2,160,(G.node==='rest'?220+flick*1.5:210),0.95);
+  else if(isSpec()&&G.node!=='rune'&&G.node!=='riddle')lightAt(W/2,160,(G.node==='rest'?220+Math.sin(G.clock*7)*6:210),0.95);
   if(G.node==='smith')lightAt(W/2+78,170,110,0.9);
   else if(G.node==='rune'||G.node==='riddle')lightAt(W/2,200,200,0.7);
   for(const s of G.shop)if(!s.sold)lightAt(s.x,s.y,80,0.85);
@@ -3723,7 +3789,6 @@ function drawDark(){
   L.save();
   L.translate(SHX,SHY);
   L.globalCompositeOperation='lighter';
-  glowAt(p.x,p.y,(TH().pl+flick)*1.05*lw*lantern(),'rgba(255,150,50,'+(0.10*(1-weak*0.6)).toFixed(3)+')');
   TORCHES.forEach(t=>{const q=torchPos(t);glowAt(q[0],q[1],110,'rgba(255,140,40,0.03)');});
   if(G.doorOpen)for(const x of G.exits){if(x.sealed)continue;const ed=x.side,dp=DOORP[ed];glowAt(dp[0]+IN[ed][0]*T*0.5,dp[1]+IN[ed][1]*T*0.5,110,'rgba(255,190,90,0.05)');}
   L.restore();
@@ -3851,7 +3916,7 @@ function drawHUDArt(){
   }
 }
 /* ---------- main menu scene ---------- */
-// A quiet hall built from the same tiles, torches and lantern light as the game itself.
+// A quiet hall built from the same tiles, torches as the game itself.
 let menuReady=false;
 function setupMenu(){
   G=newRun('knight');G.room=1;G.entrySide=1;
@@ -3860,7 +3925,7 @@ function setupMenu(){
   put(12,3,2,2,2);put(19,3,2,2,2);put(12,11,2,2,2);put(19,11,2,2,2);
   put(21,2,1,1,4);put(22,2,1,1,5);put(22,3,1,1,5);put(10,12,1,1,5);put(21,12,2,1,4);
   grid=g;paintRoom();
-  const p=G.player;p.x=680;p.y=318;p.face=Math.PI*0.8;p.moving=false;p.inv=0;p.atkT=0;p.weakT=null;
+  const p=G.player;p.x=680;p.y=318;p.face=Math.PI*0.8;p.moving=false;p.inv=0;p.atkT=0;
   menuReady=true;
 }
 function render(){
@@ -3929,8 +3994,6 @@ function present(){
     if(cr){c.font='500 12px '+FP;shText(c,cr.name,30,104,'#a79fb8');}
     if(G.spell){c.font='500 13px '+FP;shText(c,'Q  '+SPELLS[G.spell.id].name,50,134,G.spell.t<=0?'#f0e2c0':'#6a6478');}
     c.textAlign='center';c.font='700 12px '+FP;
-    for(const e of G.enemies)if(e.mini&&e.spawnT<=0)shText(c,e.mini.toUpperCase(),e.x,e.y-e.r-26,'#ffb04a');
-    for(const e of G.enemies)if(e.elite&&e.spawnT<=0)shText(c,AFFIX[e.elite].name.toUpperCase(),e.x,e.y-e.r-30,AFFIX[e.elite].col);
     c.textAlign='left';
     if(G.shop.length){
       c.textAlign='center';c.font='700 16px '+FP;
@@ -3946,12 +4009,10 @@ function present(){
       c.textAlign='center';c.font='700 13px '+FP;
       for(const x of G.exits){
         if(x.sealed)continue;
-        if(G.exits.length<2&&x.type==='fight'&&!x.mod)continue;
-        const I=NODEI[x.type],d=DOORP[x.side],iv=IN[x.side],k=x.side===2?110:x.side===0?74:62;
+                const I=NODEI[x.type],d=DOORP[x.side],iv=IN[x.side],k=x.side===2?110:x.side===0?74:62;
         const lx=d[0]+iv[0]*k,ly=d[1]+iv[1]*k+(x.side===2?0:4);
         c.globalAlpha=0.92;
-        shText(c,I.n,lx,ly-(x.mod?8:0),I.col);
-        if(x.mod){c.font='500 12px '+FP;shText(c,MODS[x.mod].name,lx,ly+8,MODS[x.mod].col);c.font='700 13px '+FP;}
+        shText(c,I.n,lx,ly,I.col);
         c.globalAlpha=1;
       }
     }
@@ -3975,10 +4036,6 @@ function present(){
   }
   c.textAlign='center';
   if(state==='play'){
-    if(G.comboT>0&&G.combo>=3){
-      c.textAlign='right';c.globalAlpha=clamp(G.comboT/0.6,0,1);
-      c.font='700 '+(20+Math.min(10,G.combo))+'px '+FP;shText(c,'x'+G.combo+' COMBO',W-30,H-132,'#ffc866');c.globalAlpha=1;
-    }
     if(lowHp()){
       const a=0.14+0.12*Math.max(0,Math.sin(G.clock*6));
       for(let i=0;i<6;i++){c.strokeStyle='rgba(200,30,40,'+(a*(1-i/6)).toFixed(3)+')';c.lineWidth=12;c.strokeRect(6+i*12,6+i*12,W-12-i*24,H-12-i*24);}

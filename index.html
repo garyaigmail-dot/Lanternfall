@@ -935,6 +935,30 @@ const UPS=[
   {id:'quake',cat:'Offense',name:'Quake',desc:'Hammer slam radius +10.',max:3,only:['hammer'],apply:p=>{p.rangeAdd+=10;}},
   {id:'grip',cat:'Offense',name:"Giant's grip",desc:'Hammer slam damage +35%.',max:3,only:['hammer'],apply:p=>{p.dmgMul*=1.35;}},
   {id:'wide',cat:'Offense',name:'Wide bolts',desc:'Bolts are larger and easier to land.',max:3,only:['staff'],apply:p=>{p.boltAdd+=3;}},
+  {id:'whirl',cat:'Offense',name:'Whirlwind',desc:'Every 4th swing spins all the way around you.',max:2,only:['blade'],apply:()=>{}},
+  {id:'riposte',cat:'Offense',name:'Riposte',desc:'Your first hit after a dash deals double damage.',max:2,only:['blade'],apply:()=>{}},
+  {id:'finish',cat:'Offense',name:'Finisher',desc:'Swings kill weakened foes outright. Bosses take extra damage.',max:1,only:['blade'],apply:()=>{}},
+  {id:'oil',cat:'Offense',name:'Oiled blade',desc:'Swings have a 20% chance to set foes alight.',max:2,only:['blade'],apply:()=>{}},
+  {id:'vigor',cat:'Offense',name:'Valour',desc:'+25% sword damage while at full health.',max:2,only:['blade'],apply:()=>{}},
+  {id:'bigwave',cat:'Offense',name:'Great waves',desc:'Sword waves grow larger and fly further.',max:2,only:['blade'],req:'wave',apply:()=>{}},
+  {id:'rush',cat:'Defense',name:'Shield rush',desc:'Dashing through shots knocks them back at your foes.',max:1,only:['blade'],apply:()=>{}},
+  {id:'after',cat:'Offense',name:'Aftershock',desc:'A second shockwave follows each slam.',max:2,only:['hammer'],apply:()=>{}},
+  {id:'daze',cat:'Offense',name:'Concussion',desc:'Slams have a 20% chance to stun.',max:2,only:['hammer'],apply:()=>{}},
+  {id:'fissure',cat:'Offense',name:'Fissure',desc:'Slams send a shockwave racing forward.',max:2,only:['hammer'],apply:()=>{}},
+  {id:'pull',cat:'Offense',name:'Undertow',desc:'Slams drag nearby foes into the blow.',max:1,only:['hammer'],apply:()=>{}},
+  {id:'breaker',cat:'Offense',name:'Bonebreaker',desc:'+40% slam damage against elites and bosses.',max:2,only:['hammer'],apply:()=>{}},
+  {id:'molten',cat:'Offense',name:'Molten head',desc:'Slams have a 25% chance to set foes alight.',max:2,only:['hammer'],apply:()=>{}},
+  {id:'rampage',cat:'Offense',name:'Rampage',desc:'Kills speed up your hammer for a few seconds.',max:2,only:['hammer'],apply:()=>{}},
+  {id:'brace',cat:'Defense',name:'Unshakeable',desc:'You cannot be hurt just after you slam.',max:1,only:['hammer'],apply:()=>{}},
+  {id:'seek',cat:'Offense',name:'Seeking bolts',desc:'Bolts curve toward nearby foes.',max:2,only:['staff'],apply:()=>{}},
+  {id:'bounce',cat:'Offense',name:'Ricochet',desc:'Bolts bounce off walls.',max:2,only:['staff'],apply:()=>{}},
+  {id:'boom',cat:'Offense',name:'Arcane burst',desc:'Bolts burst on impact, hurting foes nearby.',max:2,only:['staff'],apply:()=>{}},
+  {id:'charge',cat:'Offense',name:'Overcharge',desc:'Every 5th cast hurls a huge bolt for triple damage.',max:2,only:['staff'],apply:()=>{}},
+  {id:'swift',cat:'Offense',name:'Swift bolts',desc:'Bolts fly 25% faster and hit 10% harder.',max:3,only:['staff'],apply:()=>{}},
+  {id:'chaos',cat:'Offense',name:'Wild magic',desc:'Bolts may burn, chill, poison or shock.',max:2,only:['staff'],apply:()=>{}},
+  {id:'nova',cat:'Mobility',name:'Blink nova',desc:'Dashing releases a ring of bolts.',max:2,only:['staff'],apply:()=>{}},
+  {id:'orb',cat:'Offense',name:'Familiar',desc:'A floating orb shoots foes on its own.',max:2,only:['staff'],apply:()=>{}},
+  {id:'greed',cat:'Defense',name:'Cutpurse',desc:'Find 25% more gold.',max:3,apply:()=>{}},
   {id:'heart',cat:'Vitality',name:'Iron heart',desc:'+1 max health and heal 1.',max:5,apply:p=>{p.maxHp++;heal(1);}},
   {id:'leech',cat:'Vitality',name:'Leech',desc:'Heal 1 every few kills.',max:3,apply:p=>{p.leechN=p.leechN?Math.max(3,p.leechN-2):8;p.leechC=0;}},
   {id:'fleet',cat:'Mobility',name:'Fleet foot',desc:'Move 12% faster.',max:4,apply:p=>{p.speed*=1.12;}},
@@ -962,7 +986,16 @@ const STCOL={burn:'#ff9a3a',chill:'#9fe8ff',shock:'#ffe86a',poison:'#8fe36a'};
 function famOf(){return WEAPONS[G.player.weapon].fam;}
 function eligible(u){
   const fam=famOf();
-  return (G.ups[u.id]||0)<u.max&&(!u.only||u.only.includes(fam))&&(!u.not||!u.not.includes(fam));
+  return (G.ups[u.id]||0)<u.max&&(!u.only||u.only.includes(fam))&&(!u.not||!u.not.includes(fam))&&(!u.req||upLv(u.req)>0);
+}
+const upLv=id=>(G&&G.ups&&G.ups[id])||0;
+/* extra damage from upgrades that depend on the target */
+function hitDmg(e,d){
+  const p=G.player,big=e.type==='boss'||e.elite||e.mini;
+  if(big&&upLv('breaker'))d*=1+0.4*upLv('breaker');
+  if(upLv('vigor')&&p.hp>=p.maxHp)d*=1+0.25*upLv('vigor');
+  if(upLv('finish')&&e.hp<=e.maxHp*0.25)d=e.type==='boss'?d*1.25:Math.max(d,e.hp+1);
+  return d;
 }
 function pickWeapon(tier){
   const cur=WEAPONS[G.player.weapon],fam=cur.fam;
@@ -985,6 +1018,7 @@ function dropWeapon(x,y,tier){
 function dropCoins(x,y,n){
   if(n<=0)return;
   if(G.relics.lucky)n=Math.ceil(n*1.5);
+  if(upLv('greed'))n=Math.floor(n*(1+0.25*upLv('greed'))+Math.random());
   if(G.mod&&MODS[G.mod].gold)n=Math.ceil(n*MODS[G.mod].gold);
   const val=n>8?Math.ceil(n/8):1,cnt=Math.ceil(n/val);
   for(let i=0;i<cnt&&G.pickups.length<90;i++){
@@ -1057,7 +1091,7 @@ function nearestInteract(){
 function itemInfo(k){
   if(k.kind==='weapon')return {name:WEAPONS[k.id].name,desc:wDesc(k.id)};
   if(k.kind==='relic')return {name:REL[k.id].name,desc:REL[k.id].desc};
-  return {name:SPELLS[k.id].name,desc:SPELLS[k.id].desc+' ('+SPELLS[k.id].cd+'s)'};
+  return {name:SPELLS[k.id].name,desc:SPELLS[k.id].desc+' (once per wave)'};
 }
 function promptFor(o){
   const key=input.mode==='touch'?'USE':'E',p=G.player;
@@ -1182,11 +1216,11 @@ const RELICS=[
 ];
 const REL={};RELICS.forEach(r=>{REL[r.id]=r;});
 const SPELLS={
-  frostnova:{name:'Frost Nova',cd:9,col:'#9fe8ff',desc:'A freezing ring chills and hurts nearby foes.'},
-  chain:{name:'Chain Lightning',cd:8,col:'#ffe86a',desc:'Lightning leaps between up to 5 enemies.'},
-  meteor:{name:'Meteor',cd:12,col:'#ff8a3a',desc:'A fireball crashes where you aim.'},
-  mend:{name:'Mending Light',cd:26,col:'#7fe3a8',desc:'Heal 2 health.'},
-  gale:{name:'Gale',cd:10,col:'#c8e0ff',desc:'Blasts enemies and their shots away.'}
+  frostnova:{name:'Frost Nova',col:'#9fe8ff',desc:'A freezing ring chills and hurts nearby foes.'},
+  chain:{name:'Chain Lightning',col:'#ffe86a',desc:'Lightning leaps between up to 5 enemies.'},
+  meteor:{name:'Meteor',col:'#ff8a3a',desc:'A fireball crashes where you aim.'},
+  mend:{name:'Mending Light',col:'#7fe3a8',desc:'Heal 2 health.'},
+  gale:{name:'Gale',col:'#c8e0ff',desc:'Blasts enemies and their shots away.'}
 };
 const AFFIX={swift:{name:'Swift',col:'#8fd0ff'},iron:{name:'Ironclad',col:'#c3cad8'},volatile:{name:'Volatile',col:'#ff8a3a'}};
 const BOSSES=['The Warden','The Hollow Queen','The Ember Lord','The Lamplighter'];
@@ -1204,11 +1238,17 @@ function giveRelic(id){
 function giveSpell(id){
   const p=G.player;
   const old=G.spell;
-  /* swapping drops the spell you were holding; its cooldown carries over so swapping can't refresh it */
+  /* a spell has one use (t: 0 ready, 1 spent); swapping keeps that, so it can't refresh it */
   if(old&&old.id!==id)dropFloor('spell',old.id);
-  G.spell={id,t:old?Math.max(0,old.t):0};
+  G.spell={id,t:old?old.t:0};
   sfx('pick');burst(p.x,p.y,SPELLS[id].col,18,180,0.6,3);
   G.banner={t:1.8,max:1.8,title:SPELLS[id].name,sub:'Press Q to cast'};
+}
+/* clearing a wave gives the spell back */
+function rechargeSpell(){
+  if(!G.spell||G.spell.t<=0)return;
+  const p=G.player,col=SPELLS[G.spell.id].col;
+  G.spell.t=0;burst(p.x,p.y,col,12,120,0.5,3);txt(p.x,p.y-30,'Spell ready',col);
 }
 function addTimer(t,fn){G.timers.push({t,fn});}
 function tickTimers(dt){
@@ -1263,9 +1303,10 @@ function onKillExtras(e){
 }
 function castSpell(){
   const sp=G.spell;
-  if(!sp||sp.t>0||state!=='play')return;
+  if(!sp||state!=='play')return;
+  if(sp.t>0){txt(G.player.x,G.player.y-30,'Clear the wave','#a79fb8');return;}
   const S=SPELLS[sp.id],p=G.player;
-  sp.t=S.cd;sfx('cast');
+  sp.t=1;sfx('cast');
   const live=()=>G.enemies.filter(e=>!e.dead&&e.spawnT<=0);
   if(sp.id==='frostnova'){
     ringFx(p.x,p.y,150,0.5,S.col);
@@ -1284,7 +1325,7 @@ function castSpell(){
       damageEnemy(t,3+p.dmg*0.7,Math.atan2(t.y-from.y,t.x-from.x),false);addStatus(t,'shock');
       from=t;n++;
     }
-    if(!n){sp.t=0.5;txt(p.x,p.y-30,'No target','#a79fb8');}
+    if(!n){sp.t=0;txt(p.x,p.y-30,'No target','#a79fb8');}
   }else if(sp.id==='meteor'){
     let tx,ty;
     if(input.mode==='mouse'){tx=input.mx;ty=input.my;}
@@ -2332,35 +2373,64 @@ function slash(){
 }
 function slam(){
   const p=G.player,a=aimAngle();
-  p.face=a;p.atkT=p.atkCD;
+  p.face=a;p.atkT=p.atkCD*(1-0.05*upLv('rampage')*(p.rampT>0?p.rampN:0));
+  if(upLv('brace'))p.braceT=Math.min(0.25,p.atkT*0.35); // never permanent, however fast the hammer gets
   G.slashFlip=!G.slashFlip;
   const R=p.range+12,cx=p.x+Math.cos(a)*36,cy=p.y+Math.sin(a)*36;
   G.slashes.push({x:cx,y:cy,a,t:0,dur:0.34,range:R,arc:1.3,flip:G.slashFlip,slam:true});
+  if(upLv('pull'))for(const e of G.enemies){
+    if(e.dead||e.spawnT>0||e.type==='boss')continue;
+    const d=Math.hypot(cx-e.x,cy-e.y);
+    if(d<R*1.9&&d>8){const m=Math.min(d-8,55);moveEnt(e,(cx-e.x)/d*m,0);moveEnt(e,0,(cy-e.y)/d*m);}
+  }
   for(const e of G.enemies){
     if(e.dead||e.spawnT>0)continue;
     const dx=e.x-cx,dy=e.y-cy,d=Math.hypot(dx,dy);
     if(d>R+e.r)continue;
     const r=rollDmg();
-    damageEnemy(e,r.dmg,Math.atan2(dy,dx),r.crit);
+    damageEnemy(e,hitDmg(e,r.dmg),Math.atan2(dy,dx),r.crit,false,!!upLv('pull'));
     weaponStatus(e);
+    if(!e.dead&&e.type!=='boss'&&Math.random()<0.2*upLv('daze'))e.fx.shock=0.9;
+    if(Math.random()<0.25*upLv('molten'))addStatus(e,'burn');
   }
   for(const b of G.shots){
     if(b.own!=='e')continue;
     if(Math.hypot(b.x-cx,b.y-cy)<R+b.r){b.dead=true;burst(b.x,b.y,'#ffe08a',6,140,0.3,3);}
   }
   propsCircle(cx,cy,R);
+  for(let n=1;n<=upLv('after');n++)addTimer(0.24*n,()=>aftershock(cx,cy,R+10*n));
+  if(upLv('fissure'))G.shots.push({own:'p',x:cx,y:cy,vx:Math.cos(a)*400,vy:Math.sin(a)*400,r:8+3*upLv('fissure'),dmg:Math.max(1,p.dmg*0.35*upLv('fissure')),pierce:true,life:0.6,hit:new Set(),wave:true});
   for(let i=0;i<20;i++){const an=i*TAU/20;burst(cx+Math.cos(an)*R*0.8,cy+Math.sin(an)*R*0.8,'#cfc7b0',1,70,0.45,4);}
   G.shake=Math.max(G.shake,8);G.hitstop=Math.max(G.hitstop,0.06);
   sfx('slam');
+}
+function aftershock(x,y,R){
+  const p=G.player;
+  for(const e of G.enemies){
+    if(e.dead||e.spawnT>0)continue;
+    if(Math.hypot(e.x-x,e.y-y)<R+e.r)damageEnemy(e,hitDmg(e,p.dmg*0.45),Math.atan2(e.y-y,e.x-x),false);
+  }
+  ringFx(x,y,R,0.3,'#ffd76a');G.shake=Math.max(G.shake,5);sfx('slam');
+}
+function boltAt(ang,dmg,crit,spd,rad,pierce){
+  const p=G.player,w=WEAPONS[p.weapon];
+  let st=w.st,ch=w.ch;
+  if(Math.random()<0.15*upLv('chaos')){st=['burn','chill','poison','shock'][ri(0,3)];ch=1;}
+  G.shots.push({own:'p',x:p.x+Math.cos(ang)*16,y:p.y+Math.sin(ang)*16-2,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,
+    r:rad,dmg,crit,pierce:pierce||p.pierce||!!w.pierce,life:1.1,hit:new Set(),st,ch,cols:w.cols,
+    seek:upLv('seek'),bounce:upLv('bounce'),boom:upLv('boom')});
 }
 function cast(){
   const p=G.player,w=WEAPONS[p.weapon],a=aimAngle();
   p.face=a;p.atkT=p.atkCD;
   const n=p.multi+(w.extra||0);
+  const sw=upLv('swift'),spd=w.spd*(1+0.25*sw);
+  p.swingN=(p.swingN||0)+1;
+  const big=upLv('charge')&&p.swingN%(6-upLv('charge'))===0;
+  if(big){const r=rollDmg();boltAt(a,r.dmg*3*(1+0.1*sw),r.crit,spd*0.85,14+p.boltAdd,true);}
   for(let i=0;i<n;i++){
     const aa=a+(i-(n-1)/2)*0.14,r=rollDmg();
-    G.shots.push({own:'p',x:p.x+Math.cos(a)*16,y:p.y+Math.sin(a)*16-2,vx:Math.cos(aa)*w.spd,vy:Math.sin(aa)*w.spd,
-      r:6+p.boltAdd,dmg:r.dmg,crit:r.crit,pierce:p.pierce||!!w.pierce,life:1.1,hit:new Set(),st:w.st,ch:w.ch,cols:w.cols});
+    boltAt(aa,r.dmg*(1+0.1*sw),r.crit,spd,6+p.boltAdd,false);
   }
   burst(p.x+Math.cos(a)*18,p.y+Math.sin(a)*18,w.cols[1],4,90,0.2,2);
   sfx('cast');
@@ -2370,7 +2440,10 @@ function slashBlade(){
   p.face=a;p.atkT=p.atkCD;
   moveEnt(p,Math.cos(a)*6,Math.sin(a)*6);
   G.slashFlip=!G.slashFlip;
-  G.slashes.push({x:p.x,y:p.y,a,t:0,dur:0.17,range:p.range,arc:p.arc,flip:G.slashFlip});
+  p.swingN=(p.swingN||0)+1;
+  const spin=upLv('whirl')&&p.swingN%(5-upLv('whirl'))===0;
+  const arc=spin?Math.PI:p.arc,rip=p.ripT>0?1+upLv('riposte'):1;
+  G.slashes.push({x:p.x,y:p.y,a,t:0,dur:spin?0.26:0.17,range:p.range,arc,flip:G.slashFlip});
   let hits=0;
   for(const e of G.enemies){
     if(e.dead||e.spawnT>0)continue;
@@ -2378,17 +2451,19 @@ function slashBlade(){
     if(d>p.range+e.r)continue;
     const ang=Math.atan2(dy,dx);
     // anything right on top of you is hit whichever way you swing
-    if(d>p.r+e.r+4&&Math.abs(angDiff(ang,a))>p.arc+Math.atan2(e.r,Math.max(d,1)))continue;
+    if(d>p.r+e.r+4&&Math.abs(angDiff(ang,a))>arc+Math.atan2(e.r,Math.max(d,1)))continue;
     const r=rollDmg();
-    damageEnemy(e,r.dmg,a,r.crit);
+    damageEnemy(e,hitDmg(e,r.dmg*rip),spin?ang:a,r.crit||rip>1);
     weaponStatus(e);
+    if(Math.random()<0.2*upLv('oil'))addStatus(e,'burn');
     hits++;
   }
+  if(hits)p.ripT=0;
   for(const b of G.shots){
     if(b.own!=='e')continue;
     const dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy);
     if(d>p.range+b.r+6)continue;
-    if(Math.abs(angDiff(Math.atan2(dy,dx),a))>p.arc+0.25)continue;
+    if(Math.abs(angDiff(Math.atan2(dy,dx),a))>arc+0.25)continue;
     b.own='p';
     const sp=Math.max(260,Math.hypot(b.vx,b.vy)*1.4);
     b.vx=Math.cos(a)*sp;b.vy=Math.sin(a)*sp;
@@ -2399,7 +2474,7 @@ function slashBlade(){
   }
   if(p.wave>0){
     G.shots.push({own:'p',x:p.x+Math.cos(a)*14,y:p.y+Math.sin(a)*14,vx:Math.cos(a)*430,vy:Math.sin(a)*430,
-      r:7+2*p.wave,dmg:Math.max(1,p.dmg*0.55*(1+0.35*(p.wave-1))),pierce:true,life:0.75,hit:new Set(),wave:true});
+      r:7+2*p.wave+5*upLv('bigwave'),dmg:Math.max(1,p.dmg*0.55*(1+0.35*(p.wave-1))),pierce:true,life:0.75*(1+0.35*upLv('bigwave')),hit:new Set(),wave:true,big:upLv('bigwave')});
   }
   sfx('slash');
 }
@@ -2466,10 +2541,12 @@ function killEnemy(e){
     const g=mkEnemy(e.type,e.x,e.y,null);g.rev=true;g.hp=Math.max(1,Math.round(g.maxHp*0.4));g.spawnT=1.5;
     G.enemies.push(g);txt(e.x,e.y-24,'It rises again','#9a8ad0');
   }
+  if(upLv('rampage')){p.rampN=Math.min(5,(p.rampT>0?p.rampN:0)+1);p.rampT=4;}
   if(p.leechN>0){p.leechC++;if(p.leechC>=p.leechN){p.leechC=0;heal(1);}}
 }
 function hurtPlayer(n,fx,fy){
   const p=G.player;
+  if(p.braceT>0)return;
   if(G.relics.aegis&&!G.aegisUsed){
     G.aegisUsed=true;p.inv=0.8;sfx('parry');txt(p.x,p.y-28,'Blocked','#b08cff');burst(p.x,p.y,'#b08cff',16,200,0.5,3);return;
   }
@@ -2874,6 +2951,7 @@ function updateEnemy(e,dt){
     if(e.type==='bat'){e.state='flee';e.st=1.1;}
   }
 }
+function orbPos(){const p=G.player,a=G.clock*2.2;return {x:p.x+Math.cos(a)*30,y:p.y-12+Math.sin(a)*18};}
 function updatePlayer(dt){
   const p=G.player;
   let ix=0,iy=0;
@@ -2888,6 +2966,21 @@ function updatePlayer(dt){
   p.moving=m>0.05;
   p.face=aimAngle();
   if(p.inv>0)p.inv-=dt;
+  if(p.braceT>0)p.braceT-=dt;
+  if(p.ripT>0)p.ripT-=dt;
+  if(p.rampT>0)p.rampT-=dt;
+  if(upLv('orb')){
+    p.orbT=(p.orbT||0)-dt;
+    if(p.orbT<=0){
+      const o=orbPos();let t=null,bd=320;
+      for(const e of G.enemies){if(e.dead||e.spawnT>0)continue;const d=Math.hypot(e.x-o.x,e.y-o.y);if(d<bd){bd=d;t=e;}}
+      if(t){
+        const an=Math.atan2(t.y-o.y,t.x-o.x);
+        G.shots.push({own:'p',x:o.x,y:o.y,vx:Math.cos(an)*480,vy:Math.sin(an)*480,r:5,dmg:Math.max(1,p.dmg*0.6),pierce:false,life:0.9,hit:new Set(),cols:WEAPONS[p.weapon].cols});
+        p.orbT=upLv('orb')>1?0.7:1.3;
+      }
+    }
+  }
   if(input.dashQ){
     input.dashQ=false;
     if(p.dashCharges>=1&&p.dashT<=0){
@@ -2899,6 +2992,8 @@ function updatePlayer(dt){
       p.dashCharges--;
       p.inv=Math.max(p.inv,0.28);
       p.dashId++;
+      if(upLv('riposte'))p.ripT=1.5;
+      if(upLv('nova')){const k=4+4*upLv('nova');for(let i=0;i<k;i++)boltAt(i*TAU/k,p.dmg*0.5,false,420,6+p.boltAdd,false);}
       sfx('dash');
       burst(p.x,p.y+8,'#bfe3ff',8,120,0.3,4);
     }
@@ -2907,6 +3002,12 @@ function updatePlayer(dt){
     p.dashT-=dt;
     moveEnt(p,p.dashDX*p.dashSpeed*dt,p.dashDY*p.dashSpeed*dt);
     burst(p.x,p.y+6,'#bfe3ff',1,10,0.25,5);
+    if(upLv('rush'))for(const b of G.shots){
+      if(b.own!=='e'||Math.hypot(b.x-p.x,b.y-p.y)>p.r+b.r+22)continue;
+      const sp=Math.max(260,Math.hypot(b.vx,b.vy)*1.4),a=Math.atan2(-b.vy,-b.vx);
+      b.own='p';b.vx=Math.cos(a)*sp;b.vy=Math.sin(a)*sp;b.dmg=Math.max(2,p.dmg)*p.parry;b.hit=new Set();b.life=2;b.pierce=false;
+      burst(b.x,b.y,'#ffe08a',8,160,0.3,3);sfx('parry');
+    }
     if(p.thorn){
       for(const e of G.enemies){
         if(e.dead||e.spawnT>0||e.thornId===p.dashId)continue;
@@ -2931,7 +3032,24 @@ function updateShots(dt){
   const p=G.player;
   for(const b of G.shots){
     if(b.dead)continue;
+    if(b.seek){
+      let t=null,bd=200;
+      for(const e of G.enemies){if(e.dead||e.spawnT>0||b.hit.has(e))continue;const d=Math.hypot(e.x-b.x,e.y-b.y);if(d<bd){bd=d;t=e;}}
+      if(t){
+        const cur=Math.atan2(b.vy,b.vx),turn=2.8*b.seek*dt,na=cur+clamp(angDiff(Math.atan2(t.y-b.y,t.x-b.x),cur),-turn,turn),sp=Math.hypot(b.vx,b.vy);
+        b.vx=Math.cos(na)*sp;b.vy=Math.sin(na)*sp;
+      }
+    }
     b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
+    if(b.bounce>0&&b.life>0&&solidPx(b.x,b.y)){
+      damageProp(Math.floor(b.x/T),Math.floor(b.y/T));
+      const ox=b.x-b.vx*dt,oy=b.y-b.vy*dt;
+      const hx=solidPx(b.x,oy),hy=solidPx(ox,b.y);
+      if(hx||!hy)b.vx*=-1;
+      if(hy||!hx)b.vy*=-1;
+      b.x=ox;b.y=oy;b.bounce--;b.hit.clear();b.life=Math.max(b.life,0.5);
+      continue;
+    }
     if(b.life<=0||solidPx(b.x,b.y)||b.x<0||b.y<0||b.x>W||b.y>H){
       b.dead=true;
       if(b.own==='p'&&solidPx(b.x,b.y))damageProp(Math.floor(b.x/T),Math.floor(b.y/T));
@@ -2950,6 +3068,11 @@ function updateShots(dt){
           damageEnemy(e,b.dmg,Math.atan2(b.vy,b.vx),!!b.crit,false,true);
           if(b.st&&Math.random()<b.ch)addStatus(e,b.st);
           if(b.cols)relicStatus(e);
+          if(b.boom){
+            const R=40+14*b.boom;
+            for(const o of G.enemies)if(o!==e&&!o.dead&&o.spawnT<=0&&Math.hypot(o.x-e.x,o.y-e.y)<R+o.r)damageEnemy(o,Math.max(1,b.dmg*0.4),Math.atan2(o.y-e.y,o.x-e.x),false,false,true);
+            ringFx(e.x,e.y,R,0.22,b.cols?b.cols[1]:'#c08cff');
+          }
           if(!b.pierce){b.dead=true;break;}
         }
       }
@@ -3014,7 +3137,6 @@ function update(dt){
   const it=nearestInteract();
   G.prompt=it?promptFor(it):null;
   if(input.useQ){input.useQ=false;if(it)interact(it);}
-  if(G.spell&&G.spell.t>0)G.spell.t-=dt;
   if(input.spellQ){input.spellQ=false;castSpell();}
   const hasS=!!G.spell;
   if(hasS!==spellShown){spellShown=hasS;$('btnSpell').hidden=!hasS;}
@@ -3023,6 +3145,7 @@ function update(dt){
   updateFx(dt);
   if(!G.doorOpen){
     if(G.enemies.length===0){
+      rechargeSpell();
       if(G.wave<G.wavesTotal){
         spawnWave();
         G.banner={t:1.4,max:1.4,title:'Second wave',sub:''};
@@ -3079,6 +3202,8 @@ function showUpgrade(){
   const pool=UPS.filter(eligible);
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
   const picks=pool.slice(0,3);
+  /* always show at least one upgrade made for this class, if any are left */
+  if(picks.length===3&&!picks.some(u=>u.only)){const own=pool.find(u=>u.only);if(own)picks[ri(0,2)]=own;}
   if(picks.length<3){
     const extra=REPEATS.slice();
     for(let i=extra.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[extra[i],extra[j]]=[extra[j],extra[i]];}
@@ -3633,6 +3758,10 @@ function drawEnemy(e){
 }
 function drawPlayer(){
   if(G.player.cls==='knight')drawKnight();else drawOther();
+  if(upLv('orb')){
+    const o=orbPos(),x=Math.round(o.x/2),y=Math.round(o.y/2),c=WEAPONS[G.player.weapon].cols;
+    px(x-2,y-1,5,3,c[0]);px(x-1,y-2,3,5,c[0]);px(x-1,y-1,3,3,c[1]);px(x,y-1,1,1,c[2]);
+  }
 }
 function drawOther(){
   const p=G.player,a=p.face,mage=p.cls==='mage';
@@ -3852,10 +3981,10 @@ function drawShots(){
   for(const b of G.shots){
     const cx=Math.round(b.x/2),cy=Math.round(b.y/2);
     if(b.wave){
-      const a=Math.atan2(b.vy,b.vx);
+      const a=Math.atan2(b.vy,b.vx),ws=Math.max(8,Math.round(b.r*0.7));
       L.fillStyle='#8da4d0';
       for(let t=-1;t<=1;t+=0.12){
-        const an=a+t*1.0,rr=8;
+        const an=a+t*1.0,rr=ws;
         L.fillRect(Math.round(cx+Math.cos(an)*rr),Math.round(cy+Math.sin(an)*rr),1,1);
       }
       L.fillStyle='#e8f0ff';
@@ -3901,8 +4030,7 @@ function drawHUDArt(){
   if(G.spell){
     const S=SPELLS[G.spell.id],rd=G.spell.t<=0;
     px(6,55,16,16,'#120f1a');px(7,56,14,14,'#2a2540');
-    const fh=rd?10:Math.round(10*(1-G.spell.t/S.cd));
-    px(9,59+10-fh,10,fh,rd?S.col:'#5a5470');
+    px(9,59,10,10,rd?S.col:'#3a3550');
     if(rd)px(9,59,10,1,'#ffffff');
   }
   const boss=G.enemies.find(e=>e.type==='boss'&&e.spawnT<=0);

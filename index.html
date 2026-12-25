@@ -140,6 +140,10 @@ kbd{font:inherit;padding:0 calc(var(--p)*3);color:var(--text);background:#4a3020
 .stage.narrow .pic{width:calc(var(--p)*40);height:calc(var(--p)*34)}
 
 /*online*/
+/* a small plank in the empty corner of the main menu */
+#btnDiscord{position:absolute;right:max(calc(var(--p)*12),calc((100vw - 160vh)/2 + var(--p)*12));bottom:calc(var(--p)*12);width:auto;text-decoration:none}
+.stage.narrow #btnDiscord{position:relative;right:auto;bottom:auto}
+.stage.narrow #diffDesc{order:1}
 /* playing with a friend: two steps, a code each way */
 .board.coop{max-width:calc(var(--p)*280)}
 .step{display:flex;flex-direction:column;align-items:center;gap:calc(var(--p)*5);width:100%}
@@ -241,7 +245,8 @@ body.has-touch .touch{display:block}
       </div>
       <p class="best" id="bestLine"></p>
       <p class="best" id="diffDesc"></p>
-    </div>
+      <!--online--><a class="mbtn" id="btnDiscord" href="https://discord.gg/FjjQSVK6MP" target="_blank" rel="noopener noreferrer">Join the Discord</a>
+<!--/online-->    </div>
 
     <div class="overlay" id="ovShrine" hidden>
       <div class="board shrine">
@@ -2280,7 +2285,8 @@ function pickCursed(){
   const fam=famOf(),l=Object.keys(WEAPONS).filter(k=>WEAPONS[k].cursed&&WEAPONS[k].fam===fam&&k!==G.player.weapon);
   return l.length?l[ri(0,l.length-1)]:null;
 }
-function heal(n){const p=G.player;if(curseOf()==='heal'){const h=(p.halfH||0)+n;n=Math.floor(h/2);p.halfH=h%2;if(!n)return;}const before=p.hp;p.hp=Math.min(p.maxHp,p.hp+n);if(p.hp>before)txt(p.x,p.y-26,'+'+(p.hp-before),'#7fe3a8');}
+/* with a cursed weapon that halves healing, hp goes up by half hearts; blows still take whole ones, and half a heart keeps you alive */
+function heal(n){const p=G.player;if(curseOf()==='heal')n/=2;const before=p.hp;p.hp=Math.min(p.maxHp,p.hp+n);if(p.hp>before)txt(p.x,p.y-26,'+'+(p.hp-before),'#7fe3a8');}
 const UPS=[
   {id:'edge',cat:'Offense',name:'Whetstone',desc:'Weapon damage +25%.',max:6,apply:p=>{p.dmgMul*=1.25;}},
   {id:'tempo',cat:'Offense',name:'Quick wrist',desc:'Attacks recover 15% faster.',max:5,apply:p=>{p.atkMul*=0.85;}},
@@ -2453,7 +2459,7 @@ function buy(s){
   else if(s.kind==='spell')giveSpell(s.id);
   else{
     const u=UPS.find(q=>q.id===s.id);
-    u.apply(p);G.ups[u.id]=(G.ups[u.id]||0)+1;
+    u.apply(p);recalc(p);G.ups[u.id]=(G.ups[u.id]||0)+1;
     txt(p.x,p.y-30,u.name,'#ffd76a');
   }
 }
@@ -2656,7 +2662,7 @@ function rollLegendary(chance,x,y){
 function giveRelic(id){
   const p=G.player;
   const old=RELICS.find(r=>G.relics[r.id]);
-  if(old){if(old.id==='boots')p.dashSpeed/=1.25;if(old.id==='keepheart'){p.maxHp-=2;p.hp=Math.min(p.hp,p.maxHp);}dropFloor('relic',old.id);}
+  if(old){if(old.id==='boots')p.dashSpeed/=1.25;if(old.id==='keepheart'){p.maxHp=Math.max(1,p.maxHp-2);p.hp=Math.min(p.hp,p.maxHp);}dropFloor('relic',old.id);}
   G.relics={};G.relics[id]=true;
   if(id==='boots')p.dashSpeed*=1.25;
   if(id==='keepheart')p.maxHp+=2; // no free heal, so swapping it can't be farmed
@@ -3836,7 +3842,7 @@ function applyEvent(s){
   else if(s.id==='greed'){G.gold+=140;G.curse++;txt(p.x,p.y-30,'+140 gold','#ffd76a');burst(s.x,s.y,'#b848c8',18,170,.6,4);}
   else if(s.id==='wish'){
     const r=Math.random();
-    if(r<.3){p.hp=Math.min(p.maxHp,p.hp+3);txt(p.x,p.y-30,'Refreshed','#7fe3a8');}
+    if(r<.3){heal(3);txt(p.x,p.y-46,'Refreshed','#7fe3a8');}
     else if(r<.42){p.maxHp++;p.hp++;txt(p.x,p.y-30,'+1 max health','#7fe3a8');}
     else if(r<.57)giveSpell(pickSpell());
     else if(r<.67){p.dmgMul*=1.08;recalc(p);txt(p.x,p.y-30,'Sharper','#ffd76a');}
@@ -5761,6 +5767,7 @@ function update(dt){
   });
   touchButtons();
   updateFx(dt);
+  if(state!=='play')return; // the hero may have died a moment ago: nothing is won any more
   if(!G.doorOpen){
     if(G.enemies.length===0&&!G.crown){
       eachSeat(()=>rechargeSpell());
@@ -6154,6 +6161,7 @@ function rushWon(){
   $('eNote').textContent=emberLine();fillStats(ov.end);
 }
 function die(){
+  if(state==='dead')return;
   state='dead';
   if(duel()){NET.duelEnd();return;}
   if(NET.on)NET.over();
@@ -7104,7 +7112,11 @@ function drawParts(){
 function drawHUDArt(){
   const p=G.player;
   const beat=p.hp<=2&&Math.sin(G.clock*7)>.6?1:0;
-  for(let i=0;i<p.maxHp;i++)blit(i<p.hp?SPR.heartF:SPR.heartE,6+i*10,5-(i<p.hp?beat:0),false);
+  for(let i=0;i<p.maxHp;i++){
+    const x=6+i*10,y=5-(i<p.hp?beat:0),F=SPR.heartF.c,w=Math.ceil(F.width/2);
+    if(p.hp-i===.5){blit(SPR.heartE,x,y);L.drawImage(F,0,0,w,F.height,x,y,w,F.height);}
+    else blit(i<p.hp?SPR.heartF:SPR.heartE,x,y);
+  }
   for(let i=0;i<p.dashMax;i++){
     const x=6+i*14,y=18;
     px(x-1,y-1,14,5,'#0d0b12');
@@ -7121,7 +7133,7 @@ function drawHUDArt(){
     const I=iconSpr(G.spell.id,S.col);if(!rd)L.globalAlpha=.3;blit(I,8,57,false);L.globalAlpha=1;
   }
   /* the partner's hearts, small, in the bottom corner */
-  if(duo()){const q=G.seats[1-ME].player;for(let i=0;i<q.maxHp;i++){px(6+i*6,LH-13,6,6,DK);px(7+i*6,LH-12,4,4,i<q.hp?'#c9404b':'#3a3048');if(i<q.hp)px(7+i*6,LH-12,4,1,'#ff8a8a');}}
+  if(duo()){const q=G.seats[1-ME].player;for(let i=0;i<q.maxHp;i++){px(6+i*6,LH-13,6,6,DK);const w=clamp(q.hp-i,0,1)*4;px(7+i*6,LH-12,4,4,'#3a3048');px(7+i*6,LH-12,w,4,'#c9404b');px(7+i*6,LH-12,w,1,'#ff8a8a');}}
   const boss=theBoss();
   if(boss){
     const bw=210,bx=(LW-bw)/2,by=LH-14;
@@ -7517,7 +7529,7 @@ window.addEventListener('keydown',e=>{
   if(state==='play'&&(c==='Space'||c.startsWith('Arrow')))e.preventDefault();
   if(!e.repeat){
     if((state==='end'||state==='dead')&&(c==='Space'||c==='Enter'||c==='KeyE'||c==='Escape')&&skipEnd()){e.preventDefault();return;}
-    if(state==='crown'){if(c==='Digit1'||c==='Numpad1')pickCrown(0);else if(c==='Digit2'||c==='Numpad2')pickCrown(1);else if(c==='Digit3'||c==='Numpad3')pickCrown(2);else if(c==='Escape')pickCrown(-1);}
+    if(state==='crown'){if(c==='Digit1'||c==='Numpad1')pickCrown(0);else if(c==='Digit2'||c==='Numpad2')pickCrown(1);else if(c==='Digit3'||c==='Numpad3')pickCrown(2);else if(c==='Escape'){pickCrown(-1);return;}} // or it would open the pause screen as well
     if((c==='Space'||c==='ShiftLeft'||c==='ShiftRight')&&state==='play')input.dashQ=true;
     if(c==='KeyJ'||c==='KeyK'||c==='KeyZ'){if(input.mode!=='touch')input.mode='key';}
     if(c==='KeyP'||c==='Escape')onEscape(c);
@@ -7529,7 +7541,7 @@ window.addEventListener('keydown',e=>{
       else if(c==='Digit3'||c==='Numpad3')choose(2);
       else if(c==='KeyR')redraw();
     }
-    if((state==='title'&&!$('ovTitle').hidden||state==='dead')&&c==='Enter'&&e.target.tagName!=='BUTTON'&&!ranking())openClass();
+    if((state==='title'&&!$('ovTitle').hidden||state==='dead')&&c==='Enter'&&!/^(BUTTON|A)$/.test(e.target.tagName)&&!ranking())openClass();
     if(state==='class'){
       const n=(c==='Digit1'||c==='Numpad1')?0:(c==='Digit2'||c==='Numpad2')?1:(c==='Digit3'||c==='Numpad3')?2:-1;
       if(n>=0)pickClass(CLASS_ORDER[n]);

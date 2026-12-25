@@ -3401,9 +3401,9 @@ function mHat(t,vol,dur){
   s.connect(g);g.connect(MUS.gain);s.start(t);s.stop(t+(dur||0.04)+0.02);
 }
 function musicMode(){
+  if(state==='title'||state==='class')return 'calm';
   if(!G||state==='dead')return 'off';
   if(state==='end'||state==='crown')return 'calm';
-  if(state==='title'||state==='class')return 'calm';
   if(G.sub==='crypt')return G.enemies.some(e=>e.type==='boss')?'boss':'calm';
   if(G.kind==='shop')return 'shop';
   if(G.enemies.some(e=>e.type==='boss'))return 'boss';
@@ -3437,14 +3437,66 @@ function scheduleStep(step,t,mode){
     mNote(t,mDeg(root,sc,mo[idx%mo.length]+cd,boss?2:1),0.14,'square',0.06);
   }
 }
+/* ---------- the music pack ----------
+   18 loops by HydroGene (CC0), one file each in the folder "music" next to the game, fetched when first needed. They are scripts and not mp3 files
+   because a page opened from disk may only load scripts. Each file has a bit of the loop before (.1 s) and after it, so it repeats without a gap.
+   name: [file, length of the loop in seconds] */
+const TRK={evil:['01',82.28571],dungeon:['02',112.5],boss:['03',101.81818],machine:['04',162.71186],last:['05',123.42857],planet:['06',68.57143],vania:['07',120],space:['08',82.28571],crisis:['09',42.03593],
+  jester:['10',65.08475],trick:['11',96],strong:['12',133.67089],camp:['13',39.27273],vania2:['14',143.28358],rush:['15',150.85714],truth:['16',110.76923],spy:['17',101.81818],dark:['18',164.57143]};
+const AREAT=['dungeon','vania','vania2','dark','last'],BOSST=['boss','boss','strong','strong','strong'];
+/* what may well be needed next is fetched ahead */
+const SOONT={dungeon:'boss',vania:'boss',vania2:'strong',dark:'strong',last:'evil',evil:'crisis',truth:'dungeon'};
+function wantTrack(){
+  if(state==='title'||state==='class')return 'truth';
+  if(state==='crown')return 'truth';
+  if(state==='end')return G.end&&(G.end.kind==='wear'||G.end.kind==='reign')?'truth':'space';
+  if(duel()||rush())return 'rush';
+  const b=G.enemies.find(e=>e.type==='boss'&&!e.echo),a=areaOf(G.room);
+  if(b)return isKing(b)?(b.part===2?'crisis':'evil'):b.bid===14?'trick':b.bid===13?'strong':BOSST[a];
+  if(G.crown)return 'truth';
+  if(G.sub==='crypt')return 'planet';
+  if(G.kind==='shop')return G.sub==='vault'?'spy':'jester';
+  if(!G.doorOpen&&(G.node==='elite'||G.node==='event'))return 'machine';
+  if(['rest','altar','smith'].includes(G.node))return 'camp';
+  if(['event','rune','riddle'].includes(G.node))return 'spy';
+  return AREAT[a];
+}
+const PACK={buf:new Map(),wait:{},bad:{},pos:{},cur:null,src:null,ok:false,none:false};
+window.LFM=(id,b64)=>{const w=PACK.wait[id];if(w)w(b64);};
+/* fetch and decode a track, then call back; only the last few stay in memory */
+function loadTrack(n){
+  const id=TRK[n][0];if(PACK.none||PACK.buf.has(n)||PACK.wait[id]||PACK.bad[n]>performance.now())return;
+  const s=document.createElement('script'),end=()=>{delete PACK.wait[id];s.remove();},fail=()=>{end();PACK.bad[n]=performance.now()+30000;if(!PACK.ok)PACK.none=true;if(!PACK.src)oldTheme();};
+  PACK.wait[id]=b64=>{
+    try{
+      const bin=atob(b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+      actx.decodeAudioData(u8.buffer,b=>{end();PACK.ok=true;PACK.buf.set(n,b);for(const k of PACK.buf.keys()){if(PACK.buf.size<=4)break;if(k!==PACK.cur&&k!==n)PACK.buf.delete(k);}},fail);
+    }catch(e){fail();}
+  };
+  s.onerror=fail;s.src='music/'+id+'.js';document.head.appendChild(s);
+}
+function packTick(){
+  const n=wantTrack();
+  if(n===PACK.cur){const q=SOONT[n];if(q)loadTrack(q);return;}
+  const b=PACK.buf.get(n);if(!b){loadTrack(n);return;}
+  const t=actx.currentTime,len=TRK[n][1],o=PACK.src;
+  if(o){ /* the halls pick up where they left off, everything else starts over */
+    PACK.pos[PACK.cur]=AREAT.includes(PACK.cur)?(o.from+t-o.at)%TRK[PACK.cur][1]:0;
+    o.g.gain.setTargetAtTime(0,t,.18);o.stop(t+1.2);
+  }
+  if(MUS.track){MUS.track.stop();MUS.track=null;}
+  const s=actx.createBufferSource(),g=actx.createGain();s.buffer=b;s.loop=true;s.loopStart=.1;s.loopEnd=.1+len;s.g=g;s.at=t;s.from=PACK.pos[n]||0;
+  g.gain.setValueAtTime(0,t);g.gain.setTargetAtTime(1,t,o?.12:.4);s.connect(g);g.connect(MUS.gain);s.start(t,.1+s.from);
+  PACK.src=s;PACK.cur=n;PACK.buf.delete(n);PACK.buf.set(n,b);
+}
 function musicTick(){
   if(!actx||!MUS.on)return;
-  const mode=musicMode();
-  const tg=(muted||mode==='off')?0:((state==='pause'||state==='upgrade'||state==='class')?0.28:0.5)*(MUS.track?1.5:1)*VOL[set.music];
+  const mode=musicMode(),quiet=state==='pause'||state==='upgrade'||state==='class';
+  const tg=(muted||mode==='off')?0:(quiet?0.28:0.5)*(PACK.src?(mode==='calm'?.4:.5):MUS.track?1.5:1)*VOL[set.music];
   MUS.gain.gain.setTargetAtTime(tg,actx.currentTime,0.08);
-  if(mode==='off'||muted){MUS.next=actx.currentTime+0.05;return;}
-  if(MUS.track)return;
-  const sd=60/({calm:78,shop:100,fight:140,boss:154}[mode])/4;
+  if(mode==='off'||muted||!set.music){MUS.next=actx.currentTime+0.05;return;}
+  if(!PACK.none)packTick();
+  if(PACK.src||MUS.track||!PACK.none){MUS.next=actx.currentTime+0.05;return;}  const sd=60/({calm:78,shop:100,fight:140,boss:154}[mode])/4;
   if(MUS.next<actx.currentTime-0.3)MUS.next=actx.currentTime+0.05;
   while(MUS.next<actx.currentTime+0.12){scheduleStep(MUS.step,MUS.next,mode);MUS.next+=sd;MUS.step++;}
 }
@@ -3457,11 +3509,15 @@ function musicStart(){
   for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   MUS.nb=nb;MUS.on=true;MUS.next=a.currentTime+0.1;
   setInterval(musicTick,30);
-  /* the game's own theme replaces the generated chiptune once it has decoded; the chiptune is the fallback */
+}
+/* without the music folder (claude.ai) the old theme plays, and the generated chiptune until it has decoded */
+function oldTheme(){
+  const a=actx;if(MUS.old)return;MUS.old=true;
   try{
     const bin=atob(MUSIC_B64),u8=new Uint8Array(bin.length);
     for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
     a.decodeAudioData(u8.buffer,buf=>{
+      if(PACK.src)return;
       const src=a.createBufferSource();src.buffer=buf;src.loop=true;src.connect(MUS.gain);src.start();
       MUS.track=src;
     },()=>{});
@@ -7490,6 +7546,8 @@ function releaseAll(){
 }
 window.addEventListener('pointerdown',()=>{skipEnd();});
 window.addEventListener('blur',()=>{releaseAll();if(state==='play'&&!NET.on)togglePause();});
+/* browsers allow sound only after the first click or key */
+for(const k of ['pointerdown','keydown'])window.addEventListener(k,()=>musicStart(),{once:true,capture:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseAll();if(state==='play')togglePause();}});
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){setMouse(e);input.mode='mouse';}});
 cv.addEventListener('pointerdown',e=>{

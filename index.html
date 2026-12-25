@@ -24,6 +24,7 @@ canvas{display:block;image-rendering:pixelated}
 .stage,.stage button,.stage a{cursor:var(--cur,pointer)}
 .stage.aim #cv{cursor:var(--aim,crosshair)}
 .stage.aim.hit #cv{cursor:var(--hit,crosshair)}
+.stage.pad,.stage.pad *{cursor:none!important}
 .stage:fullscreen,.stage:-webkit-full-screen{width:100%;height:100%;aspect-ratio:auto}
 .stage:fullscreen::backdrop{background:#000}
 .stage.pfs{position:fixed;z-index:50;left:0;top:0;width:100vw;height:100vh;height:100dvh;aspect-ratio:auto}
@@ -60,10 +61,10 @@ html.pfs-lock,html.pfs-lock body{overflow:hidden;background:#000}
 .mbtn::before,.mbtn::after{content:"";position:absolute;top:50%;margin-top:calc(var(--p)*-1);width:calc(var(--p)*2);height:calc(var(--p)*2);background:#d9b67a;box-shadow:0 calc(var(--p)*1) 0 var(--ink)}
 .mbtn::before{left:calc(var(--p)*3)}.mbtn::after{right:calc(var(--p)*3)}
 .mbtn span{color:var(--gold)}
-.mbtn:hover,.mbtn:focus-visible{outline:none;background:linear-gradient(#d69a5c 0 calc(var(--p)*2),#a8703c calc(var(--p)*2) calc(100% - calc(var(--p)*4)),#7a4f2c calc(100% - calc(var(--p)*4)));box-shadow:0 0 0 calc(var(--p)*1) var(--ink),0 0 0 calc(var(--p)*2) var(--gold),0 0 0 calc(var(--p)*3) var(--ink),0 calc(var(--p)*5) 0 0 rgba(10,6,18,.5)}
+.mbtn:hover,.mbtn:is(:focus-visible,.pf){outline:none;background:linear-gradient(#d69a5c 0 calc(var(--p)*2),#a8703c calc(var(--p)*2) calc(100% - calc(var(--p)*4)),#7a4f2c calc(100% - calc(var(--p)*4)));box-shadow:0 0 0 calc(var(--p)*1) var(--ink),0 0 0 calc(var(--p)*2) var(--gold),0 0 0 calc(var(--p)*3) var(--ink),0 calc(var(--p)*5) 0 0 rgba(10,6,18,.5)}
 .mbtn:active{transform:translateY(calc(var(--p)*1))}
 .mbtn.primary{background:linear-gradient(#e8646a 0 calc(var(--p)*2),#b83a4a calc(var(--p)*2) calc(100% - calc(var(--p)*4)),#7a1f2e calc(100% - calc(var(--p)*4)))}
-.mbtn.primary:hover,.mbtn.primary:focus-visible{background:linear-gradient(#ff9a8a 0 calc(var(--p)*2),#d0485a calc(var(--p)*2) calc(100% - calc(var(--p)*4)),#962a3c calc(100% - calc(var(--p)*4)))}
+.mbtn.primary:hover,.mbtn.primary:is(:focus-visible,.pf){background:linear-gradient(#ff9a8a 0 calc(var(--p)*2),#d0485a calc(var(--p)*2) calc(100% - calc(var(--p)*4)),#962a3c calc(100% - calc(var(--p)*4)))}
 .mbtn.mid1{justify-content:center;text-align:center;width:auto;min-width:calc(var(--p)*92)}
 .row{display:flex;gap:calc(var(--p)*9);flex-wrap:wrap;justify-content:center}
 .prow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--p)*9);width:100%}
@@ -89,14 +90,14 @@ html.pfs-lock,html.pfs-lock body{overflow:hidden;background:#000}
 body.has-touch .dyes i{width:calc(var(--p)*15);height:calc(var(--p)*15)}
 /* the main menu in groups: the difficulty hangs under the first plank, help and settings share a row */
 #btnDiff{width:auto;min-height:calc(var(--p)*15);margin:calc(var(--p)*-5) calc(var(--p)*8) calc(var(--p)*7);padding-top:calc(var(--p)*2);padding-bottom:calc(var(--p)*1)}
-#btnDiff:not(:hover,:focus-visible){background:linear-gradient(#8a5c36 0 calc(var(--p)*2),#6e4727 calc(var(--p)*2) calc(100% - calc(var(--p)*3)),#4d301b calc(100% - calc(var(--p)*3)))}
+#btnDiff:not(:hover,:is(:focus-visible,.pf)){background:linear-gradient(#8a5c36 0 calc(var(--p)*2),#6e4727 calc(var(--p)*2) calc(100% - calc(var(--p)*3)),#4d301b calc(100% - calc(var(--p)*3)))}
 #menuMain .prow{gap:calc(var(--p)*7);margin-top:calc(var(--p)*7)}
 body.has-touch #btnDiff{min-height:calc(var(--p)*22)}
 @media (pointer:coarse){#btnDiff{min-height:calc(var(--p)*22)}}
 #ovClass .best{width:auto;text-align:center}.best:empty{display:none}
 /* keeps its space while hidden, so the menu does not jump */
 #diffDesc{visibility:hidden;min-height:calc(var(--p)*36)}
-#menuMain:has(#btnDiff:hover)~#diffDesc,#menuMain:has(#btnDiff:focus-visible)~#diffDesc{visibility:visible}
+#menuMain:has(#btnDiff:hover)~#diffDesc,#menuMain:has(#btnDiff:is(:focus-visible,.pf))~#diffDesc{visibility:visible}
 .howto{display:grid;gap:calc(var(--p)*5);width:calc(var(--p)*196);padding:calc(var(--p)*9);background:linear-gradient(#f0dcae 0 calc(var(--p)*2),#dcc48e calc(var(--p)*2) calc(100% - calc(var(--p)*4)),#b0925c calc(100% - calc(var(--p)*4)));color:#4a3020;box-shadow:0 0 0 calc(var(--p)*1) var(--ink),0 calc(var(--p)*3) 0 calc(var(--p)*1) rgba(10,6,18,.5)}
 .howto p{display:flex;justify-content:space-between;gap:calc(var(--p)*8)}
 .howto p.say{display:block;color:#6a4a32}
@@ -110,7 +111,7 @@ kbd{font:inherit;padding:0 calc(var(--p)*3);color:var(--text);background:#4a3020
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--p)*9);width:100%}
 .card{--c:var(--gold);position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(var(--p)*3);min-width:0;padding:calc(var(--p)*9) calc(var(--p)*6) calc(var(--p)*8);text-align:center;
   background:linear-gradient(var(--c) 0 calc(var(--p)*3),var(--ink) calc(var(--p)*3) calc(var(--p)*4),#4a4460 calc(var(--p)*4) calc(var(--p)*6),#373248 calc(var(--p)*6) calc(100% - calc(var(--p)*5)),#26223a calc(100% - calc(var(--p)*5)));box-shadow:0 0 0 calc(var(--p)*1) var(--ink),0 0 0 calc(var(--p)*2) #6a6284,0 0 0 calc(var(--p)*3) var(--ink),0 calc(var(--p)*6) 0 calc(var(--p)*1) rgba(10,6,18,.5);transition:transform .12s steps(3)}
-.card:hover:enabled,.card:focus-visible{outline:none;transform:translateY(calc(var(--p)*-3));background:linear-gradient(var(--c) 0 calc(var(--p)*3),var(--ink) calc(var(--p)*3) calc(var(--p)*4),#6a6284 calc(var(--p)*4) calc(var(--p)*6),#4c4563 calc(var(--p)*6) calc(100% - calc(var(--p)*5)),#342e4c calc(100% - calc(var(--p)*5)));box-shadow:0 0 0 calc(var(--p)*1) var(--ink),0 0 0 calc(var(--p)*2) var(--gold),0 0 0 calc(var(--p)*3) var(--ink),0 calc(var(--p)*9) 0 calc(var(--p)*1) rgba(10,6,18,.5)}
+.card:hover:enabled,.card:is(:focus-visible,.pf){outline:none;transform:translateY(calc(var(--p)*-3));background:linear-gradient(var(--c) 0 calc(var(--p)*3),var(--ink) calc(var(--p)*3) calc(var(--p)*4),#6a6284 calc(var(--p)*4) calc(var(--p)*6),#4c4563 calc(var(--p)*6) calc(100% - calc(var(--p)*5)),#342e4c calc(100% - calc(var(--p)*5)));box-shadow:0 0 0 calc(var(--p)*1) var(--ink),0 0 0 calc(var(--p)*2) var(--gold),0 0 0 calc(var(--p)*3) var(--ink),0 calc(var(--p)*9) 0 calc(var(--p)*1) rgba(10,6,18,.5)}
 .cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .card .cat{color:var(--c);text-transform:uppercase;letter-spacing:calc(var(--p)*1)}
 .card .nm{font:calc(var(--p)*16)/calc(var(--p)*17) var(--title);text-shadow:calc(var(--p)*1) calc(var(--p)*1) 0 var(--ink)}
@@ -133,6 +134,15 @@ kbd{font:inherit;padding:0 calc(var(--p)*3);color:var(--text);background:#4a3020
 .mbtn[hidden]{display:none}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--p)*9);width:100%}
 .tabs .mbtn{justify-content:center;text-align:center;width:auto}
+#perkTabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+/* feats: two columns of small plates */
+.cards.feats{gap:calc(var(--p)*4) calc(var(--p)*8)}
+.feat{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:calc(var(--p)*4);padding:calc(var(--p)*2) calc(var(--p)*6) 0;text-align:left;color:var(--dim);background:linear-gradient(#4a4460 0 calc(var(--p)*1),#2c283c calc(var(--p)*1));box-shadow:0 0 0 calc(var(--p)*1) var(--ink)}
+.feat b{font-weight:400;color:var(--text)}
+.feat .st{color:var(--gold)}
+.feat span:last-child{grid-column:1/3}
+.feat.done{background:linear-gradient(#8fae5a 0 calc(var(--p)*1),#2f3a34 calc(var(--p)*1))}
+.feat.done .st{color:#8fe39a}
 .pips{display:flex;gap:calc(var(--p)*2)}
 .pips i{width:calc(var(--p)*7);height:calc(var(--p)*7);background:#1a1628;box-shadow:inset 0 0 0 calc(var(--p)*1) #6a6284}
 .pips i.on{background:linear-gradient(135deg,#fff0c0 0 30%,#ff9a3a 30% 65%,#c9402a 65%);box-shadow:none}
@@ -202,7 +212,7 @@ body.has-touch .touch{display:block}
 .tbtn.use{right:12px;bottom:calc(var(--s) + 22px);--c:var(--gold)}
 .tbtn.spell{right:calc(var(--s) + 22px);bottom:calc(var(--s) + 22px);--c:var(--violet)}
 .tbtn.pause{right:12px;top:calc(50% - 44px);width:auto;padding:0 calc(var(--p)*6);height:34px}
-@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover:enabled,.card:focus-visible{transform:none}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover:enabled,.card:is(:focus-visible,.pf){transform:none}}
 </style>
 
 <main class="wrap">
@@ -230,7 +240,7 @@ body.has-touch .touch{display:block}
       </div>
       <div class="howto" id="menuHow" hidden>
         <div id="howKeys"></div>
-        <p class="say">Clear each hall, choose a boon and take a door. A boss waits in every fifth room.</p>
+        <p class="say">Clear each hall, choose a boon and take a door. A boss waits in every fifth room. Controllers work too.</p>
         <button class="mbtn" id="btnHowBack" type="button">Back</button>
       </div>
       <div class="mlist" id="menuRuns" hidden>
@@ -264,8 +274,8 @@ body.has-touch .touch{display:block}
     <div class="overlay" id="ovShrine" hidden>
       <div class="board shrine">
         <h2 class="ribbon">Lantern Shrine</h2>
-        <p class="eyebrow"><span id="shrineEmbers">0</span> embers to spend. Upgrades last forever</p>
-        <div class="tabs" id="perkTabs"><button class="mbtn" type="button">Might</button><button class="mbtn" type="button">Guard</button><button class="mbtn" type="button">Fortune</button></div>
+        <p class="eyebrow"><span id="shrineEmbers">0</span> embers to spend. <span id="shrineSay"></span></p>
+        <div class="tabs" id="perkTabs"><button class="mbtn" type="button">Might</button><button class="mbtn" type="button">Guard</button><button class="mbtn" type="button">Fortune</button><button class="mbtn" type="button">Feats</button></div>
         <div class="cards two" id="perkCards"></div>
         <button class="mbtn mid1" id="btnShrineBack" type="button">Back to menu</button>
       </div>
@@ -2030,7 +2040,11 @@ function keyName(c){
   return c.replace(/^(Key|Digit|Arrow)/,'').replace(/^Numpad/,'Num ').replace(/^Shift.*/,'Shift').replace(/^Bracket/,'Bracket ');
 }
 const moveTip=()=>{const m=['up','left','down','right'].map(id=>keyName(KB[id][0]));return m.join(m.every(s=>s.length===1)?'':' ');};
-const castTip=()=>'Press '+keyName(KB.spell[0])+' to cast';
+/* what to press for an action, on whatever the player is holding */
+const tip=id=>padOn?padName(id):keyName(KB[id][0]);
+const castTip=()=>'Press '+tip('spell')+' to cast';
+let padOn=false,padPS=false;
+const padName=id=>({atk:['X','Square'],dash:['A','Cross'],spell:['B','Circle'],use:['Y','Triangle'],pause:['Menu','Options']})[id][padPS?1:0];
 function tone(f0,f1,dur,type,vol){
   if(muted||!set.sfx)return;
   vol*=VOL[set.sfx];
@@ -2131,6 +2145,8 @@ function fillShrine(){
   $('shrineEmbers').textContent=meta.embers;
   const box=$('perkCards');const at=[...box.children].indexOf(document.activeElement);box.innerHTML='';
   [...$('perkTabs').children].forEach((b,i)=>{b.classList.toggle('primary',i===perkTab);b.setAttribute('aria-pressed',i===perkTab);});
+  box.classList.toggle('feats',perkTab===3);$('shrineSay').textContent=perkTab===3?'Each feat pays once':'Upgrades last forever';
+  if(perkTab===3)fillFeats(box);
   for(const k of PERKS){
     if(k.cat!==perkTab)continue;
     const n=perk(k.id),full=n>=k.cost.length;
@@ -2156,6 +2172,69 @@ function applyPerks(mate){
   s.redraws=perk('redraw');
   if(perk('relic')){const id=pickRelic();G.relics[id]=true;if(id==='boots')q.dashSpeed*=1.25;}
   recalc(q);
+}
+
+/* ---------- feats: goals that pay embers once (meta.feats) ----------
+   feat(id) is for the player whose turn it is; a partner on another computer is told, and keeps it in their own save.
+   seat.hits counts the blows taken; a boss remembers in e.marks how many each player had when it woke. */
+const FEATS=[
+  ['pair','Two as one','Choose a pair upgrade',10],
+  ['friend','Loyal friend','Beat a boss with a companion',15],
+  ['mimic','Never a chest','Slay the Great Mimic',15],
+  ['return','Return to sender','Knock back 30 shots in a run',20],
+  ['ghost','Not a scratch','Clear 8 halls in a row unhurt',20],
+  ['bare','Old faithful','Reach room 11, starting weapon',20],
+  ['bargain','Devil\'s bargain','Beat a boss, cursed weapon',20],
+  ['legend','Stuff of legend','Take a legendary',25],
+  ['untouched','Untouched','Beat a boss unhurt, room 10 on',30],
+  ['rush','Fourteen in a row','Finish a boss rush',30],
+  ['oath','Rest, old knight','Defeat the Oathkeeper',40],
+  ['hunter','Castle sweeper','Beat every hall boss',50,()=>LAIRS.flat().filter(b=>(meta.felled||{})[b]).length+'/'+LAIRS.flat().length],
+  ['deep','No bottom','Reach room 35',50,()=>meta.bestRoom+'/35'],
+  ['heroes','Three crowns','Beat the king as each hero',60,()=>CLASS_ORDER.filter(crowned).length+'/3']
+];
+const crowned=c=>{const m=(meta.crowns||{})[c];return !!(m&&(m.normal||m.nightmare));};
+let toasts=[];
+function earn(id){
+  if(id[0]==='#'){(meta.felled||(meta.felled={}))[id.slice(1)]=1;saveMeta();if(LAIRS.flat().every(b=>meta.felled[b]))earn('hunter');return;}
+  const f=FEATS.find(o=>o[0]===id),m=meta.feats||(meta.feats={});if(!f||m[id])return;
+  m[id]=1;meta.embers+=f[3];saveMeta();toasts.push({f,t:0});if(G)(G.feats||(G.feats=[])).push(f);
+}
+function feat(id){
+  if(G.mode==='custom'||duel())return;
+  if(G.seats[G.cur].far)NET.ev('a',id);else earn(id);
+}
+/* those that the save itself proves, also for what was done before there were feats */
+function oldFeats(){
+  if(CLASS_ORDER.every(crowned))earn('heroes');
+  if(meta.bestRoom>=35)earn('deep');
+  if(Object.values(meta.rush||{}).some(m=>Object.keys(m).length))earn('rush');
+  if(Object.values(meta.crowns||{}).some(m=>m.free))earn('oath');
+}
+function featBoss(e){
+  eachSeat((p,i)=>{
+    if(depth()>=10&&!p.down&&(G.seats[i].hits||0)===(e.marks||[])[i])feat('untouched');
+    if(WEAPONS[p.weapon].cursed)feat('bargain');
+    if(G.seats[i].pet)feat('friend');
+    if(e.bid===14)feat('mimic');else if(e.bid===13)feat('oath');else if(e.bid<12)feat('#'+e.bid);
+  });
+}
+function featHall(){
+  eachSeat((p,i)=>{const s=G.seats[i],h=s.hits||0;s.clean=h===(s.h0||0)?(s.clean||0)+1:0;s.h0=h;if(s.clean>=8)feat('ghost');});
+}
+function fillFeats(box){
+  for(const [id,name,desc,pay,at] of FEATS){
+    const d=document.createElement('div'),mk=(k,s)=>{const q=document.createElement(k);q.textContent=s;d.appendChild(q);return q;},done=(meta.feats||{})[id];
+    d.className='feat'+(done?' done':'');mk('b',name);mk('span',done?'Done':pay+' embers').className='st';mk('span',desc+(at&&!done?': '+at():''));box.appendChild(d);
+  }
+}
+/* a small plank at the bottom for a feat just done */
+function drawToast(c){
+  const q=toasts[0];if(!q)return;
+  const a='Feat: '+q.f[1],b='+'+q.f[3]+' embers',w=textW(a,FT)+textW(b,FT)+24,x=Math.round(LW/2-w/2),y=LH-46+Math.round(8*Math.max(0,1-q.t/.2)**2);
+  c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=clamp(Math.min(q.t/.2,(4.2-q.t)/.4),0,1);
+  for(const [i,j,m,n,k] of [[-1,-1,2,2,DK],[0,0,0,0,'#8a5a30'],[0,0,0,-14,'#b07a44'],[0,13,0,-13,'#5e3d22']]){c.fillStyle=k;c.fillRect(x+i,y+j,w+m,16+n);}
+  ptext(c,a,x+8,y+11,'#f3e6c8');ptext(c,b,x+w-8,y+11,'#ffd76a',{a:'right'});c.restore();
 }
 
 /* ---------- difficulty ---------- */
@@ -2296,6 +2375,8 @@ const eachSeat=fn=>{for(let i=0;i<G.seats.length;i++)as(i,fn);};
 const eachUp=fn=>{for(let i=0;i<G.seats.length;i++)if(!G.seats[i].player.down)as(i,fn);};
 const anyHurt=()=>G.seats.some(s=>s.player.hp<s.player.maxHp);
 const crew=k=>1+k*(G.seats.length-1);
+/* what a second hero adds: health of foes, how many of them, how many at once, length of boss fights; blows get heavier `soon` rooms sooner; health of somebody who gets up again, and seconds it takes to help them */
+const CO={hp:.5,foes:.6,cap:6,boss:.15,soon:4,rise:1,help:3};
 function nearSeat(x,y){let b=0,bd=1e9;G.seats.forEach((s,i)=>{if(s.player.down)return;const d=Math.hypot(s.player.x-x,s.player.y-y);if(d<bd){bd=d;b=i;}});return b;}
 /* who a foe is after: it changes its mind only when somebody else is clearly closer, and a boss never in the middle of a move */
 function foeOf(e){
@@ -2319,6 +2400,7 @@ function wield(p,id){
   if(a==='hp'){p.maxHp+=p.cut||0;p.cut=0;}
   else if(a==='slow')p.speed/=0.85;
   else if(a==='dash')p.dashRecharge/=1.6;
+  if(id!==p.weapon)G.seats[G.cur].swapped=true;
   p.weapon=id;
   if(b==='hp'){p.cut=Math.min(2,p.maxHp-1);p.maxHp-=p.cut;p.hp=Math.min(p.hp,p.maxHp);}
   else if(b==='slow')p.speed*=0.85;
@@ -2468,7 +2550,7 @@ function dropFloor(kind,id){
 function equip(id){
   const p=G.player,w=WEAPONS[id];
   if(p.weapon!==id)dropFloor('weapon',p.weapon);
-  wield(p,id);
+  wield(p,id);if(w.leg)feat('legend');
   sfx('pick');burst(p.x,p.y,WCOL[id]||'#ffffff',16,170,0.5,3);
   ownBanner({t:w.cursed?2.4:1.5,max:w.cursed?2.4:1.5,title:w.name,sub:w.cursed?w.note:'Equipped'});
 }
@@ -2528,7 +2610,7 @@ function itemInfo(k){
 const isLeg=k=>!!(k.kind==='weapon'?WEAPONS[k.id].leg:k.kind==='relic'?REL[k.id].leg:k.kind==='spell'&&SPELLS[k.id].leg);
 const isCursed=k=>k.kind==='weapon'&&!!WEAPONS[k.id].cursed;
 function promptFor(o){
-  const key=input.mode==='touch'?'USE':keyName(KB.use[0]),p=G.player;
+  const key=input.mode==='touch'?'USE':tip('use'),p=G.player;
   if(o.door&&o.vault&&G.hid)return {l1:'['+key+'] Enter the sealed chapel',l2:'Cold air, and the smell of old candles. You can return'};
   if(o.door&&o.vault)return {l1:'['+key+'] Enter the hidden vault',l2:'A secret passage. You can return afterwards'};
   if(o.b)return G.pz.type==='rune'?{l1:'['+key+'] Touch the brazier',l2:'Repeat the pattern  '+G.pz.pos+'/'+G.pz.seq.length}:{l1:'['+key+'] Open this chest',l2:'A wrong choice wakes the Great Mimic'};
@@ -2707,7 +2789,7 @@ function giveRelic(id){
   const p=G.player;
   const old=RELICS.find(r=>G.relics[r.id]);
   if(old){if(old.id==='boots')p.dashSpeed/=1.25;if(old.id==='keepheart'){p.maxHp=Math.max(1,p.maxHp-2);p.hp=Math.min(p.hp,p.maxHp);}dropFloor('relic',old.id);}
-  G.relics={};G.relics[id]=true;
+  G.relics={};G.relics[id]=true;if(REL[id].leg)feat('legend');
   if(id==='boots')p.dashSpeed*=1.25;
   if(id==='keepheart')p.maxHp+=2; // no free heal, so swapping it can't be farmed
   sfx('pick');burst(p.x,p.y,REL[id].col,18,180,0.6,3);
@@ -2718,7 +2800,7 @@ function giveSpell(id){
   const old=G.spell;
   /* a spell has one use (t: 0 ready, 1 spent); swapping keeps that, so it can't refresh it */
   if(old&&old.id!==id)dropFloor('spell',old.id);
-  G.spell={id,t:old?old.t:0};
+  G.spell={id,t:old?old.t:0};if(SPELLS[id].leg)feat('legend');
   sfx('pick');burst(p.x,p.y,SPELLS[id].col,18,180,0.6,3);
   ownBanner({t:1.8,max:1.8,title:SPELLS[id].name,sub:castTip(),cast:1});
 }
@@ -3586,7 +3668,7 @@ function bossHp(bid){
   eachSeat(p=>{dps+=p.dmg*(p.multi||1)*(1+Math.min(1,p.crit||0))*(1+0.4*(p.wave||0))/Math.max(0.15,p.atkCD)*(rush()?RUSHF:BOSSF)[famOf()];});
   const secs=rush()?24+2.6*nth:34+13*(nth-1);
   if(rule('dmg'))dps/=ruleM('dmg');
-  const k=({8:.85,9:.62,10:.75,12:KINGHP,14:MIMICHP}[bid]||1)*(G.worn?1.2:1); // bosses who spend much of the fight out of reach
+  const k=({8:.85,9:.62,10:.75,12:KINGHP,14:MIMICHP}[bid]||1)*crew(CO.boss)*(G.worn?1.2:1); // bosses who spend much of the fight out of reach
   return Math.round(Math.max((130+(rush()?25:80)*(nth-1))*crew(.7),dps*0.6*secs)*k);
 }function mkEnemy(type,x,y,elite){
   const hm=1+D.grow*(G.room-1)+0.018*Math.max(0,G.room-9)**2; // steeper past room 9, when builds take off
@@ -3604,7 +3686,7 @@ function bossHp(bid){
     wraith:{hp:4,r:10,sp:54},
     boss:{hp:type==='boss'?bossHp():1,r:38,sp:52}
   }[type];
-  const hp=type==='boss'?Math.round(B.hp*(1+(D.hp-1)*0.6)):Math.max(1,Math.round(B.hp*hm*D.hp*crew(.3)));
+  const hp=type==='boss'?Math.round(B.hp*(1+(D.hp-1)*0.6)):Math.max(1,Math.round(B.hp*hm*D.hp*crew(CO.hp)));
   const e={type,x,y,r:B.r,hp,maxHp:hp,bid:type==='boss'?bossId(G.bossN):0,elite:elite||null,sp:B.sp*(type==='boss'?1+(D.sp-1)*0.5:(1+0.015*G.room)*D.sp),
     spawnT:type==='boss'?1.1:0.8+rand(0,0.35),t:rand(0,6),state:'walk',st:type==='boss'?1.6:0,flash:0,
     kx:0,ky:0,cd:rand(0.7,1.6),dir:0,side:Math.random()<0.5?1:-1,detour:0,flipT:0,lockA:0,dead:false,rings:0,fx:{burn:0,bt:0,chill:0,shock:0,poison:0,pt:0}};
@@ -3612,6 +3694,7 @@ function bossHp(bid){
     e.hp=e.maxHp=Math.round(hp*(elite==='iron'?3.2:2.2));
     if(elite==='swift')e.sp*=1.4;
   }
+  if(type==='boss')e.marks=G.seats.map(s=>s.hits||0);
   if(G.curse)e.hp=e.maxHp=Math.round(e.maxHp*(1+0.15*G.curse));
   if(G.worn&&type!=='boss')e.hp=e.maxHp=Math.round(e.maxHp*1.25);
   if(G.mod==='frenzy'&&type!=='boss')e.sp*=1.25;
@@ -3654,9 +3737,9 @@ function spawnWave(){
   }
   G.wave++;
   if(G.node==='elite'&&G.wave===1)spawnMini();
-  let budget=(2+room*1.4)*D.bud/(G.wavesTotal===2?1.5:1)*(G.mod==='plenty'?1.3:1)*(G.node==='elite'?0.45:1)*crew(.35)*ruleM('foes');
+  let budget=(2+room*1.4)*D.bud/(G.wavesTotal===2?1.5:1)*(G.mod==='plenty'?1.3:1)*(G.node==='elite'?0.45:1)*crew(CO.foes)*ruleM('foes');
   let guard=0;
-  while(budget>0.5&&guard++<60&&G.enemies.length<(rule('foes')===1?10:0)+14+Math.round((D.bud-1)*8)+clamp(Math.floor((room-15)/3),0,8)+4*(G.seats.length-1)){
+  while(budget>0.5&&guard++<60&&G.enemies.length<(rule('foes')===1?10:0)+14+Math.round((D.bud-1)*8)+clamp(Math.floor((room-15)/3),0,8)+CO.cap*(G.seats.length-1)){
     let t='crawler';
     const roll=Math.random();
     if(room>=3&&roll<0.18&&budget>=3)t='charger';
@@ -3695,7 +3778,7 @@ function placePlayer(side){
   });
 }
 /* back on your feet after a partner's help, or once the hall is clear */
-function getUp(p){p.down=false;p.revT=0;p.hp=Math.max(1,Math.ceil(p.maxHp/3));p.inv=1.5;}
+function getUp(p){p.down=false;p.revT=0;p.hp=Math.min(p.maxHp,CO.rise);p.inv=1.5;}
 function helpUp(p){getUp(p);burst(p.x,p.y,'#7fe3a8',18,170,0.6,3);txt(p.x,p.y-30,'Back up','#7fe3a8');sfx('pick');}
 /* Rooms are remembered so you can walk back through the doors you came from. */
 function saveRoom(){
@@ -4096,6 +4179,7 @@ function rollDmg(){
   const rage=G.relics.rage&&p.hp<=p.maxHp/2?1.4:1;
   return {dmg:p.dmg*rage*(G.relics.crown?1.3:1)*(crit?(upLv('pr_eye')?2.5:2):1),crit};
 }
+function knocked(){const s=G.seats[G.cur];s.par=(s.par||0)+1;if(s.par===30)feat('return');}
 function slash(){
   const p=G.player,w=WEAPONS[p.weapon];
   if(w.fam==='blade'){slashBlade();propsCone(p.x,p.y,p.face,p.range+10,p.arc);}
@@ -4201,7 +4285,7 @@ function slashBlade(){
     b.dmg=Math.max(2,p.dmg)*p.parry;
     b.hit=new Set();b.life=2;b.pierce=false;
     burst(b.x,b.y,'#ffe08a',8,160,0.3,3);
-    sfx('parry');
+    sfx('parry');knocked();
   }
   if(p.wave>0||WEAPONS[p.weapon].wave){
     G.shots.push({own:'p',x:p.x+Math.cos(a)*14,y:p.y+Math.sin(a)*14,vx:Math.cos(a)*430,vy:Math.sin(a)*430,
@@ -4260,6 +4344,7 @@ function killEnemy(e){
   sfx('kill');
   if(e.type==='boss'&&e.bid!==14)G.bossKills=(G.bossKills||0)+1;
   if(e.type==='boss'){
+    featBoss(e);
     if(e.bid!==14)(G.slain=G.slain||[]).push(e.bid);if(isKing(e))G.lastE={x:e.x,y:e.y};
     G.hitstop=0.15;G.zones=G.zones.filter(z=>z.k==='kbody');for(const b of G.shots)if(b.own==='e')b.dead=true;
     for(const o of G.enemies)if(o!==e&&!o.dead){o.dead=true;burst(o.x,o.y,ECOL[o.type],10,200,0.5,3);}
@@ -4302,9 +4387,9 @@ function hurtPlayer(n,fx,fy){
   }
   if(p.wardT>0){p.wardT=0;p.inv=0.8;sfx('parry');txt(p.x,p.y-28,'Blocked','#b8c4dc');burst(p.x,p.y,'#b8c4dc',18,200,0.5,4);return;}
   // blows get heavier with depth; attacks that already cost 2 hearts don't stack with the first step
-  if(depth()>=D.dmgRoom)n=Math.max(n,2+Math.floor((depth()-D.dmgRoom)/6));
+  const dr=D.dmgRoom-(duo()?CO.soon:0);if(depth()>=dr)n=Math.max(n,2+Math.floor((depth()-dr)/6));
   if(curseOf()==='hurt')n++;
-  p.hp-=n;p.inv=D.inv*(1+0.15*boon('nerves'));G.flash=0.35;G.hitstop=0.07;
+  p.hp-=n;G.seats[G.cur].hits=(G.seats[G.cur].hits||0)+1;p.inv=D.inv*(1+0.15*boon('nerves'));G.flash=0.35;G.hitstop=0.07;
   sfx('hurt');
   const a=Math.atan2(p.y-fy,p.x-fx);
   shove(p,Math.cos(a)*16,Math.sin(a)*16);
@@ -5584,7 +5669,7 @@ function updatePlayer(dt){
       if(!foeShot(b)||b.fx||Math.hypot(b.x-p.x,b.y-p.y)>p.r+b.r+22)continue;
       const sp=Math.max(260,Math.hypot(b.vx,b.vy)*1.4),a=Math.atan2(-b.vy,-b.vx);
       b.own='p';b.by=G.cur;b.vx=Math.cos(a)*sp;b.vy=Math.sin(a)*sp;b.dmg=Math.max(2,p.dmg)*p.parry;b.hit=new Set();b.life=2;b.pierce=false;
-      burst(b.x,b.y,'#ffe08a',8,160,0.3,3);sfx('parry');
+      burst(b.x,b.y,'#ffe08a',8,160,0.3,3);sfx('parry');knocked();
     }
     if(p.thorn&&!guest){
       for(const e of G.enemies){
@@ -5736,7 +5821,7 @@ const heartbeat=dt=>{if(lowHp()){G.beatT=(G.beatT||0)-dt;if(G.beatT<=0){G.beatT=
 function lieDown(p,dt){
   const by=G.seats.some(s=>!s.player.down&&Math.hypot(s.player.x-p.x,s.player.y-p.y)<46);
   p.revT=by?(p.revT||0)+dt:Math.max(0,(p.revT||0)-dt);
-  if(p.revT>=2.2)helpUp(p);
+  if(p.revT>=CO.help)helpUp(p);
 }
 const waiting=()=>duo()&&G.doorOpen&&(G.kind==='shop'?[G.entrySide]:G.exits.filter(x=>!x.sealed).map(x=>x.side).concat(G.hasEntry?[G.entrySide]:[])).some(s=>atDoor(s,G.player)&&!together(DOORP[s][0],DOORP[s][1]));
 /* what the player whose turn it is could do right here */
@@ -5820,7 +5905,7 @@ function update(dt){
         G.banner={t:1.4,max:1.4,title:'Second wave',sub:''};
       }else if(kingRoom()&&!G.worn){if(rush())rushWon();else dropCrown();}
       else{
-        G.doorOpen=true;sfx('door');
+        G.doorOpen=true;sfx('door');if(!G.sub)featHall();
         eachSeat(p=>{if(p.down)helpUp(p);});
         if(G.sub==='crypt'){
           G.ring=true;eachSeat(()=>heal(D.bossHeal+boon('rest')));
@@ -5844,6 +5929,7 @@ function update(dt){
 const gate=side=>atGate(side)&&(!duo()||together(DOORP[side][0],DOORP[side][1])); // you leave a hall together
 function leaveShop(){sfx('door');loadRoom(G.room,G.retSide);}
 function goForward(x){
+  if(G.room===10&&G.maxRoom<=10&&!rush())eachSeat((p,i)=>{if(!G.seats[i].swapped)feat('bare');});
   G.exitSide=x.side;
   for(const o of G.exits){
     if(o===x)o.chosen=true;
@@ -5935,7 +6021,7 @@ function beginEnd(){
   state='end';endT=0;releaseAll();showOv(null);$('touch').hidden=true;
   const cls=G.seats[ME].player.cls,c=meta.crowns||(meta.crowns={}),m=c[cls]||(c[cls]={}),mine=G.mode!=='custom',first=mine&&!m[D.id];
   const free=G.end.kind==='free';
-  if(mine){m[D.id]=(m[D.id]||0)+1;if(free)m.free=(m.free||0)+1;saveMeta();}
+  if(mine){m[D.id]=(m[D.id]||0)+1;if(free)m.free=(m.free||0)+1;saveMeta();oldFeats();}
   if(runWon()){
     if(!free)sfx('break');sfx('boss');G.score+=free?4000:2500;G.bonus=free?RING_EMBERS:CROWN_EMBERS;
     ov.end.querySelector('.ribbon').textContent=free?'The king wakes':'The castle falls';
@@ -6159,7 +6245,7 @@ function takePick(i){
   if(!u||s.ready)return;
   u.apply(G.player);recalc(G.player);
   G.ups[u.id]=(G.ups[u.id]||0)+1;
-  sfx('pick');s.ready=true;s.pk=i;
+  sfx('pick');s.ready=true;s.pk=i;if(u.pair)feat('pair');
   if(!G.seats.every(q=>q.ready)){if(G.cur===ME)waitUp(i);return;}
   goOn();
 }
@@ -6174,7 +6260,7 @@ function goOn(){
 function waitUp(i){$('btnRedraw').hidden=true;$('upEyebrow').textContent=duel()?'Waiting for your rival':'Waiting for your partner';[...$('cards').children].forEach((b,j)=>{b.disabled=j!==i;});}
 function recordRun(){
   const top=Math.max(G.maxRoom||0,G.room);
-  meta.runs++;if(!G.mode||G.mode==='daily')meta.bestRoom=Math.max(meta.bestRoom,top);
+  meta.runs++;if(!G.mode||G.mode==='daily')meta.bestRoom=Math.max(meta.bestRoom,top);oldFeats();
   if(G.mode==='rush')G.earned=Math.floor((3*(G.bossKills||0)+(G.bonus||0))*(D.id==='nightmare'?1.5:1)*(1+0.1*perk('keeper')));
   else if(G.mode)G.earned=0;
   if(!G.mode||G.mode==='daily')G.earned=Math.floor(((top-1)+(G.worn?Math.max(0,top-25):0)+4*(G.bossKills||0)+(G.bonus||0))*(D.id==='nightmare'?1.5:1)*(1+0.1*perk('keeper')));
@@ -6193,7 +6279,7 @@ function fillStats(o,top){
   [...o.querySelectorAll('.stats div')].forEach((d,i)=>{d.querySelector('dt').textContent=l[i][0];d.querySelector('dd').textContent=l[i][1];});
   NET.ended(o,top);
 }
-const emberLine=()=>G.mode==='custom'?'Custom runs earn no embers.':'+'+G.earned+' embers. Spend them at the Lantern Shrine in the main menu.';
+const emberLine=()=>G.mode==='custom'?'Custom runs earn no embers.':'+'+G.earned+' embers. '+(G.feats?(G.feats.length>1?'Feats: ':'Feat: ')+G.feats.map(f=>f[1]).join(', ')+', +'+G.feats.reduce((a,f)=>a+f[3],0)+' more.':'Spend them at the Lantern Shrine in the main menu.');
 /* boss rush: the king has fallen. Runs on both screens; a time made by two is nobody's record (G.co: the run began with two players) */
 function rushWon(){
   state='end';endT=0;releaseAll();showOv(null);$('touch').hidden=true;G.end={kind:'rush'};
@@ -6203,7 +6289,7 @@ function rushWon(){
     word=top?(old?'A new best time':'Your first full rush'):'Your best is '+clock(old);
   }
   if(NET.on)NET.over();
-  sfx('boss');G.bonus=20;recordRun();
+  sfx('boss');G.bonus=20;recordRun();earn('rush');
   ov.end.querySelector('.ribbon').textContent='All fourteen fall';
   $('eCrown').textContent=word;
   $('eNote').textContent=emberLine();as(ME,()=>fillStats(ov.end));
@@ -6397,6 +6483,7 @@ function fillHow(){
   const box=$('howKeys'),K=s=>{const k=document.createElement('kbd');k.textContent=s;return k;};box.textContent='';
   const row=(name,l)=>{const p=document.createElement('p'),b=document.createElement('b'),s=document.createElement('span');b.textContent=name;l.forEach((q,i)=>{if(i)s.append(' or ');s.append(q);});p.append(b,' ',s);box.append(p);};
   const two=id=>[...new Set(KB[id].map(keyName))].slice(0,2).map(K);
+  if(padOn){row('Move',['Left stick']);row('Aim',['Right stick']);row('Attack',[K(tip('atk')),K(padPS?'R2':'RT')]);row('Dash',[K(tip('dash')),K(padPS?'L2':'LT')]);row('Spell',[K(tip('spell')),K(padPS?'R1':'RB')]);row('Use',[K(tip('use'))]);row('Pause',[K(tip('pause'))]);return;}
   row('Move',[K(moveTip())].concat(['up','left','down','right'].every(id=>KB[id].slice(1).some(c=>c.startsWith('Arrow')))?['arrows']:[]));
   row('Attack',['Click',K(keyName(KB.atk[0]))]);row('Dash',two('dash'));row('Spell',two('spell'));row('Use',two('use').slice(0,1));row('Pause',[K('Esc'),...two('pause').slice(0,1)]);row('Sound',two('mute'));
 }
@@ -6432,8 +6519,8 @@ function menuArrows(e){
   const i=l.indexOf(document.activeElement);
   l[i<0?0:(i+dir+l.length)%l.length].focus({preventScroll:true});
 }
-$('btnDiff').addEventListener('click',e=>{cycleDiff();e.currentTarget.blur();});
-showDiff();
+$('btnDiff').addEventListener('click',e=>{cycleDiff();if(!padOn)e.currentTarget.blur();});
+showDiff();oldFeats();
 function updateBestLine(){
   $('menuEmbers').textContent=meta.embers;
   $('bestLine').textContent=best.score>0?'Best: '+best.score+' points, room '+best.room+'.':'';
@@ -6995,7 +7082,7 @@ function drawPlayer(){
   shadow(p.x,p.y+14,11);
   if(state==='dead'||p.down){
     if(p.fT==null)p.fT=G.clock;
-    if(p.revT>0&&state!=='dead'){px(ax-8,gy+4,16,4,DK);px(ax-7,gy+5,Math.round(14*Math.min(1,p.revT/2.2)),2,'#7fe3a8');}
+    if(p.revT>0&&state!=='dead'){px(ax-8,gy+4,16,4,DK);px(ax-7,gy+5,Math.round(14*Math.min(1,p.revT/CO.help)),2,'#7fe3a8');}
     const S=castFrame(cls,{q:q2}),u=G.clock-p.fT;
     if(u<.18)put(S,ax,gy+1,!right,u<.08);
     else{const c=toppled(right?S.c:S.f);L.drawImage(c,ax-Math.round(c.width/2),gy-Math.round(c.height/2)-2-(u<.3?2:0));}
@@ -7525,7 +7612,7 @@ function hudText(){
     shText(c,WEAPONS[G.player.weapon].name,14,86,'#cfc6da');
     const cr=RELICS.find(r=>G.relics[r.id]);
     if(cr){shText(c,cr.name,30,104,'#cfc6da');}
-    if(G.spell){shText(c,keyName(KB.spell[0])+'  '+SPELLS[G.spell.id].name,50,134,G.spell.t<=0?'#f0e2c0':'#6a6478');}
+    if(G.spell){shText(c,tip('spell')+'  '+SPELLS[G.spell.id].name,50,134,G.spell.t<=0?'#f0e2c0':'#6a6478');}
     c.textAlign='center';
     c.textAlign='left';
     if(G.shop.length){
@@ -7563,7 +7650,7 @@ function hudText(){
     }
     if(meta.runs===0&&!duel()&&G.room<=2&&!G.prompt&&G.kind==='fight'){
       const touch=input.mode==='touch';
-      const h=G.doorOpen?'Walk through a door to go on':G.room===1?(touch?'Drag on the left to move. Slash and Dash are on the right':moveTip()+' to move. Click or '+keyName(KB.atk[0])+' to swing. '+keyName(KB.dash[0])+' to dash'):'A swing knocks enemy shots back. You cannot be hit mid-dash';
+      const h=G.doorOpen?'Walk through a door to go on':G.room===1?(touch?'Drag on the left to move. Slash and Dash are on the right':padOn?'Left stick to move. '+tip('atk')+' to swing. '+tip('dash')+' to dash':moveTip()+' to move. Click or '+keyName(KB.atk[0])+' to swing. '+keyName(KB.dash[0])+' to dash'):'A swing knocks enemy shots back. You cannot be hit mid-dash';
       c.textAlign='center';shText(c,h,W/2,H-60,'#f0e2c0');
     }
   }
@@ -7582,6 +7669,7 @@ function hudText(){
     if(b.sub){shText(c,b.sub.toUpperCase(),W/2,H*0.4+34,'#ffe9b0');}
     c.globalAlpha=1;
   }
+  if(state==='play')drawToast(c);
   if(G.flash>0){c.fillStyle='rgba(255,70,70,'+(clamp(G.flash,0,0.35)*0.5)+')';c.fillRect(0,0,W,H);}
   c.restore();
 }
@@ -7591,6 +7679,8 @@ let last=performance.now();
 function frame(now){
   const dt=Math.min(0.05,Math.max(0,(now-last)/1000));
   last=now;
+  padTick(dt);
+  if(toasts[0]&&state==='play'&&(toasts[0].t+=dt)>4.2)toasts.shift();
   if(G){
     G.clock+=dt;
     if(state==='play'){if(NET.guest)NET.tick(dt);else update(dt);}
@@ -7697,6 +7787,76 @@ btnAtk.addEventListener('pointerup',atkEnd);
 btnAtk.addEventListener('pointercancel',atkEnd);
 btnDash.addEventListener('pointerdown',()=>{input.mode='touch';if(state==='play')input.dashQ=true;});
 for(const b of [btnAtk,btnDash])b.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---------- controller ----------
+   Read once a frame. In a hall it fills in `input` like the other controls do; in menus it moves the focus (class pf shows it) and presses.
+   Without the right stick a blow goes for the nearest foe, as it does with the keyboard. */
+let padWas=[],padMove=false,padAtk=false,padDir='',padT=0,padEl=null,padOff=false,padState='',padHold=0;
+function padUse(on){
+  if(padOn===on)return;padOn=on;$('stage').classList.toggle('pad',on);
+  if(!on){if(padEl)padEl.classList.remove('pf');padEl=null;padFree();}
+  if(!$('menuHow').hidden)fillHow();
+}
+function padFree(){if(padMove){padMove=false;input.touchActive=false;input.tx=input.ty=0;}if(padAtk){padAtk=false;input.touchAtk=false;}}
+const padStick=(g,i)=>{const x=g.axes[i]||0,y=g.axes[i+1]||0,m=Math.hypot(x,y);if(m<.25)return [0,0,0];const k=Math.min(1,(m-.25)/.65);return [x/m*k,y/m*k,k];};
+function padTick(dt){
+  if(padOff||!navigator.getGamepads)return;
+  let g=null;try{for(const q of navigator.getGamepads())if(q&&q.connected&&(q.mapping==='standard'||q.buttons.length>=14)&&(!g||q.buttons.some(b=>b.pressed)))g=q;}catch(e){padOff=true;return;} // a page inside another page may not be allowed to
+  if(!g){if(padOn){padUse(false);if(state==='play'&&!NET.on)pauseGame();}padWas=[];return;}
+  const now=g.buttons.map(b=>b.pressed||b.value>.4),hit=i=>now[i]&&!padWas[i],any=now.some((b,i)=>hit(i)),L1=padStick(g,0),R=padStick(g,2);
+  if(any||L1[2]>.3||R[2]>.3){if(!padOn){padPS=/054c|playstation|dualsense|dualshock/i.test(g.id);padUse(true);}if(any)musicStart();}
+  if(padOn){
+    let x=L1[0],y=L1[1];const dx=(now[15]?1:0)-(now[14]?1:0),dy=(now[13]?1:0)-(now[12]?1:0);if(dx||dy){const m=Math.hypot(dx,dy);x=dx/m;y=dy/m;}
+    if(state==='play'){
+      const p=G.seats[ME].player;
+      if(x||y){padMove=input.touchActive=true;input.tx=x;input.ty=y;}else if(padMove){padMove=input.touchActive=false;input.tx=input.ty=0;}
+      if(R[2]>.1){const m=Math.hypot(R[0],R[1]);input.mode='mouse';input.mx=p.x+R[0]/m*150;input.my=p.y+R[1]/m*150;}else input.mode='key';
+      if(now[2]||now[7])padAtk=input.touchAtk=true;else if(padAtk)padAtk=input.touchAtk=false;
+      if(hit(0)||hit(4)||hit(6))input.dashQ=true;
+      if(hit(1)||hit(5))input.spellQ=true;
+      if(hit(3))input.useQ=true;
+      if(hit(9))pauseGame();
+    }else{padFree();if(padState!==state)padHold=state==='upgrade'||state==='dead'||state==='crown'?.4:0;else padHold-=dt;if(padHold<=0)padMenu(dt,hit,x,y);} // or a dash through the door would pick a card
+    padState=state;
+    const el=state==='play'?null:document.activeElement;
+    if(el!==padEl){if(padEl)padEl.classList.remove('pf');padEl=el;if(el&&el!==document.body)el.classList.add('pf');}
+  }
+  padWas=now;
+}
+function padMenu(dt,hit,x,y){
+  if(hit(0)&&skipEnd())return;
+  const o=topOv()||Object.values(ov).find(q=>q&&!q.hidden);if(!o)return;
+  const l=[...o.querySelectorAll('button,a,textarea')].filter(b=>b.offsetParent!==null&&!b.disabled),at=document.activeElement,on=l.includes(at);
+  if(hit(1)){
+    if(asking){asking=null;fillKeys();}
+    else if(state==='crown')pickCrown(-1);
+    else if(state!=='upgrade')onEscape('Escape');
+    return;
+  }
+  if(hit(9)){if(state==='pause'||state==='upgrade')togglePause();return;}
+  if(hit(3)&&state==='upgrade'){redraw();return;}
+  if((hit(4)||hit(5))&&state==='class'&&on){ // the hero's colors
+    const q=[...at.querySelectorAll('.dyes i')].filter(i=>!i.classList.contains('no')),i=q.findIndex(e=>e.classList.contains('on')),n=q[(i+(hit(5)?1:q.length-1))%q.length];
+    if(n){const r=n.getBoundingClientRect();n.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2}));}
+    return;
+  }
+  if(!l.length)return;
+  if(hit(0)){if(on)at.click();else l[0].focus();return;}
+  const d=Math.max(Math.abs(x),Math.abs(y))<.5?'':Math.abs(x)>Math.abs(y)?(x>0?'r':'l'):(y>0?'d':'u');
+  if(d!==padDir){padDir=d;padT=.38;}else if(!d||(padT-=dt)>0)return;else padT=.13;
+  if(!d)return;
+  if(!on){l[0].focus();return;}
+  /* the nearest one that way; sideways distance counts double. Past the last one it goes round to the other end */
+  const c=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r];},[ax,ay,a]=c(at),h=d==='l'||d==='r',sg=d==='r'||d==='d'?1:-1;let best=null,bd=1e9,far=null,fd=-1;
+  for(const e of l){
+    if(e===at)continue;const [ex,ey,r]=c(e),f=(h?ex-ax:ey-ay)*sg,over=h?Math.max(0,Math.max(a.top,r.top)-Math.min(a.bottom,r.bottom)):Math.max(0,Math.max(a.left,r.left)-Math.min(a.right,r.right)),s=Math.abs(h?ey-ay:ex-ax);
+    if(f>4&&!(h&&over>0)){const k=f+over*2+s*.3;if(k<bd){bd=k;best=e;}}
+    else if(f<-4&&over===0&&-f-s*.3>fd){fd=-f-s*.3;far=e;}
+  }
+  if(best||far)(best||far).focus();
+}
+for(const k of ['keydown','touchstart'])window.addEventListener(k,()=>padUse(false),{capture:true,passive:true});
+window.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&(e.movementX||e.movementY))padUse(false);});
 
 /* ---------- buttons ---------- */
 function toggleMute(){
@@ -7947,6 +8107,7 @@ function happen(e){
   else if(k==='f'){if(G.seats[a])G.seats[a].flash=b;}
   else if(k==='p')G.propFlash[a]=.1;
   else if(k==='s')G.slashes.push(a);
+  else if(k==='a')earn(String(a));
   else if(k==='k')moveEnt(G.player,a,b);
   else if(k==='w'){const p=G.player;p.x=a;p.y=b;p.dashT=0;p.atkT=0;G.seats[ME].wp=c;input.dashQ=false;}
 }
@@ -8280,7 +8441,7 @@ async function joinRoom(code){
 }
 function openCoop(msg){
   drop();$('coAsk').hidden=false;$('coGive').hidden=$('coTake').hidden=true;$('coOut').value=$('coIn').value='';
-  say(msg||'Play together, or fight each other, best of three. '+(SERVER?'One of you hosts and gives the other a room code.':'You will send each other a code.'));
+  say(msg||'Play together, or fight each other, best of three. With two of you there are more foes, and they hit harder sooner. '+(SERVER?'One of you hosts and gives the other a room code.':'You will send each other a code.'));
   showOv('coop');
 }
 function begin(r,ice){

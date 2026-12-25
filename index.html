@@ -664,10 +664,6 @@ SPR_DEF.boss4={pal:{h:'#3a4a5e',H:'#222c3c',i:'#2a3446',j:'#161c28',J:'#0a0e16',
   '.jjiiiiiiiii',
   '..jjiiiiiiii',
   '..JJJJJJJJJJ'])};
-SPR_DEF.smith={pal:{h:'#8a4a22',H:'#5a2e14',s:'#e0b088',S:'#b8825a',t:'#c9a06a',a:'#6a4426',A:'#3a220f',k:'#14121c'},rows:['....hhhhhh....','...hhhhhhhh...','...ssssssss...','...skssssks...','...ssssssss...','..hhhsssshhh..','..hhhhhhhhhh..','...hhhhhhhh...','..tttttttttt..','.ssttaaaattss.','.sttaaaaaattS.','.sttaaaaaattS.','..ttaaaaaatt..','..ttaaaaaatt..','..ttaAaaAatt..','...aaaaaaaa...','...kkk..kkk...','..kkkk..kkkk..']};
-SPR_DEF.hammerUp={pal:{m:'#9aa6bc',M:'#5f6b85',w:'#7a5233',W:'#52301c'},rows:['mmmmmmmm','mMMMMMMm','mmmmmmmm','...ww...','...wW...','...ww...','...wW...','...ww...','...wW...','...ww...','...wW...']};
-SPR_DEF.hammerDn={pal:{m:'#9aa6bc',M:'#5f6b85',w:'#7a5233',W:'#52301c'},rows:['mmmm.........','mMMmwwwwwwwww','mMMmWWWWWWWWW','mmmm.........']};
-SPR_DEF.anvil={pal:{m:'#b9c2d6',M:'#7c8499',d:'#4a5266'},rows:['.mmmmmmmmmmmmmmmmmm.','mMMMMMMMMMMMMMMMMMMm','.dMMMMMMMMMMMMMMMMd.','....dMMMMMMMMMMd....','.....dMMMMMMMMd.....','.....dMMMMMMMMd.....','...dddMMMMMMMMddd...','..dMMMMMMMMMMMMMMd..','..dddddddddddddddd..']};
 SPR_DEF.logSeat={pal:{h:'#8a5a30',w:'#6a4426',W:'#3a220f',c:'#d9b57a',d:'#8a6a3a'},rows:['.hhhhhhhhhhhhhh.','cdwwwwwwwwwwwwww','cdwwwwwwwwwwwwww','.WWWWWWWWWWWWWW.']};
 const FIRE_A=['.......r......','......rr......','......rrr..r..','..r...rorr.rr.','..rr..roorrrr.','..rrr.rooorrr.','.rrrrrroooorr.','.rrooooooyoorr','.rooooyyyyoorr','rrooooyyWyoorr','rooooyyyWyyoor','rooooyyyyyyoor','roooooyyyyooor','.roooooyyoooor','.rrooooooooorr','..rrrooooorrr.','...rrrrrrrrr..'];
 const FIRE_B=['.....r........','.....rr.......','....rrr...r...','....rorr..rr..','..r.roorr.rrr.','..rr.rooorrrr.','.rrrrrooooorr.','.rrooooooyoorr','.rooooyyyyoorr','rrooooyyWyoorr','rooooyyyWyyoor','rooooyyyyyyoor','roooooyyyyooor','.roooooyyoooor','.rrooooooooorr','..rrrooooorrr.','...rrrrrrrrr..'];
@@ -692,20 +688,6 @@ function campRows(front){
 const CAMP_PAL={l:'#9aa0b8',s:'#6a6e84',d:'#4a4e63',h:'#8a5a30',w:'#6a4426',W:'#3a220f',r:'#c9402a',o:'#ff9a3a'};
 SPR_DEF.campBack={pal:CAMP_PAL,rows:campRows(false)};
 SPR_DEF.campFront={pal:CAMP_PAL,rows:campRows(true)};
-function forgeRows(){
-  const Wd=26,Ht=30,g=Array.from({length:Ht},()=>Array(Wd).fill('.'));
-  const brick=(x,y)=>{const row=Math.floor(y/4),off=(row%2)*3;return (y%4===3||(x+off)%6===5)?'d':(((x+off)%12<6)?'s':'S');};
-  for(let y=0;y<10;y++)for(let x=8;x<18;x++)g[y][x]=brick(x,y);
-  for(let x=7;x<19;x++)g[0][x]='l';
-  for(let y=9;y<Ht;y++)for(let x=0;x<Wd;x++)g[y][x]=brick(x,y);
-  for(let x=0;x<Wd;x++)g[9][x]='l';
-  for(let x=6;x<20;x++)g[15][x]='l';
-  for(let y=16;y<Ht;y++){g[y][6]='l';g[y][19]='l';}
-  for(let y=16;y<Ht;y++)for(let x=7;x<19;x++)g[y][x]='k';
-  for(let x=7;x<19;x++){g[16][x]='d';}
-  return g.map(r=>r.join(''));
-}
-SPR_DEF.forge={pal:{s:'#6a6e84',S:'#565a70',l:'#9aa0b8',d:'#3b3f50',k:'#0d0907'},rows:forgeRows()};
 const EYES={
   crawler:{col:'#ff4a3a',px:[[4,3],[5,3],[8,3],[9,3]]},
   archer:{col:'#ff9ad1',px:[[6,5],[7,5]]},
@@ -1859,6 +1841,36 @@ CAST.boss13={box:[224,154,92,130],draw(P,f){ // The Oathkeeper
     if(w!==4)[[-23,-14,5],[26,-12,4],[21,-15,5]].forEach(([x,y,l],i)=>{const q=base(x,y);if(q[1]<-3)oFl(P,q[0],q[1],l,p,i+5);});
     if(w<3)[[-8,-41],[10,-41]].forEach(([x,y],i)=>{const c=Math.cos(pa),z=Math.sin(pa);oFl(P,h[0]+x*c-y*z,hy2+x*z+y*c,5+big,p,i+8);});}});
 }};
+/* The Great Mimic, from the room with the three chests: a hopping chest with an underbite. v says which metal it wears.
+   1 roaring, 2 charging shut, 3 tongue out, 4 shut tight on the floor, 5 crouched, 6 spitting */
+CAST.boss14={box:[136,108,67,99],draw(P,f){
+  const w=f.w||0,s=S2(f.p),g=METAL[f.v||0],W='#8a5a30',WL='#a8703c',WD='#5c3a22',T='#efe6cc',M='#d8506c',MD='#a83050',shut=w===4;
+  const air=f.m||w===2?Math.max(0,s):0,o=[9+Math.round(s*2),24+Math.round(s*2),2,17,0,3,19][w]+(f.m&&!w?Math.round(air*5):0),L=w===2?5:w===6?3:w===5?-3:0,x=L-25;
+  const y0=-3-Math.round(air*6),yb=y0-20,yl=yb-o,j=shut?Math.round(s):0;
+  for(const m of [-1,1])P.o(L+m*18-6,y0-2,13,5,shd(g,-1));
+  /* the inside of the mouth */
+  if(o>1){
+    P.t(x+2,x+48,yl-3,x+3,x+47,yb+3,'#2c0c18');if(o>7)P.o(x+8,yl+4,35,o+1,'#701c34');
+    if(o>7)for(let i=0;i<8;i++)P.r(x+6+i*5,yb-2-(i*3)%4,4,3,i%2?'#f8d868':'#d89828');
+  }
+  P.o(x,yb,51,21,W);for(const v of [8,14])P.r(x+1,yb+v,49,1,WD);
+  P.r(x,yb,51,4,g);P.r(x,yb,7,21,g).r(x+44,yb,7,21,g);for(const v of [2,47])P.r(x+v,yb+7,2,2,WD).r(x+v,yb+14,2,2,WD);
+  P.o(x+19,yb+3,13,13,g);P.r(x+24,yb+6,3,4,'#1a1424').r(x+25,yb+9,1,4,'#1a1424');
+  /* the lower teeth, two of them tusks, and the tongue */
+  if(o>1){
+    for(const [q,h] of [[6,12],[14,6],[21,5],[28,5],[35,6],[41,12]])P.t(x+q+1,x+q+2,yb-h,x+q-1,x+q+4,yb+1,T);
+    if(o>7&&w!==6){const q=Math.round(s*2);P.o(x+31,yb-4,16,7,M);if(w!==3){P.o(x+32,yb-1,15,19+q,M);P.r(x+38,yb,2,16+q,MD);}}
+  }
+  /* the lid has the eyes in it */
+  P.t(x+5,x+45,yl-19-j,x,x+50,yl-11-j,WL);P.o(x,yl-12-j,51,13,WL);P.r(x+4,yl-15-j,43,1,WD);
+  P.r(x,yl-3-j,51,4,g);P.t(x+5,x+11,yl-19-j,x,x+6,yl-10-j,g);P.r(x,yl-11-j,7,9,g);P.t(x+39,x+45,yl-19-j,x+44,x+50,yl-10-j,g);P.r(x+44,yl-11-j,7,9,g);
+  for(const q of [11,23,35])P.t(x+q+2,x+q+3,yl-26-j,x+q,x+q+5,yl-18-j,g);
+  if(!shut||f.p<.5){
+    const E=w===1||w===2||w===6?'#ffe08a':'#ff9a3a';P.t(x+9,x+13,yl-15-j,x+10,x+22,yl-5-j,'#1a1018');P.t(x+37,x+41,yl-15-j,x+28,x+40,yl-5-j,'#1a1018');
+    P.t(x+11,x+13,yl-12-j,x+12,x+20,yl-6-j,E);P.t(x+37,x+39,yl-12-j,x+30,x+38,yl-6-j,E);P.r(x+16,yl-9-j,2,3,'#fff8dc').r(x+32,yl-9-j,2,3,'#fff8dc');
+  }
+  if(o>1)for(let i=0;i<8;i++)P.t(x+4+i*6,x+8+i*6,yl+1,x+5+i*6,x+6+i*6,yl+6,T);
+}};
 /* his throne */
 const THRONE=kThrone;
 CAST.merchant={box:[30,28,14,25],draw(P,f){
@@ -2469,7 +2481,7 @@ function promptFor(o){
   const key=input.mode==='touch'?'USE':'E',p=G.player;
   if(o.door&&o.vault&&G.hid)return {l1:'['+key+'] Enter the sealed chapel',l2:'Cold air, and the smell of old candles. You can return'};
   if(o.door&&o.vault)return {l1:'['+key+'] Enter the hidden vault',l2:'A secret passage. You can return afterwards'};
-  if(o.b)return G.pz.type==='rune'?{l1:'['+key+'] Touch the brazier',l2:'Repeat the pattern  '+G.pz.pos+'/'+G.pz.seq.length}:{l1:'['+key+'] Open this chest',l2:'A wrong choice wakes a mimic'};
+  if(o.b)return G.pz.type==='rune'?{l1:'['+key+'] Touch the brazier',l2:'Repeat the pattern  '+G.pz.pos+'/'+G.pz.seq.length}:{l1:'['+key+'] Open this chest',l2:'A wrong choice wakes the Great Mimic'};
   if(o.door)return {l1:'['+key+'] Visit the merchant',l2:'Optional. You can return to the hall afterwards'};
   if(o.ch)return {l1:'['+key+'] Open the secret chest',l2:'Something glitters inside'};
   if(o.crown)return {l1:'['+key+'] Pick up the crown',l2:'Break it, or wear it'};
@@ -2613,7 +2625,7 @@ const SPELLS={
   still:{name:'Stilled Hour',col:'#d8c8ff',desc:'Freezes all foes and their shots for 4 seconds.',leg:true}
 };
 const AFFIX={swift:{name:'Swift',col:'#8fd0ff'},iron:{name:'Ironclad',col:'#c3cad8'},volatile:{name:'Volatile',col:'#ff8a3a'}};
-const BOSSES=['The Warden','The Hollow Queen','The Ember Lord','The Lamplighter','The Rat King','The Gaoler','The Bone Colossus','The Gravedigger','The Drowned King','The Mire Witch','The Raven King','The Stargazer','The Fallen King','The Oathkeeper'];
+const BOSSES=['The Warden','The Hollow Queen','The Ember Lord','The Lamplighter','The Rat King','The Gaoler','The Bone Colossus','The Gravedigger','The Drowned King','The Mire Witch','The Raven King','The Stargazer','The Fallen King','The Oathkeeper','The Great Mimic'];
 /* Three bosses live in each area. A run draws an order for each: the first is met on the way down, the others only
    if the run loops round again. The boss last met in an area never comes first twice in a row. */
 const LAIRS=[[0,4,5],[1,6,7],[2,8,9],[3,10,11]];
@@ -2622,7 +2634,7 @@ function drawBosses(){
   return LAIRS.map((l,i)=>{const s=l.slice();for(let k=s.length-1;k>0;k--){const j=ri(0,k),t=s[k];s[k]=s[j];s[j]=t;}if(s[0]===last[i])s.push(s.shift());return s;});
 }
 /* the fifth boss of a run is always the king; after him the areas bring those not met yet */
-const bossId=n=>{if(rush())return RUSH[Math.min(n,RUSH.length)-1];if(n===5)return 12;const i=n>5?n-2:n-1;return G.bossSet[i%4][Math.floor(i/4)%3];};
+const bossId=n=>{if(rush())return RUSH[Math.min(n,RUSH.length)-1];if(n===5)return 12;const i=n>5?n-2:Math.max(0,n-1);return G.bossSet[i%4][Math.floor(i/4)%3];};
 const theBoss=()=>G.enemies.find(e=>e.type==='boss'&&!e.echo&&e.spawnT<=0);
 function pickRelic(){const l=RELICS.filter(r=>!r.leg&&!G.relics[r.id]);return l.length?l[ri(0,l.length-1)].id:null;}
 function pickSpell(){const l=Object.keys(SPELLS).filter(k=>!SPELLS[k].leg&&(!G.spell||G.spell.id!==k));return l[ri(0,l.length-1)];}
@@ -2706,7 +2718,7 @@ function explode(x,y,R,dmg,hurtP){
   propsCircle(x,y,R);
 }
 function onKillExtras(e){
-  const boss=e.type==='boss';
+  const boss=e.type==='boss'&&e.bid!==14; // the Great Mimic pays like a champion, not like a boss
   if(e.type==='slime'&&!e.small&&!e.mini){
     for(const side of [-1,1]){
       const c=mkEnemy('slime',e.x,e.y,null);
@@ -3458,7 +3470,7 @@ function musicStart(){
 
 /* ---------- spawning ---------- */
 /* Boss health follows the player's damage output, so late upgrades can't delete a boss in seconds. */
-const KINGHP=1.3; // how long the last fight lasts
+const KINGHP=1.3,MIMICHP=.55; // how long the last fight lasts, and the one with the Great Mimic
 /* how long bosses last against each kind of weapon: this is what evens out the three heroes. More damage would not help, boss health follows it.
    Swords must stand close and get hit about twice as often, so their fights are short */
 const BOSSF={blade:.45,hammer:1.3,staff:1.08},RUSHF={blade:.45,hammer:.95,staff:1.08}; // RUSHF: in boss rush
@@ -3468,7 +3480,7 @@ function bossHp(bid){
   eachSeat(p=>{dps+=p.dmg*(p.multi||1)*(1+Math.min(1,p.crit||0))*(1+0.4*(p.wave||0))/Math.max(0.15,p.atkCD)*(rush()?RUSHF:BOSSF)[famOf()];});
   const secs=rush()?24+2.6*nth:34+13*(nth-1);
   if(rule('dmg'))dps/=ruleM('dmg');
-  const k=({8:.85,9:.62,10:.75,12:KINGHP}[bid]||1)*(G.worn?1.2:1); // bosses who spend much of the fight out of reach
+  const k=({8:.85,9:.62,10:.75,12:KINGHP,14:MIMICHP}[bid]||1)*(G.worn?1.2:1); // bosses who spend much of the fight out of reach
   return Math.round(Math.max((130+(rush()?25:80)*(nth-1))*crew(.7),dps*0.6*secs)*k);
 }function mkEnemy(type,x,y,elite){
   const hm=1+D.grow*(G.room-1)+0.018*Math.max(0,G.room-9)**2; // steeper past room 9, when builds take off
@@ -3919,9 +3931,12 @@ function riddleOpen(i){
   const z=G.pz,b=G.pzobj[i];b.open=true;
   if(i===z.t){z.phase='done';sfx('door');burst(b.x,b.y,'#ffd76a',28,230,0.6,4);eachSeat(()=>makeRewards('p',400));G.banner={t:1.8,max:1.8,title:'The true chest',sub:'Take one reward'};}
   else{
-    z.wrong++;sfx('boss');
-    const m=mkEnemy('mimic',b.x,b.y+14,null);m.state='wake';m.st=0.4;m.spawnT=0.05;G.enemies.push(m);
-    txt(b.x,b.y-40,'Mimic!','#ff6a5a');burst(b.x,b.y,'#c98a1a',16,200,0.5,3);
+    /* the Great Mimic: the doors shut, and the other chests wait until it is dead */
+    z.wrong++;z.phase='boss';G.doorOpen=false;G.wave=1;G.wavesTotal=1;
+    const m=mkEnemy('boss',b.x,b.y+14);m.bid=14;m.gi=i;m.r=32;m.sp*=1.15;m.hp=m.maxHp=Math.round(bossHp(14)*(1+(D.hp-1)*.6)*(1+.15*G.curse));m.spawnT=.02;m.state='roar';m.st=1.5;m.w=1;m.ph=0;G.enemies.push(m);
+    eachUp(p=>{const dx=p.x-m.x,dy=p.y-m.y,q=Math.hypot(dx,dy)||1,k=130-q;p.inv=Math.max(p.inv,1.5);if(k>0)shove(p,(q>1?dx/q:0)*k,(q>1?dy/q:1)*k);}); // thrown clear, so nobody is hurt before it moves
+    sfx('boss');G.shake=Math.max(G.shake,12);burst(b.x,b.y,METAL[i],36,280,.7,5);
+    G.banner={t:2.2,max:2.2,title:'The Great Mimic',sub:'It was never a chest'};
   }
 }
 function updatePuzzle(dt){
@@ -4137,9 +4152,9 @@ function killEnemy(e){
   burst(e.x,e.y,ECOL[e.type],e.type==='boss'?50:14,240,0.6,4);
   chunks(e);
   sfx('kill');
-  if(e.type==='boss')G.bossKills=(G.bossKills||0)+1;
+  if(e.type==='boss'&&e.bid!==14)G.bossKills=(G.bossKills||0)+1;
   if(e.type==='boss'){
-    (G.slain=G.slain||[]).push(e.bid);if(isKing(e))G.lastE={x:e.x,y:e.y};
+    if(e.bid!==14)(G.slain=G.slain||[]).push(e.bid);if(isKing(e))G.lastE={x:e.x,y:e.y};
     G.hitstop=0.15;G.shake=14;G.zones=G.zones.filter(z=>z.k==='kbody');for(const b of G.shots)if(b.own==='e')b.dead=true;
     for(const o of G.enemies)if(o!==e&&!o.dead){o.dead=true;burst(o.x,o.y,ECOL[o.type],10,200,0.5,3);}
     eachSeat((q,i)=>G.pickups.push({x:e.x+i*26,y:e.y,t:0}));
@@ -4164,7 +4179,7 @@ function killEnemy(e){
     G.banner={t:1.8,max:1.8,title:'Champion slain',sub:e.mini};G.score+=150;
   }
   onKillExtras(e);
-  const lc=e.type==='boss'?0.06:e.mini?0.04:e.elite?0.008:0;
+  const lc=e.bid===14?0.04:e.type==='boss'?0.06:e.mini?0.04:e.elite?0.008:0;
   if(lc&&!e.raised)rollLegendary(lc,e.x,e.y+60);
   if(G.mod==='haunted'&&e.type!=='boss'&&!e.rev&&Math.random()<0.3){
     const g=mkEnemy(e.type,e.x,e.y,null);g.rev=true;g.hp=Math.max(1,Math.round(g.maxHp*0.4));g.spawnT=1.5;
@@ -5043,10 +5058,44 @@ function pickMove(e,d){
   for(let i=0;i<ks.length;i++){r-=w[i];if(w[i]>0&&r<=0)return ks[i];}
   return ks[0];
 }
-const BHELP=['crawler','bat','bomber','bat','crawler','crawler','crawler','crawler','slime','slime','bat','wraith','crawler','guard'];
+/* 14 The Great Mimic: greedy, sudden, and never as shut as it looks */
+BMOVES.push({
+  chomp:{w:d=>d>80?5:3,f(e,dt,p,d,ang,ph){
+    const n=ph>=2?3:2,up=.52,air=.5,cyc=up+air+.24,i=Math.floor(e.mt/cyc),u=e.mt-i*cyc;
+    if(i>=n){e.z=0;rest(e,.95);return;}
+    e.w=u<up?5:u<up+air?1:2;const k=Math.min(1,260/Math.max(1,d));
+    hop(e,i*cyc+up,air,e.x+(p.x-e.x)*k,e.y+(p.y-e.y)*k,80,44,ph);
+    if(at(e,i*cyc+up+air+.02)&&ph>=1)bring(e,6+ph,rand(0,1),150,'coin');
+  }},
+  tongue:{w:d=>d<300?4:2,f(e,dt,p,d,ang,ph){
+    const n=2+(ph>=2?1:0),cyc=.85,i=Math.floor(e.mt/cyc),u=e.mt-i*cyc;
+    if(i>=n){rest(e,.7);return;}
+    if(u<.3)e.lockA=ang;e.faceA=e.lockA;e.w=u<.3?5:3;
+    if(at(e,i*cyc+.3)){const l=ph>=3?[-.38,0,.38]:[0];for(const q of l)zone({k:'tongue',sh:'beam',own:e,x:e.x,y:e.y,a:e.lockA+q,len:rayLen(e.x,e.y,e.lockA+q,330),r:11,warn:.36*pace(ph),act:.16,fade:.16,go:()=>sfx('slash')});}
+  }},
+  spit:{w:d=>d>120?5:2,f(e,dt,p,d,ang,ph){
+    const n=3+(ph>=2?1:0);e.w=6;e.faceA=ang;
+    for(let i=0;i<n;i++)if(at(e,.5+i*.42)){const m=i%2?5:6;for(let q=0;q<m;q++)bshot(e.x,e.y-8,ang+(q-(m-1)/2)*.24,190+i*12,'coin');sfx('shoot');e.kx-=Math.cos(ang)*60;e.ky-=Math.sin(ang)*60;}
+    if(e.mt>=.7+n*.42)rest(e,0,.6);
+  }},
+  rush:{w:d=>d>140?4:1.5,f(e){e.state='chargeW';e.st=.75-.07*e.ph;e.again=e.ph>=2?2:1;}},
+  rain:{w:()=>3,ph:1,f(e,dt,p,d,ang,ph){
+    const n=7+ph*2;e.w=1;
+    for(let i=0;i<n;i++)if(at(e,.45+i*.2)){const q=i%3===0?leadP(.35):{x:clamp(p.x+rand(-150,150),60,W-60),y:clamp(p.y+rand(-130,130),70,H-60)};drop('goldbar',q.x,q.y,20,.72*pace(ph));}
+    if(e.mt>=.7+n*.2)rest(e,.55);
+  }},
+  /* shuts itself, shakes, and lets everything out at once */
+  jackpot:{w:()=>3,ph:2,f(e,dt,p,d,ang,ph){
+    e.w=e.mt<1?4:1;
+    if(e.mt<1&&Math.floor(e.mt*12)!==Math.floor((e.mt-dt)*12)){tone(260+e.mt*300,200,.04,'triangle',.03);burst(e.x+rand(-24,24),e.y-20,'#ffd76a',1,90,.4,3);}
+    for(let i=0;i<3;i++)if(at(e,1.02+i*.34)){bring(e,14,i*TAU/28,165+i*10,'coin');if(!i){sfx('slam');G.shake=Math.max(G.shake,10);}}
+    if(e.mt>=2)rest(e,1.1);
+  }}
+});
+const BHELP=['crawler','bat','bomber','bat','crawler','crawler','crawler','crawler','slime','slime','bat','wraith','crawler','guard','mimic'];
 const BROAR=[['He stirs','He rages','He will not fall'],['She stirs','She weeps','She will not fade'],['Embers wake','The furnace opens','He burns white'],['A light answers','The lamps flare','The last flame'],
   ['He bares his teeth','The walls squeak','A cornered rat'],['The chains rattle','No one leaves','He throws away the key'],['The heap shifts','The dead stand up','Every last bone'],['He digs deeper','The bell tolls','One grave left'],
-  ['The water rises','The deep calls','The nave drowns'],['The pot bubbles','She cackles','A final curse'],['The flock gathers','Wings beat','The last flight'],['The stars turn','An ill sign','The sky falls'],['','',''],['He remembers his oath','The dead kneel','His last vigil']];
+  ['The water rises','The deep calls','The nave drowns'],['The pot bubbles','She cackles','A final curse'],['The flock gathers','Wings beat','The last flight'],['The stars turn','An ill sign','The sky falls'],['','',''],['He remembers his oath','The dead kneel','His last vigil'],['It wants more','The lid bursts open','It bets everything']];
 /* half her health gone, the Mire Witch swallows her own brew and comes out of it as a toad */
 function witchTurn(e){
   const t=2.7-e.st;
@@ -5069,7 +5118,7 @@ function updateBoss(e,dt,p,d,ang){
     burst(e.x,e.y,'#ffffff',30,260,.6,4);ringFx(e.x,e.y,170,.7,'#ffffff');sfx('boss');G.shake=Math.max(G.shake,12);
     for(const b of G.shots)if(b.own==='e')b.dead=true;
     G.zones=[];
-    helpers(e,BHELP[e.bid],e.bid===2?1:1+ph,5);
+    helpers(e,BHELP[e.bid],e.bid===2||e.bid===14?1:1+ph,5);
     G.banner={t:1.3,max:1.3,title:BROAR[e.bid][ph-1],sub:''};
     if(e.bid===9&&ph>1&&!e.frog){e.turn=1;e.st=2.7;e.w=5;G.banner.title='She drinks it herself';}
   }
@@ -5673,6 +5722,7 @@ function update(dt){
           burst(W/2,130,'#8ff0c8',40,240,.9,5);ringFx(W/2,130,110,.7,'#ffd76a');
           G.banner={t:3.4,max:3.4,title:"The king's ring",sub:'He might remember who he was'};return;
         }
+        if(G.pz&&G.pz.phase==='boss'){G.pz.phase='input';G.banner={t:2.4,max:2.4,title:'The mimic is dead',sub:'The true chest is still here'};return;}
         if(anyHurt()&&Math.random()<0.4*D.heal)G.pickups.push({x:W/2,y:H/2,t:0});
         if(!bossRoom()||G.shopSide!=null||G.exits.length>1)G.banner={t:1.8,max:1.8,title:'Hall cleared',sub:G.exits.length>1?'Two doors lead on. Choose your path':G.shopSide!=null?'A merchant waits behind the '+SIDEN[G.shopSide]+' door':'The gate is open'};
       }
@@ -6485,32 +6535,68 @@ function drawCamp(list){
   list.push({y:320,fn:()=>{L.save();L.translate(130,80);drawCampfire(G.clock,240);L.restore();}});
   who('mercenary',438,166,true,-1.9,3);who('mage',372,130,false,-1.35,5);
 }
+/* ---------- the forge: a fire, an anvil and a smith, 14 pictures to a blow; the hammer lands at .78 ---------- */
+const FORGE={fire:-30,hit:26,sh:[[-30,32],[9,16],[27,16]],top:[-30,36],draw(P,u,p){
+  const C='#c07848',D='#1a1424',w=smPose(u),B=w===2?-1:0,x=9,K='#4a5066';
+  P.r(-34,-35,9,10,'#a86238');P.o(-36,-37,13,4,C);P.e(-49,-29,39,40,C);floorCut(P);P.o(-51,-4,43,5,'#8a93a8');
+  P.o(-39,-18,19,15,D);P.r(-37,-20,15,3,D);smFire(P,-38,-4,17,11,p);P.r(-39,-5,19,1,'#c9402a');
+  P.r(x-5,-4,4,4,'#3a3a50').r(x+2,-4,4,4,'#3a3a50');P.t(x-5,x+7,-14+B,x-7,x+8,-2,'#5c3a2c');P.r(x-6,-7+B,14,1,'#f2c14e');P.o(x-8,-13+B,4,8,K);
+  P.o(x-4,-23+B,11,10,'#8a93a8');P.r(x-4,-23+B,11,2,'#aab4c8');P.r(x-1,-19+B,8,2,D);P.r(x+1,-19+B,2,1,'#ffb040').r(x+5,-19+B,1,1,'#ffb040');for(const k of [0,2,4])P.r(x+k,-15+B,1,1,D);
+  smAnvil(P,26);smArm(P,x,w,B,K);smSpark(P,26,u);
+}};
+const smPose=u=>u<.12?0:u<.3?1:u<.7?2:u<.77?1:0;
+const smAnvil=(P,x)=>{P.o(x-7,-8,14,4,'#7c86a0');P.r(x+6,-8,4,2,'#7c86a0');P.r(x-2,-4,5,2,'#5a6278');P.o(x-5,-3,11,3,'#5a6278');P.r(x-9,-9,11,1,'#ff9a3a');P.r(x-3,-9,5,1,'#ffe08a');};
+/* right arm and hammer: 0 on the anvil, 1 half way, 2 overhead */
+const smArm=(P,x,w,B,skin)=>{const H='#8a93a8',W='#7a5233';
+  if(w===2){P.r(x+10,-25+B,2,9,W);P.r(x+6,-29+B,10,5,H);P.o(x+8,-18+B,5,7,skin);}
+  else if(w===1){P.l(x+10,-15+B,x+14,-20+B,W,2);P.r(x+12,-25+B,7,6,H);P.o(x+5,-15+B,7,4,skin);}
+  else{P.r(x+10,-12,6,2,W);P.r(x+14,-17,6,8,H);P.o(x+5,-13+B,6,4,skin);}};
+const smSpark=(P,x,u)=>{if(u<.77||u>.92)return;const k=u<.85?0:1;for(const [a,b] of [[-6,-3],[-3,-6],[3,-6],[7,-3]])P.r(Math.round(x+a*(1+k*.6)),Math.round(-10+b*(1+k*.5)),1,1,k?'#ff9a3a':'#ffe08a');};
+const smFire=(P,x,y,w,h,p)=>{const n=Math.max(2,Math.round(w/6));for(let i=0;i<n;i++)eFire(P,x+(i+.5)*w/n,y,w/n*.62,h*(i%2?.72:1)+Math.round(Math.sin(p*TAU*2+i*2)),p+i*.37,1);};
 function drawForge(t,cx,O){
-  shadow(W/2-60,172,24);shadow(W/2+76,176,24);shadow(W/2+4,170,12);
-  /* quench barrel and a rack of blades */
-  paintBarrel(L,cx-92,64);px(cx-90,66,16,2,'#4aa8d8');
-  px(cx-62,52,3,30,O);px(cx-44,52,3,30,O);px(cx-62,52,21,3,O);px(cx-61,53,1,28,'#5a3a1c');px(cx-43,53,1,28,'#5a3a1c');px(cx-61,53,19,1,'#7a5233');
-  for(let i=0;i<3;i++){const bx=cx-59+i*6;px(bx,56,2,20,O);px(bx,57,1,18,['#c3d6ff','#9aa0b8','#e8eef8'][i]);px(bx-1,76,4,2,'#f2c14e');}
-  /* forge with fire, flat colours only */
-  const fx=cx+30,fy=56;
-  blit(SPR.forge,fx,fy,false);
-  const fl=Math.floor(t*6)%2,mx=fx+9,my=fy+16;
-  px(mx,my+9,12,4,'#c9402a');px(mx+1,my+10,10,2,'#ff9a3a');
-  px(mx+(fl?2:5),my+5,3,5,'#c9402a');px(mx+(fl?3:6),my+6,2,4,'#ff9a3a');px(mx+(fl?9:2),my+7,2,3,'#c9402a');px(mx+(fl?3:6),my+8,1,2,'#ffe08a');
-  for(let i=0;i<3;i++)px(mx+2+i*4+(fl?1:0),my+3-((t*8+i*3)%4|0),1,1,'#ffe08a');
-  for(let i=0;i<3;i++){const k=(t*0.3+i/3)%1,sz=k<0.5?3:2;px(fx+10+Math.round(Math.sin(t+i*2)*3),Math.round(fy-4-k*26),sz,sz,k<0.4?'#8a8fa8':'#5a5e72');}
-  /* anvil */
-  const ax=cx-44;
-  blit(SPR.anvil,ax,74,false);
-  /* the smith, hammering */
-  const sx=cx-6,sy=64,u=(t%1.4)/1.4,lift=u<0.68?u/0.68:u<0.78?1-(u-0.68)/0.1:0;
-  blit(SPR.smith,sx,sy,false);
-  px(sx+1,sy+9,3,3,'#e0b088');
-  if(lift>0.2)blit(SPR.hammerUp,sx-6,sy-8-Math.round(lift*6),false);
-  else blit(SPR.hammerDn,sx-18,sy+5,false);
-  if(u>=0.78&&u<0.86&&state==='play'&&!G.smStruck){G.smStruck=true;burst((ax+11)*2,148,'#ffd76a',8,160,0.3,2);sfx('thud');}
+  const u=(t%1.4)/1.4,n=Math.floor(u*14),F=FORGE,y=90,f=1+Math.sin(t*7)*.04;
+  for(const k of [1,.6]){L.fillStyle='rgba(255,140,50,.07)';for(let j=-12;j<=12;j++){const w=Math.round(38*k*f*Math.sqrt(Math.max(0,1-(j/(12*k))**2)));if(w)L.fillRect(cx+F.fire-w,y+3+j,w*2,1);}}
+  for(const [x,r] of F.sh)shadow((cx+x)*2,y*2,r);
+  if(F.top)for(let i=0;i<3;i++){const k=(t*.3+i/3)%1,z=k<.5?3:2;px(cx+F.top[0]-1+Math.round(Math.sin(t+i*2)*3),Math.round(y-F.top[1]-k*22),z,z,k<.4?'#8a8fa8':'#5a5e72');}
+  put(pixSpr('forge'+n,140,60,70,54,P=>F.draw(P,(n+.5)/14,n/14)),cx,y,false,false);
+  if(u>=0.78&&u<0.86&&state==='play'&&!G.smStruck){G.smStruck=true;burst((cx+F.hit)*2,(y-10)*2,'#ffd76a',8,160,0.3,2);sfx('thud');}
   if(u<0.7)G.smStruck=false;
-  if(u>=0.78&&u<0.9){px(ax+10,72,3,1,'#ffffff');px(ax+6,71,1,1,'#ffe08a');px(ax+15,70,1,1,'#ffe08a');}
+}
+/* the altar: a stone table with a red cloth and a golden cup */
+const ALTAR={glow:'255,120,90',w:[104,64,52,58],draw(P,p){
+  const S='#6e7189',SL='#8f94ab',G='#e8b040',f=Math.round(Math.sin(p*TAU));
+  P.o(-28,-5,57,5,S);P.o(-21,-18,43,14,S);P.o(-25,-23,51,6,SL);
+  P.r(-9,-23,19,15,'#a83244');P.r(-9,-23,19,2,'#c8485a');P.r(-9,-9,19,2,G);
+  P.t(-6,6,-37,-3,3,-30,G);P.r(-1,-30,3,5,G);P.o(-4,-26,9,3,G);P.r(-5,-37,11,1,'#d83a44');
+  for(const m of [-1,1]){const x=m<0?-21:17;P.r(x,-32,5,9,'#efe6cc');P.r(x+1,-36-(m*f>0?1:0),3,4+(m*f>0?1:0),'#f88a2c');P.r(x+2,-35,1,3,'#fff4c0');}
+  const d=p*2%1;P.r(-4,Math.round(-22+d*10),1,2,'#ff6a6a');
+}};
+/* the rune braziers: kneeling stone knights, each holding up a bowl */
+const BRAZ={draw(P,i,p){
+  const S='#767a92',SL='#9296ac',SD='#5c6078';
+  if(p!=null)rFire(P,0,-31,7,14,p,RUNEC[i]);else P.r(-5,-32,11,2,RUNEC[i][0]);
+  P.t(-12,12,-31,-7,7,-26,'#c88c3c');P.r(-12,-32,25,2,'#f0c060');
+  P.o(-10,-28,4,14,SD);P.o(7,-28,4,14,SD);P.o(-11,-4,23,5,SD);
+  P.o(-9,-8,8,7,S);P.o(2,-9,8,8,SL);P.o(-7,-17,15,12,S);P.o(-9,-17,5,5,SL);P.o(5,-17,5,5,SL);
+  P.o(-5,-26,11,10,SL);P.r(-3,-22,8,2,'#1a1424');if(p!=null)P.r(-2,-22,2,2,RUNEC[i][3]).r(2,-22,2,2,RUNEC[i][3]);
+  sign(P,-2,-13,i,1,p!=null);
+}};
+/* ---------- altar and rune braziers ---------- */
+/* four fires, each with its own colour (dark to bright) and its own sign */
+const RUNEC=[['#7a2028','#c03438','#ff6a5a','#ffb8a0','#fff4ec'],['#1f5080','#2f8ccc','#6ad8ff','#c0f2ff','#ffffff'],['#2c6034','#4c9c48','#8fd06a','#d0f4a8','#f8ffec'],['#8a6018','#d09424','#ffd76a','#fff2b0','#ffffff']];
+const SIGNS=[['..#..','.###.','#.#.#','..#..','..#..'],['#...#','#...#','.#.#.','..#..','..#..'],['..#..','.#.#.','#...#','.#.#.','..#..'],['#...#','##.##','#.#.#','#...#','#...#']];
+const sign=(P,x,y,i,k,on)=>SIGNS[i].forEach((r,v)=>[...r].forEach((c,u)=>{if(c==='#')for(let a=0;a<k;a++)for(let b=0;b<k;b++)P.set(x+u*k+a,y+v*k+b,on?RUNEC[i][3]:RUNEC[i][0]);}));
+const rFire=(P,x,y,R,h,ph,pal)=>{for(let v=0;v<h;v++){const q=v/h,W=R*(q<.3?.75+q:1.05*(1-q)+.1),o=Math.sin(v*.5-ph*TAU*2)*q*1.6;for(let u=-Math.ceil(W);u<=W;u++){const k=Math.abs(u)/Math.max(.6,W);if(k<=1)P.set(Math.round(x+u+o),Math.round(y-v),pal[k>.78||q>.84?0:k>.52||q>.62?1:k>.26||q>.4?2:q>.18?3:4]);}}};
+const floorGlow=(x,y,rx,ry,rgb,a)=>{for(const k of [1,.6]){L.fillStyle='rgba('+rgb+','+a+')';for(let j=-ry;j<=ry;j++){const w=Math.round(rx*k*Math.sqrt(Math.max(0,1-(j/(ry*k))**2)));if(w)L.fillRect(x-w,y+j,w*2,1);}}};
+function drawAltar(t,cx){
+  const n=Math.floor(t*6)%12,[w,h,ox,oy]=ALTAR.w;
+  floorGlow(cx,90,44,13,ALTAR.glow,.07);shadow(cx*2,178,46);
+  put(pixSpr('altar'+n,w,h,ox,oy,P=>ALTAR.draw(P,n/12)),cx,90,false,false);
+}
+function drawBrazier(b,lit){
+  const ax=Math.round(b.x/2),y=Math.round(b.y/2)+13,n=lit?Math.floor(G.clock*12)%8:-1;
+  if(lit)floorGlow(ax,y+1,24,8,['255,106,90','106,216,255','143,208,106','255,215,106'][b.i],.13);
+  shadow(b.x,y*2,24);put(pixSpr('braz'+b.i+'_'+n,44,62,22,56,P=>BRAZ.draw(P,b.i,n<0?null:n/8)),ax,y,false,false);
 }
 function drawSpecial(){
   const t=G.clock,cx=240,O='#120f1a';
@@ -6518,12 +6604,7 @@ function drawSpecial(){
   else if(G.node==='rest'){
     drawCampfire(t,cx);
   }else if(G.node==='altar'){
-    shadow(W/2,172,24);
-    px(cx-14,70,28,14,O);px(cx-12,72,24,10,'#6a6e84');px(cx-12,72,24,2,'#8a8fa8');px(cx-12,80,24,2,'#4a4e63');
-    px(cx-9,66,18,5,O);px(cx-8,67,16,3,'#565a70');
-    for(const sx of [-18,18]){px(cx+sx-2,66,4,12,O);px(cx+sx-1,67,2,10,'#d9d2bc');px(cx+sx-1,63,2,3,'#ffd76a');}
-    const b=Math.round(Math.sin(t*2)*2);
-    pdisc(L,cx,56+b,6,'rgba(176,140,255,0.25)');pdisc(L,cx,56+b,4,O);pdisc(L,cx,56+b,3,'#8a5ad8');pdisc(L,cx,55+b,1,'#e8d8ff');
+    drawAltar(t,cx);
   }else if(G.node==='smith'){
     drawForge(t,cx,O);
   }
@@ -6562,33 +6643,49 @@ function drawEvent(t,cx){
     for(let i=0;i<6;i++){const a=t*.8+i*TAU/6;px(Math.round(cx+Math.cos(a)*24),Math.round(66+Math.sin(a)*8),2,2,i%2?'#c09cff':'#fff0b8');}
     for(const x of [-34,32]){px(cx+x,74,4,12,DK);px(cx+x+1,75,2,10,'#d9d2bc');flame(cx+x-1,67,Math.floor(t*9)+x+40);}
   }
-}const BRC=['#ff6a5a','#6ad8ff','#8fd06a','#ffd76a'];
+}
 function drawPuzzle(){
-  const O='#120f1a',z=G.pz;
+  const z=G.pz;
   if(G.node==='rune'){
     for(const b of G.pzobj){
-      const ax=Math.round(b.x/2),ay=Math.round(b.y/2),col=BRC[b.i],lit=(z&&z.cur===b.i)||b.lit>0;
-      shadow(b.x,b.y+16,12);
-      px(ax-6,ay+2,12,5,O);px(ax-5,ay+3,10,3,'#565a70');px(ax-3,ay+7,6,5,O);px(ax-2,ay+7,4,4,'#4a4e63');px(ax-5,ay+12,10,2,O);
-      px(ax-4,ay+1,8,1,col);
-      if(lit){const f=Math.round(Math.sin(G.clock*20));pdisc(L,ax,ay-3,6+f,col);pdisc(L,ax,ay-4,4,'#ffffff');}
-      else px(ax-1,ay,2,1,'#3a3040');
+      drawBrazier(b,(z&&z.cur===b.i)||b.lit>0||(z&&z.phase==='done'));
     }
   }else{
-    for(const b of G.pzobj){
-      if(b.open&&!(z&&z.phase==='done'&&b.i===z.t))continue;
-      shadow(b.x,b.y+22,16);put(castFrame('mimic',{}),b.x/2,b.y/2+11,false,false);
-    }
+    drawChests(z);
   }
 }
+/* the hidden vault: a heap of gold with a dead king's crown and sword in it */
+const VAULT={w:[116,66,58,60],draw(P,p){
+  const G='#e0a838',GL='#f8d868',GD='#b07a20';
+  P.l(-22,-14,-30,-46,'#c8d0e0',4);P.l(-37,-39,-22,-43,'#c88c3c',3);P.l(-31,-46,-32,-52,'#5c3a22',2);P.o(-35,-56,6,5,GL);
+  P.t(-8,14,-27,-40,42,-3,G);P.t(-34,-22,-14,-50,-14,-1,GD);P.t(20,34,-15,12,50,-1,GD);P.o(-48,-4,97,5,G);
+  heap(P,-42,42,-3,24);
+  P.r(-6,-36,19,8,GL);for(const x of [-6,2,10])P.t(x,x+2,-43,x-1,x+3,-35,GL);P.r(-6,-31,19,2,'#a83244');P.r(-1,-34,3,2,'#5ad0e8').r(6,-34,3,2,'#e0414a');
+  P.o(27,-22,17,8,'#a8703c');P.o(27,-15,17,11,'#8a5a30');P.r(27,-22,2,18,G).r(42,-22,2,18,G);P.r(34,-17,4,5,GL);
+  glint(P,p,[[-16,-14],[18,-19],[3,-41],[-34,-6],[34,-3]]);
+}};
+const heap=(P,x0,x1,y,h)=>{const m=(x0+x1)/2,w=(x1-x0)/2;for(let i=0;i<w*h/16+6;i++){const a=(i*.618)%1*2-1,q=((i*.382+.1)%1)*(1-Math.abs(a));P.r(Math.round(m+a*w)-2,Math.round(y-q*h),4,2,['#f8d868','#c88c28','#fff0b0'][i%5>2?1:i%4===0?2:0]);}};
+const glint=(P,p,l)=>l.forEach(([x,y],i)=>{const k=(p*l.length*1.0001-i+l.length)%l.length;if(k<1){const b=k>.3&&k<.7?1:0;P.set(x,y,'#ffffff');if(b||k<.85){P.set(x-1,y,'#fff4c0');P.set(x+1,y,'#fff4c0');P.set(x,y-1,'#fff4c0');P.set(x,y+1,'#fff4c0');}if(b){P.set(x,y-2,'#fff4c0');P.set(x,y+2,'#fff4c0');}}});
 function drawVault(){
-  const O='#120f1a';
-  shadow(W/2,172,28);
-  for(const q of [[-60,70],[-40,76],[50,72],[68,78],[10,64]]){
-    const ax=240+q[0]/2,ay=q[1];pdisc(L,ax,ay,4,O);pdisc(L,ax,ay,3,'#f2c14e');px(ax-1,ay-1,2,1,'#fff0c0');
-  }
-  px(224,72,32,5,O);px(226,73,28,3,'#6a6e84');px(226,73,28,1,'#8a8fa8');
+  const n=Math.floor(G.clock*8)%30,[w,h,ox,oy]=VAULT.w;
+  floorGlow(240,91,56,13,'255,210,90',.08);shadow(W/2,180,w-10);
+  put(pixSpr('vault'+n,w,h,ox,oy,P=>VAULT.draw(P,n/30)),240,90,false,false);
   drawShopItems();
+}
+/* the three chests: gold, silver and copper, each on a red rug. o: 1 when it stands open, full of gold */
+const METAL=['#e8b040','#c8d0e0','#d07848'];
+const rugPix=P=>{for(let y=-6;y<=5;y++)for(let x=-27;x<=27;x++)P.set(x,y,Math.abs(x)>25?'#c9a86a':Math.abs(x)===24||y===-5||y===4?'#d8a040':'#9c2c3c');};
+const chestPix=(P,g,o)=>{
+  if(o){P.o(-12,-22,25,8,'#7a4a28');P.r(-10,-15,21,4,'#1a1424');P.t(-4,4,-16,-10,10,-11,'#f8d868');}
+  P.o(-12,-11,25,11,'#8a5a30');P.r(-12,-11,3,11,g).r(10,-11,3,11,g);
+  if(!o){P.o(-12,-19,25,9,'#a8703c');P.r(-12,-19,3,8,g).r(10,-19,3,8,g);P.r(-12,-12,25,1,'#5c3a22');}
+  P.o(-3,-14,7,7,g);P.r(-1,-12,3,3,'#1a1424');};
+function drawChests(z){
+  for(const b of G.pzobj){
+    const x=Math.round(b.x/2),y=137,open=z&&z.phase==='done'&&b.i===z.t?1:0;
+    put(pixSpr('rug',60,18,30,10,rugPix),x,y,false,false);
+    if(!b.open||open)put(pixSpr('chest'+b.i+'_'+open,32,32,16,27,P=>chestPix(P,METAL[b.i],open)),x,y-2,false,false);
+  }
 }
 function drawShopItems(){
   for(const s of G.shop){
@@ -6637,7 +6734,7 @@ function enemyPose(e){
   const move=s==='walk'||s==='dash'||s==='charge'||s==='flee';
   let rate=move?11:5;
   if(move)o.m=1;
-  if(e.type==='boss'){rate=move?8:5;o.w=e.w||0;if(s==='move'&&!o.w)rate=6;if(s==='charge')rate=14;if(e.turn)rate=12;}
+  if(e.type==='boss'){rate=move?8:5;o.w=e.w||0;o.v=e.gi||0;if(s==='move'&&!o.w)rate=6;if(s==='charge')rate=14;if(e.turn)rate=12;}
   else if(e.type==='crawler'){o.v=e.sd%3===0?1:0;if(Math.hypot(p.x-e.x,p.y-e.y)<62)o.w=1+Math.floor(e.t*5)%2;}
   else if(e.type==='archer')o.w=s==='aim'?(e.st>.25?1:2):0;
   else if(e.type==='charger'){o.w=s==='wind'?1:s==='dash'?2:0;if(s==='dash')rate=18;}
@@ -6867,7 +6964,7 @@ function drawDark(){
   if(G.camp)lightAt(740,320,260+Math.sin(G.clock*7)*6,0.95);
   if(G.kind==='shop')lightAt(W/2,170,180,0.9);
   else if(isSpec()&&G.node!=='rune'&&G.node!=='riddle')lightAt(W/2,160,(G.node==='rest'?220+Math.sin(G.clock*7)*6:210),0.95);
-  if(G.node==='smith')lightAt(W/2+78,170,110,0.9);
+  if(G.node==='smith')lightAt(W/2-60,170,110,0.9);
   else if(G.node==='rune'||G.node==='riddle')lightAt(W/2,200,200,0.7);
   for(const s of G.shop)if(!s.sold)lightAt(s.x,s.y,80,0.85);
   if(G.pz)for(const b of G.pzobj){
@@ -7159,6 +7256,15 @@ Object.assign(ZFLOOR,{
     L.globalAlpha=(1-out)*.5;px(x-r,y,r*2,h,'#fff2c0');L.globalAlpha=(1-out)*.6;px(x-r+5,y,r*2-10,h,'#fffbe6');L.globalAlpha=1;}
 });
 Object.assign(ZART,{gknight:walker(gkSpr,7,9,2),glance:faller(glSpr,560),jab:no,lane:no});
+/* the Great Mimic's things */
+const goldSpr=()=>pixSpr('goldbar',22,18,11,15,P=>{P.t(-6,5,-12,-9,8,-1,'#e0a838');P.t(-6,5,-12,-7,6,-9,'#f8e088');P.r(-3,-6,7,2,'#a87420');});
+Object.assign(ZFLOOR,{goldbar:fallShadow,tongue(z,x,y,on,u){if(!on)dots(x,y-6,z.a,Math.round(z.len/2),u,'rgba(255,170,190,'+(.3+.5*u)+')');}});
+Object.assign(ZART,{goldbar:faller(goldSpr,520),tongue(z,x,y,on,s,out,add){if(!on)return;add(z.y+60,()=>{
+  const ca=Math.cos(z.a),sa=Math.sin(z.a)+16/z.len,n=z.len/2*Math.min(1,s*16)*(1-out);y-=13; // from the mouth down to where it strikes
+  for(const [w,c] of [[9,DK],[7,'#d8506c'],[2,'#f08ca0']])for(let i=6;i<n;i+=3){const b=Math.sin(i*.16+s*30)*2*(i/Math.max(1,n));pline(x+ca*i-sa*b,y+sa*i+ca*b,x+ca*(i+3)-sa*b,y+sa*(i+3)+ca*b,c,w,-(w>>1));}
+  const X=Math.round(x+ca*n),Y=Math.round(y+sa*n);pdisc(L,X,Y,6,DK);pdisc(L,X,Y,5,'#d8506c');px(X-2,Y-3,3,2,'#f8b0bc');});}});
+XSHOT.coin=(b,x,y)=>{const k=[4,3,1,3][Math.floor(G.clock*14+b.vx)&3];px(x-k-1,y-4,k*2+3,9,DK);px(x-k,y-5,k*2+1,11,DK);px(x-k,y-4,k*2+1,9,'#e0a838');px(x-k,y-3,Math.max(1,k),6,'#ffe08a');};
+SHOTB.coin='#ffd76a';
 /* the chapel: candles, an altar, and the old knight asleep on one knee until he is woken */
 function drawCrypt(){
   const t=G.clock,O=DK;
@@ -7183,10 +7289,10 @@ function setupMenu(){
   menuReady=true;
 }
 /* a boss's poses are drawn ahead, a few each picture, so that a new move never makes the game stutter */
-const BWS=[7,6,10,5,6,6,6,5,4,8,4,3,15,5];
+const BWS=[7,6,10,5,6,6,6,5,4,8,4,3,15,5,6];
 function readyPoses(){
   if(!G||!G.enemies)return;const t=performance.now();
-  for(const e of G.enemies)if(e.type==='boss'&&BWS[e.bid]!=null){const N=(BWS[e.bid]+2)*8,n=e.bid===9&&!e.echo?N*2:N;e.rdy=e.rdy||0;while(e.rdy<n){if(performance.now()-t>3)return;const o=e.rdy++,i=o%N,w=(i>>3)-1;castFrame('boss'+e.bid+(o<N?'':'t'),{p:i%8,m:w<0?1:0,w:Math.max(0,w),k:1});}}
+  for(const e of G.enemies)if(e.type==='boss'&&BWS[e.bid]!=null){const N=(BWS[e.bid]+2)*8,n=e.bid===9&&!e.echo?N*2:N;e.rdy=e.rdy||0;while(e.rdy<n){if(performance.now()-t>3)return;const o=e.rdy++,i=o%N,w=(i>>3)-1;castFrame('boss'+e.bid+(o<N?'':'t'),{p:i%8,m:w<0?1:0,w:Math.max(0,w),v:e.gi||0,k:1});}}
 }
 function render(){
   NET.hush++;try{readyPoses();paint();}finally{NET.hush--;}
@@ -7286,9 +7392,8 @@ function hudText(){
         const t=z.phase==='show'?'WATCH THE FLAMES':z.phase==='input'?'REPEAT THE PATTERN   '+z.pos+'/'+z.seq.length+'   (mistakes '+z.fails+'/3)':z.phase==='done'?'THE RUNES ACCEPT YOU':'THE RUNES HAVE FADED';
         shText(c,t,W/2,150,z.phase==='dead'?'#9a8ad0':'#f0e2c0');
       }else{
-        shText(c,'ONLY ONE INSCRIPTION IS TRUE',W/2,120,'#f0e2c0');
-        
-        for(const b of G.pzobj){if(b.open&&!(G.pz.phase==='done'&&b.i===G.pz.t))continue;shText(c,b.lines[0],b.x,b.y-62,'#d9d2bc');shText(c,b.lines[1],b.x,b.y-44,'#d9d2bc');}
+        if(G.pz.phase!=='boss')shText(c,'ONLY ONE INSCRIPTION IS TRUE',W/2,120,'#f0e2c0');
+        for(const b of G.pzobj){if(G.pz.phase==='boss'||b.open&&!(G.pz.phase==='done'&&b.i===G.pz.t))continue;shText(c,b.lines[0],b.x,b.y-62,'#d9d2bc');shText(c,b.lines[1],b.x,b.y-44,'#d9d2bc');}
       }
     }
     if(state==='play'&&G.prompt){
@@ -7499,7 +7604,7 @@ $('btnPause').addEventListener('click',pauseGame);
    Everything between the "online" marks is cut from the claude.ai version. */
 {
 const SERVER='https://api.lanternfall.fun/'; // the web address of the server (rooms, leaderboards, accounts); empty: long codes only
-const VER=5,RATE=.048,STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
+const VER=6,RATE=.048,STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
 let pc=null,dc=null,role='',open=false,live=false,run=0,EV=[],shadow=null,nid=0,sinceSnap=0,sinceIn=0,lastRx=0,rtt=.05,echo=null,mine=null,mate=null,beat=0,tries=0;
 const now=()=>performance.now(),num=(v,d)=>Number.isFinite(+v)?+v:d||0;
 const send=m=>{if(open&&dc&&dc.readyState==='open')try{dc.send(JSON.stringify(m));}catch(e){}};

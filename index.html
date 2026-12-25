@@ -83,12 +83,23 @@ html.pfs-lock,html.pfs-lock body{overflow:hidden;background:#000}
 .dyes i.on{box-shadow:0 0 0 calc(var(--p)*1) var(--ink),0 0 0 calc(var(--p)*2) var(--gold)}
 .dyes i.no{background:#1c1830;box-shadow:0 0 0 calc(var(--p)*1) var(--ink),inset 0 0 0 calc(var(--p)*1) #4a4460}
 body.has-touch .dyes i{width:calc(var(--p)*15);height:calc(var(--p)*15)}
+/* the main menu in groups: the difficulty hangs under the first plank, help and settings share a row */
+#btnDiff{width:auto;min-height:calc(var(--p)*15);margin:calc(var(--p)*-5) calc(var(--p)*8) calc(var(--p)*7);padding-top:calc(var(--p)*2);padding-bottom:calc(var(--p)*1)}
+#btnDiff:not(:hover,:focus-visible){background:linear-gradient(#8a5c36 0 calc(var(--p)*2),#6e4727 calc(var(--p)*2) calc(100% - calc(var(--p)*3)),#4d301b calc(100% - calc(var(--p)*3)))}
+#menuMain .prow{gap:calc(var(--p)*7);margin-top:calc(var(--p)*7)}
+body.has-touch #btnDiff{min-height:calc(var(--p)*22)}
+@media (pointer:coarse){#btnDiff{min-height:calc(var(--p)*22)}}
+#ovClass .best{width:auto;text-align:center}.best:empty{display:none}
 /* keeps its space while hidden, so the menu does not jump */
 #diffDesc{visibility:hidden;min-height:calc(var(--p)*36)}
 #menuMain:has(#btnDiff:hover)~#diffDesc,#menuMain:has(#btnDiff:focus-visible)~#diffDesc{visibility:visible}
 .howto{display:grid;gap:calc(var(--p)*5);width:calc(var(--p)*196);padding:calc(var(--p)*9);background:linear-gradient(#f0dcae 0 calc(var(--p)*2),#dcc48e calc(var(--p)*2) calc(100% - calc(var(--p)*4)),#b0925c calc(100% - calc(var(--p)*4)));color:#4a3020;box-shadow:0 0 0 calc(var(--p)*1) var(--ink),0 calc(var(--p)*3) 0 calc(var(--p)*1) rgba(10,6,18,.5)}
 .howto p{display:flex;justify-content:space-between;gap:calc(var(--p)*8)}
 .howto p.say{display:block;color:#6a4a32}
+#howKeys{display:grid;gap:calc(var(--p)*5)}
+/* controls: two planks to a row */
+#menuKeys{grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--p)*5) calc(var(--p)*7);width:calc(var(--p)*262)}
+#menuKeys .ask{box-shadow:0 0 0 calc(var(--p)*1) var(--ink),0 0 0 calc(var(--p)*2) var(--gold)}
 kbd{font:inherit;padding:0 calc(var(--p)*3);color:var(--text);background:#4a3020;box-shadow:0 calc(var(--p)*1) 0 var(--ink)}
 
 /* cards */
@@ -146,6 +157,7 @@ kbd{font:inherit;padding:0 calc(var(--p)*3);color:var(--text);background:#4a3020
 .stage.narrow #diffDesc{order:1}
 /* playing with a friend: two steps, a code each way */
 .board.coop{max-width:calc(var(--p)*280)}
+#coJoin{grid-column:1/-1}
 .step{display:flex;flex-direction:column;align-items:center;gap:calc(var(--p)*5);width:100%}
 .step[hidden],.prow[hidden]{display:none}
 .code{box-sizing:border-box;width:100%;height:calc(var(--p)*45);margin:0;padding:calc(var(--p)*5) calc(var(--p)*6) calc(var(--p)*4);border:0;border-radius:0;outline:none;resize:none;overflow:hidden auto;font:inherit;color:var(--text);word-break:break-all;background:linear-gradient(#1c1830 0 calc(var(--p)*2),#26223a calc(var(--p)*2));box-shadow:0 0 0 calc(var(--p)*1) var(--ink),0 0 0 calc(var(--p)*2) #4a4460}
@@ -155,7 +167,8 @@ kbd{font:inherit;padding:0 calc(var(--p)*3);color:var(--text);background:#4a3020
 .code.room{height:calc(var(--p)*32);max-width:calc(var(--p)*150);padding-top:calc(var(--p)*8);font-size:calc(var(--p)*20);line-height:1;text-align:center;overflow:hidden}
 .card.mine{transform:translateY(calc(var(--p)*-3))}
 /* leaderboards */
-.board.rank{max-width:calc(var(--p)*270);gap:calc(var(--p)*6);padding-top:calc(var(--p)*20);padding-bottom:calc(var(--p)*7)}
+#rkTabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--p)*6)}
+.board.rank{max-width:calc(var(--p)*300);gap:calc(var(--p)*6);padding-top:calc(var(--p)*20);padding-bottom:calc(var(--p)*7)}
 .rank .tabs[hidden],.ranks[hidden]{display:none}
 .ranks{box-sizing:border-box;width:100%;min-height:calc(var(--p)*138);margin:0;padding:calc(var(--p)*5) calc(var(--p)*7) calc(var(--p)*3);list-style:none;background:linear-gradient(#1c1830 0 calc(var(--p)*2),#26223a calc(var(--p)*2));box-shadow:0 0 0 calc(var(--p)*1) var(--ink)}
 .ranks li{display:grid;grid-template-columns:calc(var(--p)*30) minmax(0,1fr) calc(var(--p)*56) calc(var(--p)*50);color:var(--dim);text-align:left;white-space:nowrap}
@@ -205,21 +218,14 @@ body.has-touch .touch{display:block}
       <h2><canvas id="logo" aria-hidden="true"></canvas><span class="vh">Lanternfall</span></h2>
       <div class="mlist" id="menuMain">
         <button class="mbtn primary" id="btnStart" type="button">Enter the castle</button>
+        <button class="mbtn" id="btnDiff" type="button">Difficulty <span id="diffName">Normal</span></button>
         <!--online--><button class="mbtn" id="btnCoop" type="button">Play with a friend</button>
         <!--/online--><button class="mbtn" id="btnRuns" type="button">Other runs</button>
         <button class="mbtn" id="btnShrine" type="button">Lantern Shrine <span id="menuEmbers">0</span></button>
-        <button class="mbtn" id="btnDiff" type="button">Difficulty <span id="diffName">Normal</span></button>
-        <button class="mbtn" id="btnHow" type="button">How to play</button>
-        <button class="mbtn" id="btnSettings" type="button">Settings</button>
+        <div class="prow"><button class="mbtn" id="btnHow" type="button">Help</button><button class="mbtn" id="btnSettings" type="button">Settings</button></div>
       </div>
       <div class="howto" id="menuHow" hidden>
-        <p><b>Move</b> <span><kbd>WASD</kbd> or arrows</span></p>
-        <p><b>Attack</b> <span>Click or <kbd>J</kbd></span></p>
-        <p><b>Dash</b> <span><kbd>Space</kbd> or <kbd>Shift</kbd></span></p>
-        <p><b>Spell</b> <kbd>Q</kbd></p>
-        <p><b>Use</b> <kbd>E</kbd></p>
-        <p><b>Pause</b> <span><kbd>Esc</kbd> or <kbd>P</kbd></span></p>
-        <p><b>Sound</b> <kbd>M</kbd></p>
+        <div id="howKeys"></div>
         <p class="say">Clear each hall, choose a boon and take a door. A boss waits in every fifth room.</p>
         <button class="mbtn" id="btnHowBack" type="button">Back</button>
       </div>
@@ -234,16 +240,19 @@ body.has-touch .touch{display:block}
         <button class="mbtn primary" id="btnBegin" type="button">Begin</button>
         <button class="mbtn" id="btnCustomBack" type="button">Back</button>
       </div>
-      <p class="best" id="runDesc" hidden></p>
       <div class="mlist" id="menuSet" hidden>
         <button class="mbtn" id="sMusic" type="button">Music <span></span></button>
         <button class="mbtn" id="sSfx" type="button">Effects <span></span></button>
-        <button class="mbtn" id="sShake" type="button">Screen shake <span></span></button>
         <button class="mbtn" id="sNums" type="button">Damage numbers <span></span></button>
+        <button class="mbtn" id="btnKeys" type="button">Controls</button>
         <!--online--><button class="mbtn" id="btnAcct" type="button">Account <span></span></button>
         <!--/online--><button class="mbtn" id="btnSetBack" type="button">Back</button>
       </div>
-      <p class="best" id="bestLine"></p>
+      <div class="mlist tight" id="menuKeys" hidden>
+        <button class="mbtn" id="btnKeysOld" type="button">Defaults</button>
+        <button class="mbtn" id="btnKeysBack" type="button">Back</button>
+      </div>
+      <p class="best" id="runDesc" hidden></p>
       <p class="best" id="diffDesc"></p>
       <!--online--><a class="mbtn" id="btnDiscord" href="https://discord.gg/FjjQSVK6MP" target="_blank" rel="noopener noreferrer">Join the Discord</a>
 <!--/online-->    </div>
@@ -273,6 +282,7 @@ body.has-touch .touch{display:block}
         <h2 class="ribbon" id="whoT">Who descends?</h2>
         <!--online--><p class="eyebrow" id="duoNote" hidden></p>
         <!--/online--><div class="cards" id="classCards"></div>
+        <p class="best" id="bestLine"></p>
         <button class="mbtn mid1" id="btnClassBack" type="button">Back to menu</button>
       </div>
     </div>
@@ -284,6 +294,8 @@ body.has-touch .touch{display:block}
         <div class="prow" id="coAsk">
           <button class="mbtn primary" id="coHost" type="button">Host a run</button>
           <button class="mbtn" id="coDuel" type="button">Host a duel</button>
+          <button class="mbtn" id="coRush" type="button">Host a boss rush</button>
+          <button class="mbtn" id="coCustom" type="button">Host a custom run</button>
           <button class="mbtn" id="coJoin" type="button">Join a friend</button>
         </div>
         <div class="step" id="coGive" hidden>
@@ -302,7 +314,7 @@ body.has-touch .touch{display:block}
     <div class="overlay" id="ovRank" hidden>
       <div class="board rank">
         <h2 class="ribbon">Leaderboard</h2>
-        <div class="tabs" id="rkTabs"><button class="mbtn" type="button">Daily run</button><button class="mbtn" type="button">Boss rush</button><button class="mbtn" type="button"></button></div>
+        <div class="tabs" id="rkTabs"><button class="mbtn" type="button">Daily run</button><button class="mbtn" type="button">Boss rush</button><button class="mbtn" type="button">Endless</button><button class="mbtn" type="button"></button></div>
         <div class="tabs" id="rkHero"><button class="mbtn" type="button">Knight</button><button class="mbtn" type="button">Mercenary</button><button class="mbtn" type="button">Mage</button></div>
         <p class="eyebrow" id="rkSay" role="status"></p>
         <ol class="ranks" id="rkList"></ol>
@@ -403,10 +415,9 @@ body.has-touch .touch{display:block}
 (()=>{
 'use strict';
 /* two players: NET is an empty stand-in unless the online part (between the "online" marks) fills it in */
-const NET={on:false,guest:false,hush:0,still:0,ev(){},note(){},began(){},ended(){},saved(){}};
+const NET={on:false,guest:false,hush:0,still:0,kind:null,rules:null,ev(){},note(){},began(){},ended(){},saved(){},redo(){}};
 const W=960,H=600,T=40,COLS=24,ROWS=15,TAU=Math.PI*2;
 const LW=480,LH=300; // art buffer: 1 art pixel = 2 world pixels
-const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const D4=[[1,0],[-1,0],[0,1],[0,-1]];
 const ECOL={crawler:'#e9e4d0',archer:'#7456b8',charger:'#6f9e4b',boss:'#c23b3b',bat:'#8a5ab8',bomber:'#c9404b',shaman:'#6fd8a0',guard:'#8a93a8',necro:'#8a6ad8',mimic:'#c98a1a',slime:'#5fbf6a',wraith:'#8ab8d8'};
 const COST={crawler:1,archer:2,charger:3,bat:1,bomber:2,shaman:3,guard:3,necro:4,mimic:3,slime:2,wraith:3};
@@ -709,7 +720,7 @@ const cv=$('cv'),ctx=cv.getContext('2d');
 const lo=mkC(LW,LH),L=lo.getContext('2d');
 const roomLayer=mkC(LW,LH),rctx=roomLayer.getContext('2d');
 const darkLayer=mkC(LW,LH),dctx=darkLayer.getContext('2d');
-let KX=1,SHX=0,SHY=0;
+let KX=1;
 /* In fullscreen the picture keeps its shape and is scaled by whole multiples of the 480x300 art,
    so every game pixel is the same size. Whatever is left over stays black. */
 function fitFull(dpr){
@@ -1987,8 +1998,35 @@ function shadow(wx,wy,wr){
 let actx=null,muted=false;
 const SET_KEY='lanternfall-settings-v2';
 const VOL=[0,0.5,1,1.5],VOLN=['Off','Low','Normal','High'];
-let set={music:2,sfx:2,shake:0,nums:1};
-try{const v=JSON.parse(localStorage.getItem(SET_KEY)||'null');if(v)set=Object.assign(set,v);}catch(e){}
+let set={music:1,sfx:2,nums:1,v:3};
+try{const v=JSON.parse(localStorage.getItem(SET_KEY)||'null');if(v){if(!v.v&&v.music===2)v.music=1;set=Object.assign(set,v,{v:3});delete set.shake;}}catch(e){} // before v 3 Normal was the default and was saved along with any other setting
+/* ---------- keys ----------
+   Every action has a few keys. The first is the one that is shown and that the player can change (set.keys: action to key code);
+   the others go on working unless another action was given them. Ask with isKey(action,code) and held(action). */
+const ACTS=[['up','Move up',['KeyW','ArrowUp']],['down','Move down',['KeyS','ArrowDown']],['left','Move left',['KeyA','ArrowLeft']],['right','Move right',['KeyD','ArrowRight']],
+  ['atk','Attack',['KeyJ','KeyK','KeyZ']],['dash','Dash',['Space','ShiftLeft','ShiftRight']],['spell','Spell',['KeyQ']],['use','Use',['KeyE','KeyF']],['pause','Pause',['KeyP']],['mute','Sound',['KeyM']]];
+const NOKEY=/^(|Unidentified|Enter|NumpadEnter|Escape|Tab|CapsLock|ContextMenu|F\d+|(Control|Alt|Meta|OS).*)$/; // the browser or the menus need these
+let KB={},keyMap=null;
+function bindKeys(){
+  const own=set.keys&&typeof set.keys==='object'?set.keys:{},ok=c=>typeof c==='string'&&!NOKEY.test(c),taken=new Set(ACTS.map(a=>own[a[0]]).filter(ok));
+  KB={};for(const [id,,d] of ACTS)KB[id]=(ok(own[id])?[own[id],...d.slice(1).filter(c=>!taken.has(c))]:d.filter(c=>!taken.has(c)));
+}
+bindKeys();
+/* gives an action a new key; an action that loses its shown key to it gets the old one instead, so nothing is ever left without */
+function setKey(id,c){
+  const old=KB[id][0],loser=ACTS.find(a=>a[0]!==id&&KB[a[0]][0]===c);
+  set.keys=Object.assign({},set.keys,{[id]:c});if(loser)set.keys[loser[0]]=old;
+  bindKeys();
+}
+const isKey=(id,c)=>KB[id].includes(c);
+/* what is printed on the key: asks the browser, since a French keyboard has Z where others have W */
+try{navigator.keyboard.getLayoutMap().then(m=>{keyMap=m;},()=>{});}catch(e){}
+function keyName(c){
+  const q=keyMap&&keyMap.get(c),u=q&&q.length===1?q.toUpperCase():'';if(u.trim()&&FT.g[u])return u;
+  return c.replace(/^(Key|Digit|Arrow)/,'').replace(/^Numpad/,'Num ').replace(/^Shift.*/,'Shift').replace(/^Bracket/,'Bracket ');
+}
+const moveTip=()=>{const m=['up','left','down','right'].map(id=>keyName(KB[id][0]));return m.join(m.every(s=>s.length===1)?'':' ');};
+const castTip=()=>'Press '+keyName(KB.spell[0])+' to cast';
 function tone(f0,f1,dur,type,vol){
   if(muted||!set.sfx)return;
   vol*=VOL[set.sfx];
@@ -2137,7 +2175,7 @@ function showDiff(){
 
 /* ---------- state ---------- */
 let G=null,state='title',grid=null,useShown=false,spellShown=false;
-const keys={};
+const keys={},held=id=>KB[id].some(c=>keys[c]);
 const input={mx:W/2,my:H/2,mode:'mouse',atk:false,dashQ:false,touchAtk:false,touchActive:false,tx:0,ty:0,useQ:false,spellQ:false};
 
 const CLASSES={
@@ -2219,6 +2257,8 @@ const RULES=[
   {id:'boon',name:'Boons',v:['One each time','Two each time','None']},
   {id:'start',name:'Start with',v:['Nothing','Cursed arms','A legendary']}
 ];
+/* the rules that were changed, in words */
+const rulesText=o=>RULES.filter(r=>(o||{})[r.id]).map(r=>r.name+': '+r.v[o[r.id]]).join('  \u00b7  ')||'No rules changed';
 const rule=id=>G.rules&&G.rules[id]||0,ruleM=id=>RULES.find(r=>r.id===id).m[rule(id)];
 const today=()=>new Date().toISOString().slice(0,10);
 const hashOf=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,2246822519);return (h^(h>>>13))>>>0;};
@@ -2236,7 +2276,7 @@ const rushBest=cls=>{const r=meta.rush||{},l=(cls?[cls]:CLASS_ORDER).map(c=>(r[c
 const bestNow=()=>G.mode==='daily'?(meta.daily&&meta.daily.day===G.seed?meta.daily.score:0):best.score;
 function newRun(cls){
   const g={propHP:{},propFlash:{},haz:[],zones:[],puddles:[],rings:[],timers:[],chest:null,secret:null,kind:'fight',room:0,score:0,kills:0,enemies:[],shots:[],slashes:[],parts:[],texts:[],pickups:[],
-    doorOpen:false,wave:0,wavesTotal:1,shake:0,hitstop:0,bossN:0,bossSet:drawBosses(),clock:0,rooms:{},entrySide:2,exitSide:0,hasEntry:false,shopSide:null,shopOffer:false,maxRoom:0,exits:[],corpses:[],pz:null,pzobj:[],secretSide:null,secretOpen:false,sub:null,retSide:0,node:'fight',mod:null,curse:0,mp:{},mnode:{},rk:0};
+    doorOpen:false,wave:0,wavesTotal:1,hitstop:0,bossN:0,bossSet:drawBosses(),clock:0,rooms:{},entrySide:2,exitSide:0,hasEntry:false,shopSide:null,shopOffer:false,maxRoom:0,exits:[],corpses:[],pz:null,pzobj:[],secretSide:null,secretOpen:false,sub:null,retSide:0,node:'fight',mod:null,curse:0,mp:{},mnode:{},rk:0};
   g.seats=[].concat(cls||'knight').map(mkSeat);g.cur=0;
   for(const k of SEATK)Object.defineProperty(g,k,{get(){return this.seats[this.cur][k];},set(v){this.seats[this.cur][k]=v;}});
   Object.defineProperty(g,'flash',{get(){return this.seats[this.cur].flash;},set(v){this.seats[this.cur].flash=v;NET.ev('f',this.cur,v);}});
@@ -2484,7 +2524,7 @@ function itemInfo(k){
 const isLeg=k=>!!(k.kind==='weapon'?WEAPONS[k.id].leg:k.kind==='relic'?REL[k.id].leg:k.kind==='spell'&&SPELLS[k.id].leg);
 const isCursed=k=>k.kind==='weapon'&&!!WEAPONS[k.id].cursed;
 function promptFor(o){
-  const key=input.mode==='touch'?'USE':'E',p=G.player;
+  const key=input.mode==='touch'?'USE':keyName(KB.use[0]),p=G.player;
   if(o.door&&o.vault&&G.hid)return {l1:'['+key+'] Enter the sealed chapel',l2:'Cold air, and the smell of old candles. You can return'};
   if(o.door&&o.vault)return {l1:'['+key+'] Enter the hidden vault',l2:'A secret passage. You can return afterwards'};
   if(o.b)return G.pz.type==='rune'?{l1:'['+key+'] Touch the brazier',l2:'Repeat the pattern  '+G.pz.pos+'/'+G.pz.seq.length}:{l1:'['+key+'] Open this chest',l2:'A wrong choice wakes the Great Mimic'};
@@ -2560,18 +2600,18 @@ function damageProp(c,r){
   if(v===7&&G.secretSide!=null&&DOORIDX[G.secretSide].includes(i)){
     for(const j of DOORIDX[G.secretSide]){grid[j]=0;delete G.propHP[j];}
     G.secretOpen=true;burst(x,y,'#9aa0b8',24,210,0.6,4);burst(x,y,'#b08cff',10,140,0.6,3);
-    sfx('break');G.shake=Math.max(G.shake,6);txt(p.x,p.y-34,'A hidden passage!','#c09cff');
+    sfx('break');txt(p.x,p.y-34,'A hidden passage!','#c09cff');
     return true;
   }
   if(v===7){
     burst(x,y,'#9aa0b8',22,200,0.6,4);burst(x,y,'#ffd76a',8,120,0.6,2);
-    sfx('break');G.shake=Math.max(G.shake,6);
+    sfx('break');
     G.chest={x,y,opened:false};
     txt(p.x,p.y-34,'Secret found!','#ffd76a');
     return true;
   }
   burst(x,y,v===4?'#a8763e':'#8f6238',14,190,0.5,4);burst(x,y,'#d9b67a',6,140,0.4,2);
-  sfx('break');G.shake=Math.max(G.shake,3);
+  sfx('break');
   if(v===5&&G.mod==='powder')explode(x,y,78,4,true);
   if(Math.random()<0.75)dropCoins(x,y,ri(1,3));
   if(anyHurt()&&Math.random()<0.13*D.heal)G.pickups.push({x,y,t:0,vx:0,vy:0});
@@ -2676,7 +2716,7 @@ function giveSpell(id){
   if(old&&old.id!==id)dropFloor('spell',old.id);
   G.spell={id,t:old?old.t:0};
   sfx('pick');burst(p.x,p.y,SPELLS[id].col,18,180,0.6,3);
-  ownBanner({t:1.8,max:1.8,title:SPELLS[id].name,sub:'Press Q to cast'});
+  ownBanner({t:1.8,max:1.8,title:SPELLS[id].name,sub:castTip(),cast:1});
 }
 /* clearing a wave gives the spell back */
 function rechargeSpell(){
@@ -2715,7 +2755,7 @@ function unstick(e){
 function explode(x,y,R,dmg,hurtP){
   ringFx(x,y,R,0.35,'#ff8a3a');
   burst(x,y,'#ff8a3a',22,240,0.5,4);burst(x,y,'#ffd76a',10,160,0.4,3);
-  G.shake=Math.max(G.shake,9);sfx('slam');
+  sfx('slam');
   for(const o of G.enemies){
     if(o.dead||o.spawnT>0)continue;
     if(Math.hypot(o.x-x,o.y-y)<R+o.r&&seesEnt(x,y,o))damageEnemy(o,dmg,Math.atan2(o.y-y,o.x-x),false,true);
@@ -2781,7 +2821,7 @@ function castSpell(){
     ringFx(tx,ty,95,0.65,'#ff8a3a',false);
     addTimer(0.65,()=>{
       ringFx(tx,ty,95,0.4,'#ffd76a');burst(tx,ty,'#ff8a3a',34,280,0.6,5);
-      G.shake=Math.max(G.shake,12);G.hitstop=0.05;sfx('slam');
+      G.hitstop=0.05;sfx('slam');
       for(const e of G.enemies){
         if(e.dead||e.spawnT>0)continue;
         if(Math.hypot(e.x-tx,e.y-ty)<95+e.r&&seesEnt(tx,ty,e)){damageEnemy(e,6+p.dmg*1.2,Math.atan2(e.y-ty,e.x-tx),false);addStatus(e,'burn');}
@@ -2793,7 +2833,7 @@ function castSpell(){
       for(let i=0;i<=10;i++)burst(e.x+rand(-6,6),e.y-200+i*20,'#ffe86a',1,10,0.3,4);
       damageEnemy(e,10+p.dmg*2,Math.PI/2,false,false,true);addStatus(e,'shock');
     }
-    G.shake=Math.max(G.shake,12);sfx('slam');
+    sfx('slam');
   }else if(sp.id==='still'){
     G.stopT=4;ringFx(p.x,p.y,500,0.7,S.col);sfx('boss');
   }else if(sp.id==='ward'){
@@ -2810,7 +2850,7 @@ function castSpell(){
     const a=aimAngle(),hit=new Set(),L0=rayLen(p.x,p.y,a,400);
     for(let i=0,s=46;s<L0;i++,s+=36)pzone({k:'prock',x:p.x+Math.cos(a)*s,y:p.y+Math.sin(a)*s,r:27,warn:.05+i*.05,act:.3,fade:.35},.1,e=>{
       if(hit.has(e))return;hit.add(e);damageEnemy(e,4+p.dmg*.95,a,false);if(e.type!=='boss'&&!e.dead)e.fx.shock=.9;});
-    G.shake=Math.max(G.shake,6);sfx('slam');
+    sfx('slam');
   }else if(sp.id==='drain'){
     const l=live().map(e=>[Math.hypot(e.x-p.x,e.y-p.y)-e.r,e]).filter(q=>q[0]<290&&!q[1].echo&&seesEnt(p.x,p.y,q[1])).sort((q,r)=>q[0]-r[0]).slice(0,3);
     let died=false;
@@ -3832,7 +3872,7 @@ function applyEvent(s){
     for(const q of G.seats)for(const o of q.shop){o.sold=true;o.gone=true;}
     G.doorOpen=false;G.wave=1;G.wavesTotal=1;
     const e=mkEnemy('boss',W/2,190);e.bid=13;e.hp=e.maxHp=Math.round(bossHp(13)*(1+(D.hp-1)*.6)*(1+.15*G.curse));e.w=4;e.spawnT=.02;e.st=1.6;G.enemies.push(e);
-    sfx('boss');G.shake=Math.max(G.shake,10);burst(W/2,190,'#d8d0b8',34,260,.7,6);
+    sfx('boss');burst(W/2,190,'#d8d0b8',34,260,.7,6);
     G.banner={t:2.4,max:2.4,title:'The Oathkeeper',sub:'He swore to guard it, and never stopped'};
   }
   else if(s.id==='free'){if(s.hp){p.hp-=s.hp;G.flash=.3;}givePet(s.pet);}
@@ -3849,7 +3889,7 @@ function applyEvent(s){
     else txt(p.x,p.y-30,'Nothing happens','#9a94a8');
   }else if(s.id==='wake'){
     for(const q of G.seats)for(const o of q.shop){o.sold=true;o.gone=true;}
-    G.doorOpen=false;G.wave=1;G.wavesTotal=1;sfx('boss');G.shake=Math.max(G.shake,8);
+    G.doorOpen=false;G.wave=1;G.wavesTotal=1;sfx('boss');
     const e=mkEnemy('guard',W/2,170,null);e.mini='Stone Champion';e.hp=e.maxHp=Math.round(e.maxHp*6);e.r=Math.round(e.r*1.5);e.sp*=1.15;e.spawnT=.05;unstick(e);G.enemies.push(e);
     burst(W/2,170,'#aab4c8',30,240,.6,6);G.banner={t:1.6,max:1.6,title:'He wakes',sub:''};
   }else if(s.id==='learn'){
@@ -3997,7 +4037,7 @@ function riddleOpen(i){
     z.wrong++;z.phase='boss';G.doorOpen=false;G.wave=1;G.wavesTotal=1;
     const m=mkEnemy('boss',b.x,b.y+14);m.bid=14;m.gi=i;m.r=32;m.sp*=1.15;m.hp=m.maxHp=Math.round(bossHp(14)*(1+(D.hp-1)*.6)*(1+.15*G.curse));m.spawnT=.02;m.state='roar';m.st=1.5;m.w=1;m.ph=0;G.enemies.push(m);
     eachUp(p=>{const dx=p.x-m.x,dy=p.y-m.y,q=Math.hypot(dx,dy)||1,k=130-q;p.inv=Math.max(p.inv,1.5);if(k>0)shove(p,(q>1?dx/q:0)*k,(q>1?dy/q:1)*k);}); // thrown clear, so nobody is hurt before it moves
-    sfx('boss');G.shake=Math.max(G.shake,12);burst(b.x,b.y,METAL[i],36,280,.7,5);
+    sfx('boss');burst(b.x,b.y,METAL[i],36,280,.7,5);
     G.banner={t:2.2,max:2.2,title:'The Great Mimic',sub:'It was never a chest'};
   }
 }
@@ -4087,7 +4127,7 @@ function slam(){
   }
   if(upLv('fissure'))for(const da of upLv('pr_rift')?[-.45,0,.45]:[0])G.shots.push({own:'p',x:cx,y:cy,vx:Math.cos(a+da)*400,vy:Math.sin(a+da)*400,r:8+3*upLv('fissure'),dmg:Math.max(1,p.dmg*0.35*upLv('fissure')),pierce:true,life:0.6,hit:new Set(),wave:true});
   for(let i=0;i<20;i++){const an=i*TAU/20;burst(cx+Math.cos(an)*R*0.8,cy+Math.sin(an)*R*0.8,'#cfc7b0',1,70,0.45,4);}
-  G.shake=Math.max(G.shake,8);G.hitstop=Math.max(G.hitstop,0.06);
+  G.hitstop=Math.max(G.hitstop,0.06);
   sfx('slam');
 }
 function aftershock(x,y,R){
@@ -4096,7 +4136,7 @@ function aftershock(x,y,R){
     if(e.dead||e.spawnT>0)continue;
     if(Math.hypot(e.x-x,e.y-y)<R+e.r&&seesEnt(x,y,e))damageEnemy(e,hitDmg(e,p.dmg*0.45),Math.atan2(e.y-y,e.x-x),false);
   }
-  ringFx(x,y,R,0.3,'#ffd76a');G.shake=Math.max(G.shake,5);sfx('slam');
+  ringFx(x,y,R,0.3,'#ffd76a');sfx('slam');
 }
 function boltAt(ang,dmg,crit,spd,rad,pierce){
   const p=G.player,w=WEAPONS[p.weapon];
@@ -4198,7 +4238,7 @@ function damageEnemy(e,dmg,ang,crit,dot,noKb){
   hitFx(e.x,e.y,e.r,ang,dmg,crit);
   burst(e.x,e.y,ECOL[e.type],crit?10:5,170,0.35,3);
   G.hitstop=Math.max(G.hitstop,crit?0.06:0.035);
-  G.shake=Math.max(G.shake,crit?5:2.5);
+  
   sfx('hit');
   if(e.hp<=0&&!e.dead)killEnemy(e);
 }
@@ -4217,7 +4257,7 @@ function killEnemy(e){
   if(e.type==='boss'&&e.bid!==14)G.bossKills=(G.bossKills||0)+1;
   if(e.type==='boss'){
     if(e.bid!==14)(G.slain=G.slain||[]).push(e.bid);if(isKing(e))G.lastE={x:e.x,y:e.y};
-    G.hitstop=0.15;G.shake=14;G.zones=G.zones.filter(z=>z.k==='kbody');for(const b of G.shots)if(b.own==='e')b.dead=true;
+    G.hitstop=0.15;G.zones=G.zones.filter(z=>z.k==='kbody');for(const b of G.shots)if(b.own==='e')b.dead=true;
     for(const o of G.enemies)if(o!==e&&!o.dead){o.dead=true;burst(o.x,o.y,ECOL[o.type],10,200,0.5,3);}
     eachSeat((q,i)=>G.pickups.push({x:e.x+i*26,y:e.y,t:0}));
     if(!G.mode||G.mode==='daily')meta.bosses=Math.max(meta.bosses,G.bossN);
@@ -4260,7 +4300,7 @@ function hurtPlayer(n,fx,fy){
   // blows get heavier with depth; attacks that already cost 2 hearts don't stack with the first step
   if(depth()>=D.dmgRoom)n=Math.max(n,2+Math.floor((depth()-D.dmgRoom)/6));
   if(curseOf()==='hurt')n++;
-  p.hp-=n;p.inv=D.inv*(1+0.15*boon('nerves'));G.flash=0.35;G.shake=Math.max(G.shake,9);G.hitstop=0.07;
+  p.hp-=n;p.inv=D.inv*(1+0.15*boon('nerves'));G.flash=0.35;G.hitstop=0.07;
   sfx('hurt');
   const a=Math.atan2(p.y-fy,p.x-fx);
   shove(p,Math.cos(a)*16,Math.sin(a)*16);
@@ -4298,7 +4338,7 @@ function ring(e,off){
     const a=off+i*TAU/n;
     G.shots.push({own:'e',x:e.x,y:e.y,vx:Math.cos(a)*150,vy:Math.sin(a)*150,r:5,dmg:1,life:4,hit:null,pierce:false});
   }
-  G.shake=Math.max(G.shake,4);sfx('shoot');
+  sfx('shoot');
 }
 
 /* ---------- bosses ----------
@@ -4369,7 +4409,7 @@ const BMOVES=[
     if(e.mt<.7){e.w=1;e.lockA=ang;}
     e.faceA=e.lockA;
     if(at(e,.85)){
-      e.w=6;sfx('slam');G.shake=Math.max(G.shake,10);
+      e.w=6;sfx('slam');
       const x0=e.x+Math.cos(e.lockA)*34,y0=e.y+Math.sin(e.lockA)*34;dust(x0,y0+14,16);
       const n=ph>=2?5:3;
       for(let i=0;i<n;i++){
@@ -4465,7 +4505,7 @@ const BMOVES=[
     if(e.mt>=up&&e.mt<up+air){const u=(e.mt-up)/air;e.w=4;e.x=e.x0+(e.tx-e.x0)*u;e.y=e.y0+(e.ty-e.y0)*u;e.z=Math.sin(u*Math.PI)*130;}
     if(at(e,up+air)){
       e.x=e.tx;e.y=e.ty;e.z=0;e.w=9;unstick(e);
-      dust(e.x,e.y+20,18);burst(e.x,e.y,'#ff8a3a',26,260,.6,5);G.shake=Math.max(G.shake,13);sfx('slam');
+      dust(e.x,e.y+20,18);burst(e.x,e.y,'#ff8a3a',26,260,.6,5);sfx('slam');
       const a=rand(0,TAU);for(let i=0;i<4+ph;i++)firePatch(e.x+Math.cos(a+i*TAU/(4+ph))*72,e.y+Math.sin(a+i*TAU/(4+ph))*62,2.2);
       if(ph>=1)bring(e,8,a,150,'lava');
     }
@@ -4488,7 +4528,7 @@ const BMOVES=[
       const t=.5+i*.46,s=i%2?1:-1;
       if(e.mt>=t-.4&&e.mt<t)e.w=(s>0)!==!!e.fl?8:7;
       if(at(e,t-.3))zone({k:'quake',x:e.x+s*34,y:e.y+18,r:46,warn:.3,act:.12,fade:.2,tick:z=>{if(z.t<z.warn){z.x=e.x+s*34;z.y=e.y+18;}}});
-      if(at(e,t)){e.w=9;dust(e.x+s*34,e.y+26,10);G.shake=Math.max(G.shake,7);sfx('slam');bring(e,8+(ph>=3?2:0),i*.27,150,'lava');}
+      if(at(e,t)){e.w=9;dust(e.x+s*34,e.y+26,10);sfx('slam');bring(e,8+(ph>=3?2:0),i*.27,150,'lava');}
     }
     if(e.mt>=.7+(n-1)*.46)rest(e,.65);
   }},
@@ -4574,7 +4614,7 @@ function drop(k,x,y,r,warn,o){if(openAt(x,y,4))zone(Object.assign({k,x,y,r,warn,
 function hop(e,t0,air,tx,ty,h,r,ph){
   if(at(e,t0)){const q={x:clamp(tx,80,W-80),y:clamp(ty,90,H-80),r:e.r};unstick(q);e.x0=e.x;e.y0=e.y;e.tx=q.x;e.ty=q.y;dust(e.x,e.y+24,8);sfx('dash');zone({k:'thud',x:q.x,y:q.y,r,warn:air*pace(ph),act:.12,fade:.25});}
   if(e.mt>=t0&&e.mt<t0+air){const u=(e.mt-t0)/air;e.x=e.x0+(e.tx-e.x0)*u;e.y=e.y0+(e.ty-e.y0)*u;e.z=Math.max(1,Math.sin(u*Math.PI)*h);}
-  if(at(e,t0+air)){e.x=e.tx;e.y=e.ty;e.z=0;unstick(e);dust(e.x,e.y+20,14);G.shake=Math.max(G.shake,8);sfx('slam');}
+  if(at(e,t0+air)){e.x=e.tx;e.y=e.ty;e.z=0;unstick(e);dust(e.x,e.y+20,14);sfx('slam');}
 }
 /* a full turn on the spot */
 const spinHit=(e,r,warn,col,flip)=>zone({k:'cleave',sh:'arc',x:e.x,y:e.y,r,w:Math.PI,a:rand(0,TAU),warn,act:.18,fade:.14,flip,col,tick:z=>{z.x=e.x;z.y=e.y;}});
@@ -4625,7 +4665,7 @@ BMOVES.push(
       const a=e.lockA,R=Math.min(330,rayLen(e.x,e.y,a,350)-18);
       zone({k:'ball',own:e,x:e.x,y:e.y,r:17,warn:0,act:2.05,fade:0,tick:z=>{
         const u=z.t<.36?z.t/.36:z.t<.9?1:Math.max(0,1-(z.t-.9)/1.1);z.x=e.x+Math.cos(a)*R*u;z.y=e.y+Math.sin(a)*R*u;
-        if(z.t>=.36&&!z.hit){z.hit=1;sfx('slam');G.shake=Math.max(G.shake,8);zone({k:'thud',x:z.x,y:z.y,r:42,warn:.01,act:.1,fade:.25});if(ph>=1)for(let q=0;q<6;q++)bshot(z.x,z.y,a+q*TAU/6+.5,140,'stone');}
+        if(z.t>=.36&&!z.hit){z.hit=1;sfx('slam');zone({k:'thud',x:z.x,y:z.y,r:42,warn:.01,act:.1,fade:.25});if(ph>=1)for(let q=0;q<6;q++)bshot(z.x,z.y,a+q*TAU/6+.5,140,'stone');}
       }});
     }
     if(e.mt>=2.85*(ph?1+.07*ph:1)){if(ph>=3&&!e.k){e.k=1;e.mt=.25;e.mp=.24;}else rest(e,.5);}
@@ -4642,7 +4682,7 @@ BMOVES.push(
       if(at(e,.65)){e.ux=Math.cos(e.lockA);e.uy=Math.sin(e.lockA);sfx('dash');}
       const sp=(300+20*ph)*dt,bx=moveEnt(e,e.ux*sp,0),by=moveEnt(e,0,e.uy*sp);
       if(bx)e.ux*=-1;if(by)e.uy*=-1;
-      if(bx||by){sfx('slam');dust(e.x,e.y+16,8);G.shake=Math.max(G.shake,6);if(ph>=2)bring(e,6,rand(0,1),130,'stone');}
+      if(bx||by){sfx('slam');dust(e.x,e.y+16,8);if(ph>=2)bring(e,6,rand(0,1),130,'stone');}
       e.faceA=Math.atan2(e.uy,e.ux);
     }else rest(e,1.3-.12*ph);
   }},
@@ -4651,7 +4691,7 @@ BMOVES.push(
     for(let i=0;i<n;i++){
       const t=.6+i*.6;if(e.mt>=t-.4&&e.mt<t)e.w=6;
       if(at(e,t-.35))zone({k:'quake',x:e.x,y:e.y+16,r:52,warn:.35*pace(ph),act:.12,fade:.2,tick:z=>{if(z.t<z.warn){z.x=e.x;z.y=e.y+16;}}});
-      if(at(e,t)){e.w=2;sfx('slam');dust(e.x,e.y+24,14);G.shake=Math.max(G.shake,8);bring(e,8+(ph>1?2:0),i*.3,145,'stone');}
+      if(at(e,t)){e.w=2;sfx('slam');dust(e.x,e.y+24,14);bring(e,8+(ph>1?2:0),i*.3,145,'stone');}
     }
     if(e.mt>=.85+(n-1)*.6)rest(e,.8);
   }},
@@ -4675,7 +4715,7 @@ BMOVES.push(
     for(let j=0;j<(ph>=3?2:1);j++)if(at(e,.55+j*1.9)){
       const x=p.x,y=p.y,g=rand(0,TAU);sfx('boss');
       for(let i=0;i<14;i++){const a=i*TAU/14;if(Math.abs(angDiff(a,g))<.62)continue;const rx=x+Math.cos(a)*104,ry=y+Math.sin(a)*104;if(openAt(rx,ry,4))zone({k:'rib',x:rx,y:ry,r:13,warn:.6,act:1.25,fade:.3,face:Math.cos(a)>0,go:z=>dust(z.x,z.y,3)});}
-      drop('bonefall',x,y,54,1.5,{big:1,go:z=>{dust(z.x,z.y,16);sfx('slam');G.shake=Math.max(G.shake,8);}});
+      drop('bonefall',x,y,54,1.5,{big:1,go:z=>{dust(z.x,z.y,16);sfx('slam');}});
     }
     if(e.mt>=(ph>=3?4:2.1))rest(e,.6);
   }},
@@ -4699,13 +4739,13 @@ BMOVES.push(
     if(u<.45){e.w=5;e.lockA=ang;if(d>240)chase(e,dt,e.sp,ang);}
     e.faceA=e.lockA;
     if(at(e,i*cyc+.45))zone({k:'arm',sh:'beam',x:e.x+Math.cos(e.lockA)*14,y:e.y-6,a:e.lockA,r:12,len:Math.min(300,rayLen(e.x,e.y-6,e.lockA,320)-4),warn:.28*pace(ph),act:.16,fade:.22});
-    if(at(e,i*cyc+.77)){e.w=4;sfx('slam');G.shake=Math.max(G.shake,6);}
+    if(at(e,i*cyc+.77)){e.w=4;sfx('slam');}
   }},
   rain:{w:()=>3,f(e,dt,p,d,ang,ph){
     const n=3;
     for(let i=0;i<n;i++){
       const t=.55+i*.7;if(e.mt>=t-.4&&e.mt<t)e.w=1;
-      if(at(e,t)){e.w=6;sfx('slam');dust(e.x,e.y+24,14);G.shake=Math.max(G.shake,8);drop('bonefall',p.x,p.y,22,.9);for(let q=0;q<9+ph*2;q++)drop('bonefall',rand(70,W-70),rand(80,H-70),22,rand(.8,1.25));}
+      if(at(e,t)){e.w=6;sfx('slam');dust(e.x,e.y+24,14);drop('bonefall',p.x,p.y,22,.9);for(let q=0;q<9+ph*2;q++)drop('bonefall',rand(70,W-70),rand(80,H-70),22,rand(.8,1.25));}
     }
     if(e.mt>=.9+(n-1)*.7)rest(e,.7);
   }},
@@ -4721,7 +4761,7 @@ BMOVES.push(
     if(e.mt<go){e.w=5;e.fade=Math.min(5,Math.floor(e.mt/go*5.5));if(Math.random()<dt*40)burst(e.x+rand(-16,16),e.y+22,TL().hi,1,160,.4,5);}
     if(at(e,go)){e.hide=true;dust(e.x,e.y+20,20);sfx('slam');zone({k:'mound',x:e.x,y:e.y,r:0,dmg:0,warn:0,act:run*pace(ph),fade:.1,tick:(z,q)=>{const b=Math.atan2(p.y-z.y,p.x-z.x),s=Math.min(195*q,Math.hypot(p.x-z.x,p.y-z.y));z.x+=Math.cos(b)*s;z.y+=Math.sin(b)*s;if(!e.dead&&e.hide){e.x=z.x;e.y=z.y;}if(Math.random()<q*30)dust(z.x,z.y+6,1);}});}
     if(at(e,go+run)){unstick(e);zone({k:'thud',x:e.x,y:e.y,r:52,warn:.5*pace(ph),act:.12,fade:.25});}
-    if(at(e,go+run+.5)){e.hide=false;e.fade=0;e.w=2;sfx('slam');dust(e.x,e.y+16,24);G.shake=Math.max(G.shake,9);bring(e,7+ph,rand(0,1),150,'dirt');}
+    if(at(e,go+run+.5)){e.hide=false;e.fade=0;e.w=2;sfx('slam');dust(e.x,e.y+16,24);bring(e,7+ph,rand(0,1),150,'dirt');}
     if(e.mt>=go+run+.95){if(ph>=2&&!e.k){e.k=1;e.mt=.1;e.mp=.09;}else rest(e,.95);}
   }},
   shovel:{w:d=>d<170?5:1.5,f(e,dt,p,d,ang,ph){
@@ -4791,7 +4831,7 @@ BMOVES.push(
     const n=ph>=2?3:2;
     for(let i=0;i<n;i++){
       const t=.6+i*1.05;if(e.mt>=t-.45&&e.mt<t)e.w=1;
-      if(at(e,t)){e.w=3;sfx('slam');G.shake=Math.max(G.shake,7);for(let k=0;k<4;k++){const a=ang+k*TAU/4+(i%2?TAU/8:0),L0=rayLen(e.x,e.y,a,520);for(let s=62,q=0;s<L0-8;s+=44,q++)zone({k:'spout',x:e.x+Math.cos(a)*s,y:e.y+Math.sin(a)*s,r:17,warn:.42+q*.1,act:.26,fade:.18});}}
+      if(at(e,t)){e.w=3;sfx('slam');for(let k=0;k<4;k++){const a=ang+k*TAU/4+(i%2?TAU/8:0),L0=rayLen(e.x,e.y,a,520);for(let s=62,q=0;s<L0-8;s+=44,q++)zone({k:'spout',x:e.x+Math.cos(a)*s,y:e.y+Math.sin(a)*s,r:17,warn:.42+q*.1,act:.26,fade:.18});}}
     }
     if(e.mt>=1+(n-1)*1.05)rest(e,.8);
   }}
@@ -4998,7 +5038,7 @@ const KMOVES=[
     if(e.mt<.8){e.w=1;e.lockA=ang;}
     e.faceA=e.lockA;
     if(at(e,.95)){
-      e.w=6;sfx('slam');G.shake=Math.max(G.shake,11);
+      e.w=6;sfx('slam');
       const x0=e.x+Math.cos(e.lockA)*36,y0=e.y+Math.sin(e.lockA)*36;dust(x0,y0+14,18);
       for(let i=0;i<5;i++){
         const a=e.lockA+(i-2)*.4,L0=rayLen(e.x,e.y,a,i===2?700:400);
@@ -5011,7 +5051,7 @@ const KMOVES=[
     if(e.mt<.5){e.w=3;e.lockA=ang;if(d>80)chase(e,dt,e.sp*1.7,ang);}
     e.faceA=e.lockA;
     if(at(e,.4))spinHit(e,128,.6*pace(ph),null,false);
-    if(at(e,1)){e.w=4;sfx('slash');sfx('slam');G.shake=Math.max(G.shake,6);}
+    if(at(e,1)){e.w=4;sfx('slash');sfx('slam');}
     if(e.mt>=1.3)rest(e,.7);
   }}
 },
@@ -5068,7 +5108,7 @@ BMOVES[13]={
 function kingTurn(e){
   e.part++;e.ph=e.part;e.state='roar';e.st=1.8;e.faceA=null;e.mv=e.last=null;e.kx=e.ky=0;
   for(const b of G.shots)if(b.own==='e')b.dead=true;
-  G.zones=[];sfx('boss');G.shake=Math.max(G.shake,12);
+  G.zones=[];sfx('boss');
   e.x0=e.x;e.y0=e.y;
   if(e.part===1){e.w=1;e.tx=W/2;e.ty=300;burst(e.x,e.y,'#ffffff',30,260,.6,4);}
   else{
@@ -5150,7 +5190,7 @@ BMOVES.push({
   jackpot:{w:()=>3,ph:2,f(e,dt,p,d,ang,ph){
     e.w=e.mt<1?4:1;
     if(e.mt<1&&Math.floor(e.mt*12)!==Math.floor((e.mt-dt)*12)){tone(260+e.mt*300,200,.04,'triangle',.03);burst(e.x+rand(-24,24),e.y-20,'#ffd76a',1,90,.4,3);}
-    for(let i=0;i<3;i++)if(at(e,1.02+i*.34)){bring(e,14,i*TAU/28,165+i*10,'coin');if(!i){sfx('slam');G.shake=Math.max(G.shake,10);}}
+    for(let i=0;i<3;i++)if(at(e,1.02+i*.34)){bring(e,14,i*TAU/28,165+i*10,'coin');if(!i){sfx('slam');}}
     if(e.mt>=2)rest(e,1.1);
   }}
 });
@@ -5163,7 +5203,7 @@ function witchTurn(e){
   const t=2.7-e.st;
   if(!e.frog){
     e.w=t<.6?5:t<1.15?6:7;if(t>.6&&Math.random()<.35)burst(e.x+rand(-26,26),e.y-10,'#a8e04a',1,110,.5,4);
-    if(t>=1.65){e.frog=true;burst(e.x,e.y-14,'#a8e04a',42,310,.7,5);burst(e.x,e.y-14,'#644058',14,220,.8,5);ringFx(e.x,e.y,150,.6,'#c8f06a');sfx('slam');G.shake=Math.max(G.shake,12);}
+    if(t>=1.65){e.frog=true;burst(e.x,e.y-14,'#a8e04a',42,310,.7,5);burst(e.x,e.y-14,'#644058',14,220,.8,5);ringFx(e.x,e.y,150,.6,'#c8f06a');sfx('slam');}
   }
   if(e.frog)e.w=t<1.87?5:t<2.05?6:7;
 }
@@ -5177,7 +5217,7 @@ function updateBoss(e,dt,p,d,ang){
     /* a new phase: the boss roars, is immune for a moment, clears the hall, calls help and opens with a newly learnt move */
     const M=BMOVES[e.bid];e.next=e.ph===0?Object.keys(M).find(k=>M[k].ph===1):null;
     e.ph=ph;e.state='roar';e.st=1.4;e.w=1;e.faceA=null;e.ghosts=null;e.fade=0;
-    burst(e.x,e.y,'#ffffff',30,260,.6,4);ringFx(e.x,e.y,170,.7,'#ffffff');sfx('boss');G.shake=Math.max(G.shake,12);
+    burst(e.x,e.y,'#ffffff',30,260,.6,4);ringFx(e.x,e.y,170,.7,'#ffffff');sfx('boss');
     for(const b of G.shots)if(b.own==='e')b.dead=true;
     G.zones=[];
     helpers(e,BHELP[e.bid],e.bid===2||e.bid===14?1:1+ph,5);
@@ -5201,7 +5241,7 @@ function updateBoss(e,dt,p,d,ang){
     if(Math.random()<dt*30)dust(e.x,e.y+26,1);
     const b1=moveEnt(e,Math.cos(e.lockA)*390*dt,0),b2=moveEnt(e,0,Math.sin(e.lockA)*390*dt);
     if(b1||b2){
-      G.shake=Math.max(G.shake,9);burst(e.x,e.y,'#cfd8f5',16,220,.4,4);sfx('slam');
+      burst(e.x,e.y,'#cfd8f5',16,220,.4,4);sfx('slam');
       rest(e,1.1-.15*e.ph);
       if(breakPillar(e)){e.st=1.6;return;}
     }else if(e.st<=0){
@@ -5280,7 +5320,7 @@ function breakPillar(e){
     stack.push(i-1,i+1,i-COLS,i+COLS);
   }
   paintRoom(true);
-  sfx('slam');sfx('break');G.shake=Math.max(G.shake,14);
+  sfx('slam');sfx('break');
   if(e.echo)return true;
   const hit=Math.ceil(e.maxHp/(isKing(e)?20:8));
   e.hp=Math.max(kingFloor(e),e.hp-hit);e.flash=0.3;
@@ -5351,7 +5391,7 @@ function updateEnemy(e,dt){
       }else if(e.state==='dash'){
         e.st-=dt;e.dir=e.lockA;
         const b1=moveEnt(e,Math.cos(e.lockA)*420*dt,0),b2=moveEnt(e,0,Math.sin(e.lockA)*420*dt);
-        if(b1||b2){e.state='stun';e.st=1.0;G.shake=Math.max(G.shake,5);burst(e.x,e.y,'#cfd8f5',8,160,0.3,3);}
+        if(b1||b2){e.state='stun';e.st=1.0;burst(e.x,e.y,'#cfd8f5',8,160,0.3,3);}
         else if(e.st<=0){e.state='stun';e.st=0.7;}
       }else{
         e.st-=dt;
@@ -5480,10 +5520,10 @@ function updatePlayer(dt){
   let ix=0,iy=0;
   if(far)NET.steer(p,S,dt);
   else{
-  if(keys.KeyA||keys.ArrowLeft)ix-=1;
-  if(keys.KeyD||keys.ArrowRight)ix+=1;
-  if(keys.KeyW||keys.ArrowUp)iy-=1;
-  if(keys.KeyS||keys.ArrowDown)iy+=1;
+  if(held('left'))ix-=1;
+  if(held('right'))ix+=1;
+  if(held('up'))iy-=1;
+  if(held('down'))iy+=1;
   if(input.touchActive){ix=input.tx;iy=input.ty;}
   }
   let m=Math.hypot(ix,iy);
@@ -5563,7 +5603,7 @@ function updatePlayer(dt){
     if(S.sn<S.inp.sn&&p.atkT<=0.12&&p.dashT<=0){S.sn=Math.max(S.sn+1,S.inp.sn-1);NET.still++;slash();NET.still--;}
     return;
   }
-  const want=input.atk||input.touchAtk||keys.KeyJ||keys.KeyK||keys.KeyZ;
+  const want=input.atk||input.touchAtk||held('atk');
   if(want&&p.atkT<=0&&p.dashT<=0){if(guest)NET.swing(p,S);else slash();}
 }
 /* a companion (seat.pet): keeps close, fights what it can see, cannot be hurt. The hound bites, the squire shoots */
@@ -5686,7 +5726,6 @@ function updateFx(dt){
   if(G.banner)G.banner.t-=dt;
   for(const i in G.propFlash){G.propFlash[i]-=dt;if(G.propFlash[i]<=0)delete G.propFlash[i];}
   for(const s of G.seats)if(s.flash>0)s.flash-=dt;
-  if(G.shake>0)G.shake=Math.max(0,G.shake-dt*28);
 }
 const heartbeat=dt=>{if(lowHp()){G.beatT=(G.beatT||0)-dt;if(G.beatT<=0){G.beatT=1.05;SFX.beat();}}else G.beatT=0;};
 /* a partner standing close by helps a fallen hero up */
@@ -5888,6 +5927,7 @@ function useCrown(i){
 }
 /* runs on both screens */
 function beginEnd(){
+  if(G.end&&G.end.kind==='rush'){rushWon();return;}
   state='end';endT=0;releaseAll();showOv(null);$('touch').hidden=true;
   const cls=G.seats[ME].player.cls,c=meta.crowns||(meta.crowns={}),m=c[cls]||(c[cls]={}),mine=G.mode!=='custom',first=mine&&!m[D.id];
   const free=G.end.kind==='free';
@@ -5908,7 +5948,7 @@ function tickEnd(dt){
   if(runWon()){
     if(endT>=ENDLEN[G.end.kind]&&ov.end.hidden&&!ranking())showOv('end');
     if(G.end.kind==='free'){if(endT>=1.9&&endT-dt<1.9){sfx('pick');ringFx(480,360,120,.8,'#ffe9a0');}}
-    else if(G.end.kind==='break'&&endT<2.6&&Math.floor(endT*4)!==Math.floor((endT-dt)*4)){G.shake=Math.max(G.shake,7);sfx('break');}
+    else if(G.end.kind==='break'&&endT<2.6&&Math.floor(endT*4)!==Math.floor((endT-dt)*4)){sfx('break');}
   }
   else if(endT>=WEART&&!NET.guest){
     G.end=null;state='play';G.doorOpen=true;sfx('door');showOv(null);
@@ -6052,7 +6092,7 @@ function showUpgrade(){
   if(rule('boon')===2){goOn();return;}
   state='upgrade';
   eachSeat(()=>{rollPicks();G.seats[G.cur].ready=false;});
-  fillUpgrade();
+  NET.redo();fillUpgrade();
 }
 function rollPicks(old){seeded('u'+G.room,()=>rollPicks0(old));}
 function rollPicks0(old){
@@ -6144,21 +6184,25 @@ function recordRun(){
 }
 /* the four figures on the results: they depend on the kind of run */
 function fillStats(o,top){
-  const t=G.mode==='rush',won=!!(G.end&&G.end.kind==='rush'),l=duel()?[['You',G.duel.w[ME]],['Rival',G.duel.w[1-ME]],['Hits',G.duel.h[ME]],['Time',clock(G.clock)]]:t?[['Bosses',G.bossKills||0],['Kills',G.kills],[won?'Time':'Clock',clock(G.time||0)],['Best',rushBest(G.player.cls)?clock(rushBest(G.player.cls)):'-']]
+  const t=G.mode==='rush',won=!!(G.end&&G.end.kind==='rush'),l=duel()?[['You',G.duel.w[ME]],['Rival',G.duel.w[1-ME]],['Hits',G.duel.h[ME]],['Time',clock(G.clock)]]:t?[['Bosses',G.bossKills||0],['Kills',G.kills],[won?'Time':'Clock',clock(G.time||0)],['Best',!G.co&&rushBest(G.player.cls)?clock(rushBest(G.player.cls)):'-']]
     :[['Room',top],['Kills',G.kills],['Score',G.score],[G.mode==='daily'?'Today':'Best',G.mode==='custom'?'-':bestNow()]];
   [...o.querySelectorAll('.stats div')].forEach((d,i)=>{d.querySelector('dt').textContent=l[i][0];d.querySelector('dd').textContent=l[i][1];});
   NET.ended(o,top);
 }
 const emberLine=()=>G.mode==='custom'?'Custom runs earn no embers.':'+'+G.earned+' embers. Spend them at the Lantern Shrine in the main menu.';
-/* boss rush: the king has fallen */
+/* boss rush: the king has fallen. Runs on both screens; a time made by two is nobody's record (G.co: the run began with two players) */
 function rushWon(){
-  const cls=G.player.cls,r=meta.rush||(meta.rush={}),m=r[cls]||(r[cls]={}),old=m[D.id]||0;
   state='end';endT=0;releaseAll();showOv(null);$('touch').hidden=true;G.end={kind:'rush'};
-  const top=!old||G.time<old;if(top)m[D.id]=Math.round(G.time*10)/10;
+  let word='You felled them together';
+  if(!G.co){
+    const cls=G.player.cls,r=meta.rush||(meta.rush={}),m=r[cls]||(r[cls]={}),old=m[D.id]||0,top=!old||G.time<old;if(top)m[D.id]=Math.round(G.time*10)/10;
+    word=top?(old?'A new best time':'Your first full rush'):'Your best is '+clock(old);
+  }
+  if(NET.on)NET.over();
   sfx('boss');G.bonus=20;recordRun();
   ov.end.querySelector('.ribbon').textContent='All fourteen fall';
-  $('eCrown').textContent=top?(old?'A new best time':'Your first full rush'):'Your best is '+clock(old);
-  $('eNote').textContent=emberLine();fillStats(ov.end);
+  $('eCrown').textContent=word;
+  $('eNote').textContent=emberLine();as(ME,()=>fillStats(ov.end));
 }
 function die(){
   if(state==='dead')return;
@@ -6191,7 +6235,7 @@ function openClass(){
     if(!open)lk.textContent='LOCKED. '+C.unlock+'. Bosses: '+Math.min(meta.bosses,UNLOCK_AT[id])+'/'+UNLOCK_AT[id];
     const st=document.createElement('span');st.className='st';st.textContent='Health '+(Math.max(3,C.hp+D.hpAdj)+perk('hp'))+', '+WEAPONS[perk('arms')?armsOf(id):C.weapon].name;
     if(NET.duel)st.textContent='Health 10, '+WEAPONS[C.weapon].name;
-    if(runMode==='rush'&&rushBest(id))st.textContent='Best time '+clock(rushBest(id));
+    if(runMode==='rush'&&!NET.on&&rushBest(id))st.textContent='Best time '+clock(rushBest(id));
     const key=document.createElement('span');key.className='key';key.textContent=String(i+1);
     const pc=document.createElement('canvas');pc.className='pic';pc.width=40;pc.height=34;pc.dataset.cls=id;pc.setAttribute('aria-hidden','true');
     b.append(pc,cat,nm,ds,st,key);
@@ -6211,6 +6255,7 @@ function openClass(){
     });
     box.appendChild(b);
   });
+  updateBestLine();if(runMode)$('bestLine').textContent=runMode==='custom'?rulesText(NET.on?NET.rules:meta.rules):'';
   showOv('cls');NET.note();
 }
 /* ---------- menu pictures ---------- */
@@ -6257,12 +6302,12 @@ function drawLogo(){
 function pickClass(id){if(state!=='class'||!(meta.unlocked[id]||NET.duel))return;if(NET.on){NET.choose(id);return;}startRun(id);}
 function startRun(cls,mate){
   menuReady=false;ME=0;
-  if(mate)runMode=NET.duel?'duel':null;
+  if(mate)runMode=NET.duel?'duel':NET.kind;
   if(runMode==='daily')D=DIFFS[0];
   G=newRun(mate?[cls,mate.cls]:cls);
-  G.mode=runMode;
+  G.mode=runMode;G.co=!!mate;
   if(G.mode==='daily'){G.seed=today();G.bossSet=seeded('bosses',drawBosses);}
-  if(G.mode==='custom')G.rules=Object.assign({},meta.rules);
+  if(G.mode==='custom')G.rules=Object.assign({},mate?NET.rules:meta.rules);
   eachSeat((q,i)=>{
     if(D.hpAdj&&!duel()){q.maxHp=Math.max(3,q.maxHp+D.hpAdj);q.hp=q.maxHp;}
     applyPerks(duel()||G.mode==='daily'?{}:i?mate.perks:null);
@@ -6312,21 +6357,44 @@ function resumeGame(){
 }
 function togglePause(){if(state==='pause')resumeGame();else pauseGame();}
 function sub(id){
-  const from=!$('menuHow').hidden?'btnHow':!$('menuSet').hidden?'btnSettings':!$('menuRuns').hidden?'btnRuns':!$('menuCustom').hidden?'btnRuns':'btnStart';
-  $('menuMain').hidden=!!id;for(const k of ['menuHow','menuSet','menuRuns','menuCustom'])$(k).hidden=id!==k;
-  $('diffDesc').hidden=$('bestLine').hidden=!!id;
-  $('runDesc').hidden=id!=='menuRuns'&&id!=='menuCustom';$('runDesc').textContent=id==='menuCustom'?'Your rules. No embers, crowns or records.':'';
+  const from=!$('menuHow').hidden?'btnHow':!$('menuSet').hidden?'btnSettings':!$('menuRuns').hidden?'btnRuns':!$('menuCustom').hidden?'btnRuns':!$('menuKeys').hidden?'btnSettings':'btnStart';
+  if(id!=='menuCustom')NET.hostCustom=null;asking=null;
+  $('menuMain').hidden=!!id;for(const k of ['menuHow','menuSet','menuRuns','menuCustom','menuKeys'])$(k).hidden=id!==k;
+  $('diffDesc').hidden=!!id;
+  $('runDesc').hidden=id!=='menuRuns'&&id!=='menuCustom'&&id!=='menuKeys';
+  $('runDesc').textContent=id==='menuCustom'?(NET.hostCustom?'Your rules, for both of you. ':'Your rules. ')+'No embers, crowns or records.':id==='menuKeys'?'Choose one and press its new key. Mouse and Esc stay as they are.':'';
+  $('btnBegin').textContent=NET.hostCustom?'Host':'Begin';
   if(id==='menuRuns')fillRuns();
-  $({menuHow:'btnHowBack',menuSet:'sMusic',menuRuns:'btnDaily',menuCustom:'btnBegin'}[id]||from).focus({preventScroll:true});
+  $({menuHow:'btnHowBack',menuSet:'sMusic',menuRuns:'btnDaily',menuCustom:'btnBegin',menuKeys:'btnKeysBack'}[id]||from).focus({preventScroll:true});
 }
 function fillSettings(){
-  const v={sMusic:VOLN[set.music],sSfx:VOLN[set.sfx],sShake:set.shake?'On':'Off',sNums:set.nums?'On':'Off'};
+  const v={sMusic:VOLN[set.music],sSfx:VOLN[set.sfx],sNums:set.nums?'On':'Off'};
   for(const id in v)$(id).querySelector('span').textContent=v[id];
 }
+const saveSet=()=>{try{localStorage.setItem(SET_KEY,JSON.stringify(set));}catch(e){}};
 function cycleSet(key,n){
   set[key]=(set[key]+1)%n;
-  try{localStorage.setItem(SET_KEY,JSON.stringify(set));}catch(e){}
-  fillSettings();musicStart();if(key==='sfx')sfx('pick');
+  saveSet();fillSettings();musicStart();if(key==='sfx')sfx('pick');
+}
+/* the controls page: click a plank, then press its new key */
+let asking=null,justSet='';
+function fillKeys(){
+  for(const b of document.querySelectorAll('#menuKeys [data-act]')){const id=b.dataset.act,on=asking===id;b.querySelector('span').textContent=on?'Press a key':keyName(KB[id][0]);b.classList.toggle('ask',on);}
+}
+function answerKey(c){
+  if(c!=='Escape'){
+    if(NOKEY.test(c)){sfx('nope');return;}
+    setKey(asking,c);saveSet();sfx('pick');justSet=c;
+  }
+  asking=null;fillKeys();
+}
+/* the keys on the help page, as they are set now */
+function fillHow(){
+  const box=$('howKeys'),K=s=>{const k=document.createElement('kbd');k.textContent=s;return k;};box.textContent='';
+  const row=(name,l)=>{const p=document.createElement('p'),b=document.createElement('b'),s=document.createElement('span');b.textContent=name;l.forEach((q,i)=>{if(i)s.append(' or ');s.append(q);});p.append(b,' ',s);box.append(p);};
+  const two=id=>[...new Set(KB[id].map(keyName))].slice(0,2).map(K);
+  row('Move',[K(moveTip())].concat(['up','left','down','right'].every(id=>KB[id].slice(1).some(c=>c.startsWith('Arrow')))?['arrows']:[]));
+  row('Attack',['Click',K(keyName(KB.atk[0]))]);row('Dash',two('dash'));row('Spell',two('spell'));row('Use',two('use').slice(0,1));row('Pause',[K('Esc'),...two('pause').slice(0,1)]);row('Sound',two('mute'));
 }
 function openShrine(){showOv('shrine');fillShrine();$('btnShrineBack').focus({preventScroll:true});}
 /* the three other kinds of run and what you have done in them */
@@ -7005,7 +7073,7 @@ function glowAt(x,y,r,col){
 function torchPos(t){return [(t.c+0.5)*T+t.ox*26,(t.r+0.5)*T+t.oy*26];}
 function drawDark(){
   const p=G.player;
-  dctx.setTransform(1,0,0,1,SHX,SHY);
+  dctx.setTransform(1,0,0,1,0,0);
   dctx.globalCompositeOperation='source-over';
   dctx.clearRect(-12,-12,LW+24,LH+24);
   dctx.fillStyle='rgba(5,4,10,'+TH().dark+')';
@@ -7040,7 +7108,6 @@ function drawDark(){
   dctx.globalCompositeOperation='source-over';
   L.drawImage(darkLayer,0,0);
   L.save();
-  L.translate(SHX,SHY);
   L.globalCompositeOperation='lighter';
   TORCHES.forEach(t=>{const q=torchPos(t);glowAt(q[0],q[1],110,'rgba(255,140,40,0.03)');});
   if(G.doorOpen)for(const x of G.exits){if(x.sealed)continue;const ed=x.side,dp=DOORP[ed];glowAt(dp[0]+IN[ed][0]*T*0.5,dp[1]+IN[ed][1]*T*0.5,110,'rgba(255,190,90,0.05)');}
@@ -7369,15 +7436,10 @@ function paint(){
   L.setTransform(1,0,0,1,0,0);
   L.globalAlpha=1;L.globalCompositeOperation='source-over';
   L.fillStyle='#0b090f';L.fillRect(0,0,LW,LH);
-  SHX=0;SHY=0;
   if((state==='title'||state==='class')&&!menuReady)setupMenu();
   if(drawEnding()){present();return;}
   if(G&&grid){
-    if(G.shake>0){
-      const m=(RM?0.25:1)*set.shake*Math.min(G.shake,10)/2;
-      SHX=Math.round(rand(-m,m));SHY=Math.round(rand(-m,m));
-    }
-    L.save();L.translate(SHX,SHY);
+    L.save();
     L.drawImage(roomLayer,0,0);
     drawTorches();
     drawDoors();
@@ -7399,7 +7461,7 @@ function paint(){
     drawRings();
     L.restore();
     drawDark();
-    L.save();L.translate(SHX,SHY);
+    L.save();
     drawTelegraphs();drawShots();drawParts();
     L.restore();
     if(state!=='title'&&state!=='class'&&state!=='end')drawHUDArt();
@@ -7429,7 +7491,7 @@ function hudText(){
     shText(c,duel()?'ROUND '+G.room:rush()?'BOSS '+G.room+' OF '+RUSH.length:'ROOM '+G.room,W-14,28,'#f0e2c0');
     shText(c,FLOORS[themeIdx()].toUpperCase(),W-14,46,'#cfc6da');
     if(duel()){if(G.duel){shText(c,'YOU '+G.duel.w[ME],W-14,70,'#f0e2c0');shText(c,'RIVAL '+G.duel.w[1-ME],W-14,88,'#cfc6da');}}
-    else if(rush()){shText(c,'TIME '+clock(G.time||0),W-14,70,'#f0e2c0');const b=rushBest(G.player.cls);if(b)shText(c,'BEST '+clock(b),W-14,88,'#cfc6da');}
+    else if(rush()){shText(c,'TIME '+clock(G.time||0),W-14,70,'#f0e2c0');const b=G.co?0:rushBest(G.player.cls);if(b)shText(c,'BEST '+clock(b),W-14,88,'#cfc6da');}
     else{shText(c,'SCORE '+G.score,W-14,70,'#f0e2c0');
       if(G.mode!=='custom')shText(c,(G.mode==='daily'?'TODAY ':'BEST ')+Math.max(bestNow(),G.score),W-14,88,'#cfc6da');}
     const boss=theBoss();
@@ -7440,7 +7502,7 @@ function hudText(){
     shText(c,WEAPONS[G.player.weapon].name,14,86,'#cfc6da');
     const cr=RELICS.find(r=>G.relics[r.id]);
     if(cr){shText(c,cr.name,30,104,'#cfc6da');}
-    if(G.spell){shText(c,'Q  '+SPELLS[G.spell.id].name,50,134,G.spell.t<=0?'#f0e2c0':'#6a6478');}
+    if(G.spell){shText(c,keyName(KB.spell[0])+'  '+SPELLS[G.spell.id].name,50,134,G.spell.t<=0?'#f0e2c0':'#6a6478');}
     c.textAlign='center';
     c.textAlign='left';
     if(G.shop.length){
@@ -7478,7 +7540,7 @@ function hudText(){
     }
     if(meta.runs===0&&!duel()&&G.room<=2&&!G.prompt&&G.kind==='fight'){
       const touch=input.mode==='touch';
-      const h=G.doorOpen?'Walk through a door to go on':G.room===1?(touch?'Drag on the left to move. Slash and Dash are on the right':'WASD to move. Click or J to swing. Space to dash'):'A swing knocks enemy shots back. You cannot be hit mid-dash';
+      const h=G.doorOpen?'Walk through a door to go on':G.room===1?(touch?'Drag on the left to move. Slash and Dash are on the right':moveTip()+' to move. Click or '+keyName(KB.atk[0])+' to swing. '+keyName(KB.dash[0])+' to dash'):'A swing knocks enemy shots back. You cannot be hit mid-dash';
       c.textAlign='center';shText(c,h,W/2,H-60,'#f0e2c0');
     }
   }
@@ -7486,7 +7548,7 @@ function hudText(){
   for(const t of G.texts){
     
     c.globalAlpha=clamp(t.t/0.7,0,1);
-    shText(c,t.s,t.x+SHX*2,t.y+SHY*2,t.col);
+    shText(c,t.s,t.x,t.y,t.col);
   }
   c.globalAlpha=1;
   if(state==='play'&&G.banner&&G.banner.t>0){
@@ -7525,16 +7587,17 @@ function setMouse(e){
 }
 window.addEventListener('keydown',e=>{
   const c=e.code;
+  if(asking){e.preventDefault();if(!e.repeat)answerKey(c);return;}
   if(e.target.tagName==='TEXTAREA'&&c!=='Escape')return;
-  if(state==='play'&&(c==='Space'||c.startsWith('Arrow')))e.preventDefault();
+  if(state==='play'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(c==='Space'||c.startsWith('Arrow')||ACTS.some(a=>isKey(a[0],c))))e.preventDefault();
   if(!e.repeat){
-    if((state==='end'||state==='dead')&&(c==='Space'||c==='Enter'||c==='KeyE'||c==='Escape')&&skipEnd()){e.preventDefault();return;}
+    if((state==='end'||state==='dead')&&(c==='Space'||c==='Enter'||isKey('use',c)||c==='Escape')&&skipEnd()){e.preventDefault();return;}
     if(state==='crown'){if(c==='Digit1'||c==='Numpad1')pickCrown(0);else if(c==='Digit2'||c==='Numpad2')pickCrown(1);else if(c==='Digit3'||c==='Numpad3')pickCrown(2);else if(c==='Escape'){pickCrown(-1);return;}} // or it would open the pause screen as well
-    if((c==='Space'||c==='ShiftLeft'||c==='ShiftRight')&&state==='play')input.dashQ=true;
-    if(c==='KeyJ'||c==='KeyK'||c==='KeyZ'){if(input.mode!=='touch')input.mode='key';}
-    if(c==='KeyP'||c==='Escape')onEscape(c);
+    if(isKey('dash',c)&&state==='play')input.dashQ=true;
+    if(isKey('atk',c)){if(input.mode!=='touch')input.mode='key';}
+    if(isKey('pause',c)||c==='Escape')onEscape(c);
     menuArrows(e);
-    if(c==='KeyM')toggleMute();
+    if(isKey('mute',c))toggleMute();
     if(state==='upgrade'){
       if(c==='Digit1'||c==='Numpad1')choose(0);
       else if(c==='Digit2'||c==='Numpad2')choose(1);
@@ -7546,12 +7609,12 @@ window.addEventListener('keydown',e=>{
       const n=(c==='Digit1'||c==='Numpad1')?0:(c==='Digit2'||c==='Numpad2')?1:(c==='Digit3'||c==='Numpad3')?2:-1;
       if(n>=0)pickClass(CLASS_ORDER[n]);
     }
-    if(state==='play'&&(c==='KeyE'||c==='KeyF'))input.useQ=true;
-    if(state==='play'&&c==='KeyQ')input.spellQ=true;
+    if(state==='play'&&isKey('use',c))input.useQ=true;
+    if(state==='play'&&isKey('spell',c))input.spellQ=true;
   }
   keys[c]=true;
 });
-window.addEventListener('keyup',e=>{keys[e.code]=false;});
+window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code===justSet){justSet='';e.preventDefault();}}); // or a chosen Space would press the plank again
 function releaseAll(){
   for(const k in keys)keys[k]=false;
   input.atk=false;input.touchAtk=false;
@@ -7624,9 +7687,9 @@ fit();
 $('btnStart').addEventListener('click',()=>{runMode=null;openClass();});
 $('btnRuns').addEventListener('click',()=>sub('menuRuns'));
 $('btnRunsBack').addEventListener('click',()=>sub(null));
-$('btnCustomBack').addEventListener('click',()=>sub('menuRuns'));
+$('btnCustomBack').addEventListener('click',()=>{if(NET.hostCustom)NET.askAgain();else sub('menuRuns');});
 $('btnCustom').addEventListener('click',()=>sub('menuCustom'));
-for(const [b,m] of [['btnDaily','daily'],['btnRush','rush'],['btnBegin','custom']])$(b).addEventListener('click',()=>{runMode=m;openClass();});
+for(const [b,m] of [['btnDaily','daily'],['btnRush','rush'],['btnBegin','custom']])$(b).addEventListener('click',()=>{if(m==='custom'&&NET.hostCustom){NET.hostCustom();return;}runMode=m;openClass();});
 for(const [b,t] of [['btnDaily',()=>'The same halls, bosses and boons for everyone until midnight UTC. Today you are the '+CLASSES[dailyHero()].name+', without the shrine.'],['btnRush',()=>'All fourteen bosses in a row, against the clock.'],['btnCustom',()=>'Make your own rules.']])
   for(const ev of ['mouseenter','focus'])$(b).addEventListener(ev,()=>{$('runDesc').textContent=t();});
 RULES.forEach(r=>{
@@ -7650,8 +7713,16 @@ $('btnSettings').addEventListener('click',()=>{fillSettings();sub('menuSet');});
 $('btnSetBack').addEventListener('click',()=>sub(null));
 $('sMusic').addEventListener('click',()=>cycleSet('music',4));
 $('sSfx').addEventListener('click',()=>cycleSet('sfx',4));
-$('sShake').addEventListener('click',()=>cycleSet('shake',2));
 $('sNums').addEventListener('click',()=>cycleSet('nums',2));
+ACTS.forEach(([id,name])=>{
+  const b=document.createElement('button');b.type='button';b.className='mbtn';b.dataset.act=id;b.append(name+' ',document.createElement('span'));
+  b.addEventListener('click',()=>{asking=asking===id?null:id;fillKeys();});
+  $('menuKeys').insertBefore(b,$('btnKeysOld'));
+});
+$('btnKeys').addEventListener('click',()=>{asking=null;fillKeys();sub('menuKeys');});
+$('btnKeysBack').addEventListener('click',()=>{sub('menuSet');$('btnKeys').focus({preventScroll:true});});
+$('btnKeysOld').addEventListener('click',()=>{delete set.keys;bindKeys();saveSet();fillKeys();sfx('pick');});
+window.addEventListener('pointerdown',e=>{if(asking&&!(e.target.closest&&e.target.closest('[data-act]'))){asking=null;fillKeys();}});
 $('btnQuit').addEventListener('click',()=>pauseAsk(true));
 $('btnStay').addEventListener('click',()=>pauseAsk(false));
 $('btnLeave').addEventListener('click',()=>{recordRun();toMenu();});
@@ -7660,7 +7731,7 @@ $('btnEndMenu').addEventListener('click',toMenu);
 $('btnEndAgain').addEventListener('click',openClass);
 $('btnCrownBack').addEventListener('click',()=>pickCrown(-1));
 $('btnClassBack').addEventListener('click',toMenu);
-$('btnHow').addEventListener('click',()=>sub('menuHow'));
+$('btnHow').addEventListener('click',()=>{fillHow();sub('menuHow');});
 $('btnHowBack').addEventListener('click',()=>sub(null));
 $('btnPause').addEventListener('click',pauseGame);
 
@@ -7674,7 +7745,7 @@ $('btnPause').addEventListener('click',pauseGame);
    Everything between the "online" marks is cut from the claude.ai version. */
 {
 const SERVER='https://api.lanternfall.fun/'; // the web address of the server (rooms, leaderboards, accounts); empty: long codes only
-const VER=6,RATE=.048,STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
+const VER=7,RATE=.048,STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
 let pc=null,dc=null,role='',open=false,live=false,run=0,EV=[],shadow=null,nid=0,sinceSnap=0,sinceIn=0,lastRx=0,rtt=.05,echo=null,mine=null,mate=null,beat=0,tries=0;
 const now=()=>performance.now(),num=(v,d)=>Number.isFinite(+v)?+v:d||0;
 const send=m=>{if(open&&dc&&dc.readyState==='open')try{dc.send(JSON.stringify(m));}catch(e){}};
@@ -7715,7 +7786,7 @@ function diff(o,sh,skip,once,first){
 }
 function snap(){
   if(!live||!shadow||!open)return;
-  const m={k:'s',rn:run,st:state,ck:r2(G.clock)},sh=shadow;
+  const m={k:'s',rn:run,st:state,ck:r2(G.clock),ti:r2(G.time||0)},sh=shadow;
   if(echo){m.tm=echo.tm;m.hd=Math.round(now()-echo.at);}
   if(sh.rk!==G.rk){sh.rk=G.rk;m.nw=1;for(const n in LISTS)sh[n]=new Map();sh.shots=new Map();}
   const g={};for(const k of GK)g[k]=G[k];
@@ -7758,7 +7829,6 @@ function snap(){
   }
   const s1=G.seats[1];
   if(s1&&(s1.kx||s1.ky)){EV.push(['k',r2(s1.kx),r2(s1.ky)]);s1.kx=s1.ky=0;}
-  if(G.shake>(sh.shake||0)+.5)EV.push(['q',r2(G.shake)]);sh.shake=G.shake;
   if(EV.length){m.ev=EV;EV=[];}
   send(m);
 }
@@ -7790,6 +7860,7 @@ function apply(m){
   if(!live||m.rn!==run)return;
   if(m.tm){const v=(now()-m.tm-num(m.hd))/1000;if(v>=0&&v<3)rtt+=(v-rtt)*.12;}
   if(Math.abs(G.clock-m.ck)>.3)G.clock=m.ck;
+  G.time=num(m.ti);
   const lead=Math.min(.16,rtt); // the host judges a hit when our step arrives, so dangers are shown that much further on
   if(m.nw){for(const k of ['enemies','shots','zones','pickups','haz','slashes','parts','texts','fallen','rings'])G[k]=[];G.propFlash={};G.puddles=[];}
   if(m.g){
@@ -7849,10 +7920,9 @@ function happen(e){
   else if(k==='r')ringFx(a,b,c,d,f,g);
   else if(k==='x')sfx(a);
   else if(k==='h')hitFx(a,b,c,d,f,g);
-  else if(k==='n')G.seats[ME].banner=a;
+  else if(k==='n'){if(a&&a.cast)a.sub=castTip();G.seats[ME].banner=a;} // our own key, not the host's
   else if(k==='f'){if(G.seats[a])G.seats[a].flash=b;}
   else if(k==='p')G.propFlash[a]=.1;
-  else if(k==='q')G.shake=Math.max(G.shake,a);
   else if(k==='s')G.slashes.push(a);
   else if(k==='k')moveEnt(G.player,a,b);
   else if(k==='w'){const p=G.player;p.x=a;p.y=b;p.dashT=0;p.atkT=0;G.seats[ME].wp=c;input.dashQ=false;}
@@ -8015,7 +8085,7 @@ NET.duelEnd=()=>{
 function note(){
   const n=$('duoNote');n.hidden=!open;
   const who=NET.duel?'rival':'partner';
-  if(open)n.textContent=mine?'Waiting for your '+who:mate?'Your '+who+' chose the '+CLASSES[mate.cls].name:'Choose a hero each';
+  if(open)n.textContent=(NET.kind==='rush'?'Boss rush. ':NET.kind==='custom'?'Custom run. ':'')+(mine?'Waiting for your '+who:mate?'Your '+who+' chose the '+CLASSES[mate.cls].name:'Choose a hero each');
   CLASS_ORDER.forEach((id,i)=>{const b=$('classCards').children[i];if(b)b.classList.toggle('mine',mine===id);});
 }
 NET.note=note;
@@ -8031,6 +8101,8 @@ function tryStart(){
   send({k:'go',rn:run,cls:[a,b.cls],diff:DIFFS.indexOf(D)});
   startRun(a,b);
 }
+/* new cards while the last ones are still on the partner's screen (custom runs with two boons): send them even if nothing seems to have changed */
+NET.redo=()=>{if(shadow){delete shadow.s[1].picks;delete shadow.s[1].ready;}};
 NET.begin=()=>{
   const s=G.seats[1];s.far=true;s.inp=freshInput();
   EV=[];echo=null;sinceSnap=1;live=true;
@@ -8039,7 +8111,7 @@ NET.begin=()=>{
 function joinRun(m){
   if(!Array.isArray(m.cls)||m.cls.length!==2||!m.cls.every(c=>Object.hasOwn(CLASSES,c)))return;
   mine=mate=null;run=m.rn;D=DIFFS[m.diff]||DIFFS[0];
-  menuReady=false;G=newRun(m.cls);G.mode=NET.duel?'duel':null;G.duel=null;ME=1;G.cur=1;live=true;releaseAll();
+  menuReady=false;G=newRun(m.cls);G.mode=NET.duel?'duel':NET.kind;G.co=true;G.rules=NET.rules;G.duel=null;ME=1;G.cur=1;live=true;releaseAll();
   G.room=1;input.dashQ=input.useQ=input.spellQ=false;musicStart();
   $('btnAtk').textContent=m.cls[1]==='mage'?'Cast':m.cls[1]==='mercenary'?'Smash':'Slash';
   grid=blankGrid();state='wait';showOv(null);
@@ -8064,10 +8136,10 @@ function lost(bye){
   if(inRun&&state!=='wait')recordRun();
   const was=state;drop();live=false;
   if(was==='dead'||(was==='end'&&!inRun))return; // let them read how it went
-  toMenu();openCoop(inRun?'Your partner left. The embers from this run are yours.':bye===true?'Your partner left. Host or join again to play more.':'The link was lost. Host or join again.');
+  toMenu();openCoop(inRun?'Your partner left.'+(G.mode==='custom'?'':' The embers from this run are yours.'):bye===true?'Your partner left. Host or join again to play more.':'The link was lost. Host or join again.');
 }
 function drop(){
-  NET.on=false;NET.guest=false;NET.duel=false;if(runMode==='duel')runMode=null;open=false;mine=mate=null;role='';clearInterval(beat);
+  NET.on=false;NET.guest=false;NET.duel=false;NET.kind=NET.rules=runMode=null;open=false;mine=mate=null;role='';clearInterval(beat);
   const n=$('duoNote');if(n)n.hidden=true;
   const a=pc,b=dc;pc=dc=null;tries++;shut();
   if(b)b.onclose=b.onmessage=b.onopen=null;
@@ -8092,17 +8164,19 @@ function got(ev){
   else if(m.k==='vote'){if(live&&!NET.guest&&m.rn===run)voteCrown(1,Math.max(-1,Math.min(2,Math.round(num(m.i,-1)))));}
   else if(m.k==='pause'){if(live&&!NET.guest)pauseGame();}
   else if(m.k==='resume'){if(live&&!NET.guest)resumeGame();}
-  else if(m.k==='hi'){if(m.v!==VER){toMenu();openCoop('Your games are different versions. Reload the page, both of you.');}else if(role==='guest'&&DIFFS[m.d]){D=DIFFS[m.d];NET.duel=!!m.du;if(state==='class')openClass();}}
+  else if(m.k==='hi'){if(m.v!==VER){toMenu();openCoop('Your games are different versions. Reload the page, both of you.');}else if(role==='guest'&&DIFFS[m.d]){D=DIFFS[m.d];NET.duel=!!m.du;NET.kind=runMode=m.kd==='rush'||m.kd==='custom'?m.kd:null;NET.rules=NET.kind==='custom'?okRules(m.ru):null;if(state==='class')openClass();}}
   else if(m.k==='bye')lost(true);
 }
+/* only rules this game knows */
+const okRules=o=>{const l={};for(const r of RULES){const v=Math.round(num(o&&o[r.id]));if(v>0&&v<r.v.length)l[r.id]=v;}return l;};
 function wire(c){
   dc=c;
   c.onmessage=got;c.onclose=lost;
   c.onopen=()=>{
     open=true;NET.on=true;NET.guest=role==='guest';lastRx=now();rtt=.05;
     runMode=null; // a daily run or boss rush played before must not start again here
-    if(role==='host')NET.duel=wantDuel;
-    send({k:'hi',v:VER,d:role==='host'?DIFFS.indexOf(D):-1,du:NET.duel?1:0});
+    if(role==='host'){NET.duel=want==='duel';NET.kind=runMode=NET.duel?null:want;NET.rules=want==='custom'?okRules(meta.rules):null;}
+    send({k:'hi',v:VER,d:role==='host'?DIFFS.indexOf(D):-1,du:NET.duel?1:0,kd:NET.kind,ru:NET.rules});
     clearInterval(beat);beat=setInterval(()=>{send({k:'h'});if(now()-lastRx>20000)lost();},1000);
     openClass();
   };
@@ -8183,7 +8257,7 @@ async function joinRoom(code){
 }
 function openCoop(msg){
   drop();$('coAsk').hidden=false;$('coGive').hidden=$('coTake').hidden=true;$('coOut').value=$('coIn').value='';
-  say(msg||'Play one run together, or fight each other, best of three. '+(SERVER?'One of you hosts and gives the other a room code.':'You will send each other a code.'));
+  say(msg||'Play together, or fight each other, best of three. '+(SERVER?'One of you hosts and gives the other a room code.':'You will send each other a code.'));
   showOv('coop');
 }
 function begin(r,ice){
@@ -8196,9 +8270,9 @@ function begin(r,ice){
   };
   return p;
 }
-let wantDuel=false;
-async function hostGame(d){
-  wantDuel=d===true;
+let want=null; // what the host chose: null (an ordinary run), 'rush', 'custom' or 'duel'
+async function hostGame(kind){
+  want=kind;
   try{
     let ice=null;
     if(SERVER){
@@ -8257,8 +8331,12 @@ async function goCode(){
   }catch(e){openCoop('That code did not work. Host or join again.');}
 }
 $('btnCoop').addEventListener('click',()=>openCoop());
-$('coHost').addEventListener('click',()=>hostGame(false));
-$('coDuel').addEventListener('click',()=>hostGame(true));
+$('coHost').addEventListener('click',()=>hostGame(null));
+$('coDuel').addEventListener('click',()=>hostGame('duel'));
+$('coRush').addEventListener('click',()=>hostGame('rush'));
+/* first the page with the rules; there "Host" goes on and "Back" comes back here */
+$('coCustom').addEventListener('click',()=>{NET.hostCustom=()=>{sub(null);openCoop();hostGame('custom');};showOv('title');sub('menuCustom');});
+NET.askAgain=()=>{sub(null);openCoop();$('coCustom').focus({preventScroll:true});};
 $('coJoin').addEventListener('click',joinGame);
 $('coGo').addEventListener('click',goCode);
 $('coIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!$('coGo').disabled)goCode();}});
@@ -8272,47 +8350,48 @@ window.addEventListener('pagehide',()=>{if(NET.on)send({k:'bye'});if(room)try{na
 NET.back=()=>{drop();toMenu();};
 
 /* ---------- leaderboards ----------
-   The daily run (a board a day) and won boss rushes (a board for each hero and difficulty). A run takes a ticket from the
+   The daily run (a board a day), won boss rushes and endless runs (a board for each hero and difficulty; any ordinary run played
+   alone counts, and wearing the crown is the way past room 25). A run takes a ticket from the
    server when it starts; without one its result can't be posted. meta.pid is this computer's secret number, meta.name the
    name it plays under. Nothing is sent about a result until the player presses the button. */
 ov.rank=$('ovRank');
-const RK={n:0,kind:'daily',old:false,hero:'knight',lvl:0,from:'title',g:null,run:null,s:null},LVL=['normal','nightmare'];
+const RK={n:0,kind:'daily',old:false,hero:'knight',lvl:0,from:'title',g:null,run:null,s:null},LVL=['normal','nightmare'],RKK=['daily','rush','endless'];
 const pid=()=>{if(!/^[0-9a-f]{32}$/.test(meta.pid||'')){meta.pid=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');const z=quiet;quiet=true;saveMeta();quiet=z;}return meta.pid;}; // a guest's; not progress, so no reason to send it
 const rkDay=()=>RK.old?new Date(Date.now()-864e5).toISOString().slice(0,10):today();
-const rkBoard=()=>RK.kind==='daily'?'d '+rkDay():'r '+LVL[RK.lvl]+' '+RK.hero;
+const rkBoard=()=>RK.kind==='daily'?'d '+rkDay():(RK.kind==='rush'?'r ':'e ')+LVL[RK.lvl]+' '+RK.hero;
 const rkSay=s=>{$('rkSay').textContent=s;};
 const post=document.createElement('button');post.type='button';post.className='mbtn mid1';post.textContent='Post to leaderboard';post.hidden=true;
 NET.began=()=>{
   RK.g=RK.run=RK.s=null;
-  if(!SERVER||(G.mode!=='daily'&&G.mode!=='rush'))return;
+  if(!SERVER||G.co||(G.mode&&G.mode!=='daily'&&G.mode!=='rush'))return;
   const g=RK.g=G;
   (async()=>{while(RK.g===g&&!RK.run){
-    const r=await ask({do:'start',kind:g.mode});if(RK.g!==g)return;
+    const r=await ask({do:'start',kind:g.mode||'endless'});if(RK.g!==g)return;
     if(r.run)RK.run=r.run;else if(r.err!=='down')return;else await nap(30000);
   }})();
 };
 NET.ended=(o,top)=>{
   const won=G.end&&G.end.kind==='rush';
-  post.hidden=!SERVER||RK.g!==G||!(G.mode==='daily'||won);
+  post.hidden=!SERVER||RK.g!==G||!(!G.mode||G.mode==='daily'||won);
   if(post.hidden)return;
-  RK.s=won?{board:'r '+D.id+' '+G.player.cls,v:Math.round(G.time*10),x:G.kills,kills:G.kills}:{board:'d '+G.seed,v:Math.round(G.score),x:top,kills:G.kills};
+  RK.s=won?{board:'r '+D.id+' '+G.player.cls,v:Math.round(G.time*10),x:G.kills,kills:G.kills}:{board:G.mode?'d '+G.seed:'e '+D.id+' '+G.player.cls,v:Math.round(G.score),x:top,kills:G.kills};
   RK.from=o===ov.end?'end':'dead';o.querySelector('.prow').after(post);
 };
 function rkRow(n,r,cls){
   const li=document.createElement('li'),add=(t,s)=>{const q=document.createElement(t);q.textContent=s;li.append(q);};
   li.className=cls;add('span',n+'.');add('b',String(r.name));
-  add('span',RK.kind==='daily'?'Room '+r.x:'');add('span',RK.kind==='daily'?r.v:clock(r.v/10));
+  add('span',RK.kind==='rush'?'':'Room '+r.x);add('span',RK.kind==='rush'?clock(r.v/10):r.v);
   $('rkList').append(li);
 }
 async function rankList(got,word){
   const my=++RK.n,d=RK.kind==='daily',t=$('rkTabs').children;
   $('rkName').hidden=true;$('rkList').hidden=false;$('rkList').textContent='';
-  t[0].classList.toggle('primary',d);t[1].classList.toggle('primary',!d);t[2].textContent=d?(RK.old?'Yesterday':'Today'):LVL[RK.lvl]==='normal'?'Normal':'Nightmare';
+  RKK.forEach((k,i)=>t[i].classList.toggle('primary',RK.kind===k));t[3].textContent=d?(RK.old?'Yesterday':'Today'):LVL[RK.lvl]==='normal'?'Normal':'Nightmare';
   $('rkTabs').hidden=false;$('rkHero').hidden=d;[...$('rkHero').children].forEach((b,i)=>b.classList.toggle('primary',CLASS_ORDER[i]===RK.hero));
   $('rkWho').textContent=RK.from==='title'?'Account':meta.name?'Change name':'Choose a name';$('rkWho').hidden=false;
   if(!got){rkSay('Looking...');got=await askMe({do:'board',board:rkBoard()});if(my!==RK.n)return;}
   if(!Array.isArray(got.top)){rkSay('The boards cannot be reached now');return;}
-  rkSay(word||(!got.top.length?(RK.old?'Nobody played':'Nobody yet. Be the first'):d?'The '+CLASSES[dailyHero(rkDay())].name+(RK.old?' of yesterday':' of today'):'Fastest to fell all fourteen'));
+  rkSay(word||(!got.top.length?(RK.old?'Nobody played':'Nobody yet. Be the first'):d?'The '+CLASSES[dailyHero(rkDay())].name+(RK.old?' of yesterday':' of today'):RK.kind==='rush'?'Fastest to fell all fourteen':'Wear the crown to go past room 25'));
   got.top.forEach((r,i)=>rkRow(i+1,r,r.me?'me':''));
   if(got.me&&got.me.place>got.top.length)rkRow(got.me.place,got.me,'me far');
 }
@@ -8340,7 +8419,7 @@ async function postIt(){
   const s=RK.s;if(!s)return;
   if(!meta.name){askName(postIt);return;}
   const w=s.board.split(' ');
-  RK.kind=w[0]==='d'?'daily':'rush';if(w[0]==='d')RK.old=w[1]!==today();else{RK.lvl=LVL.indexOf(w[1]);RK.hero=w[2];}
+  RK.kind={d:'daily',r:'rush',e:'endless'}[w[0]];if(w[0]==='d')RK.old=w[1]!==today();else{RK.lvl=LVL.indexOf(w[1]);RK.hero=w[2];}
   if(!RK.run){rankList(null,'This run was not checked in');return;}
   const my=++RK.n;$('rkName').hidden=true;$('rkTabs').hidden=$('rkHero').hidden=$('rkWho').hidden=true;$('rkList').hidden=false;$('rkList').textContent='';rkSay('Posting...');
   const r=await askMe({do:'post',run:RK.run,...s});
@@ -8353,8 +8432,8 @@ async function postIt(){
 post.addEventListener('click',()=>{openRank(RK.from);postIt();});
 $('btnRanks').hidden=!SERVER;
 $('btnRanks').addEventListener('click',()=>{RK.old=false;openRank('title');rankList();$('rkTabs').children[0].focus({preventScroll:true});});
-for(const ev of ['mouseenter','focus'])$('btnRanks').addEventListener(ev,()=>{$('runDesc').textContent='The best of the daily run and the boss rush.';});
-[...$('rkTabs').children].forEach((b,i)=>b.addEventListener('click',()=>{if(i<2)RK.kind=['daily','rush'][i];else if(RK.kind==='daily')RK.old=!RK.old;else RK.lvl=1-RK.lvl;rankList();}));
+for(const ev of ['mouseenter','focus'])$('btnRanks').addEventListener(ev,()=>{$('runDesc').textContent='The best of the daily run, the boss rush and the endless run.';});
+[...$('rkTabs').children].forEach((b,i)=>b.addEventListener('click',()=>{if(i<3)RK.kind=RKK[i];else if(RK.kind==='daily')RK.old=!RK.old;else RK.lvl=1-RK.lvl;rankList();}));
 [...$('rkHero').children].forEach((b,i)=>b.addEventListener('click',()=>{RK.hero=CLASS_ORDER[i];rankList();}));
 $('rkWho').addEventListener('click',()=>{if(RK.from==='title')openAcct('rank');else askName(()=>rankList());});
 $('rkGo').addEventListener('click',saveName);

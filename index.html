@@ -150,6 +150,19 @@ kbd{font:inherit;padding:0 calc(var(--p)*3);color:var(--text);background:#4a3020
 .code[readonly]{color:var(--gold)}
 .code.room{height:calc(var(--p)*32);max-width:calc(var(--p)*150);padding-top:calc(var(--p)*8);font-size:calc(var(--p)*20);line-height:1;text-align:center;overflow:hidden}
 .card.mine{transform:translateY(calc(var(--p)*-3))}
+/* leaderboards */
+.board.rank{max-width:calc(var(--p)*270);gap:calc(var(--p)*6);padding-top:calc(var(--p)*20);padding-bottom:calc(var(--p)*7)}
+.rank .tabs[hidden],.ranks[hidden]{display:none}
+.ranks{box-sizing:border-box;width:100%;min-height:calc(var(--p)*138);margin:0;padding:calc(var(--p)*5) calc(var(--p)*7) calc(var(--p)*3);list-style:none;background:linear-gradient(#1c1830 0 calc(var(--p)*2),#26223a calc(var(--p)*2));box-shadow:0 0 0 calc(var(--p)*1) var(--ink)}
+.ranks li{display:grid;grid-template-columns:calc(var(--p)*30) minmax(0,1fr) calc(var(--p)*56) calc(var(--p)*50);color:var(--dim);text-align:left;white-space:nowrap}
+.ranks li b{font-weight:400;color:var(--text)}
+.ranks li>:last-child{color:var(--gold);text-align:right}
+.ranks li.me,.ranks li.me b{color:var(--gold)}
+.ranks li.far{margin-top:calc(var(--p)*4)}
+.alist{display:grid;gap:calc(var(--p)*7);width:calc(var(--p)*160)}
+.alist[hidden]{display:none}
+.alist .mbtn{justify-content:center;text-align:center}
+.rank .prow [hidden]+.mbtn{grid-column:1/3;justify-self:center;width:auto;min-width:calc(var(--p)*92)}
 /*/online*/
 
 /* touch controls */
@@ -210,7 +223,8 @@ body.has-touch .touch{display:block}
         <button class="mbtn" id="btnDaily" type="button">Daily run <span></span></button>
         <button class="mbtn" id="btnRush" type="button">Boss rush <span></span></button>
         <button class="mbtn" id="btnCustom" type="button">Custom run</button>
-        <button class="mbtn" id="btnRunsBack" type="button">Back</button>
+        <!--online--><button class="mbtn" id="btnRanks" type="button">Leaderboards</button>
+        <!--/online--><button class="mbtn" id="btnRunsBack" type="button">Back</button>
       </div>
       <div class="mlist tight" id="menuCustom" hidden>
         <button class="mbtn primary" id="btnBegin" type="button">Begin</button>
@@ -222,7 +236,8 @@ body.has-touch .touch{display:block}
         <button class="mbtn" id="sSfx" type="button">Effects <span></span></button>
         <button class="mbtn" id="sShake" type="button">Screen shake <span></span></button>
         <button class="mbtn" id="sNums" type="button">Damage numbers <span></span></button>
-        <button class="mbtn" id="btnSetBack" type="button">Back</button>
+        <!--online--><button class="mbtn" id="btnAcct" type="button">Account <span></span></button>
+        <!--/online--><button class="mbtn" id="btnSetBack" type="button">Back</button>
       </div>
       <p class="best" id="bestLine"></p>
       <p class="best" id="diffDesc"></p>
@@ -277,6 +292,37 @@ body.has-touch .touch{display:block}
           <button class="mbtn mid1" id="coGo" type="button">Connect</button>
         </div>
         <button class="mbtn mid1" id="coBack" type="button">Back to menu</button>
+      </div>
+    </div>
+    <div class="overlay" id="ovRank" hidden>
+      <div class="board rank">
+        <h2 class="ribbon">Leaderboard</h2>
+        <div class="tabs" id="rkTabs"><button class="mbtn" type="button">Daily run</button><button class="mbtn" type="button">Boss rush</button><button class="mbtn" type="button"></button></div>
+        <div class="tabs" id="rkHero"><button class="mbtn" type="button">Knight</button><button class="mbtn" type="button">Mercenary</button><button class="mbtn" type="button">Mage</button></div>
+        <p class="eyebrow" id="rkSay" role="status"></p>
+        <ol class="ranks" id="rkList"></ol>
+        <div class="step" id="rkName" hidden>
+          <textarea class="code room" id="rkIn" maxlength="12" spellcheck="false" autocomplete="off" aria-label="Your name"></textarea>
+          <p class="hint">Everyone can see it, so do not use your real name.</p>
+          <button class="mbtn primary mid1" id="rkGo" type="button">Save name</button>
+        </div>
+        <div class="prow"><button class="mbtn" id="rkWho" type="button"></button><button class="mbtn" id="rkBack" type="button">Back</button></div>
+      </div>
+    </div>
+    <div class="overlay" id="ovAcct" hidden>
+      <div class="board small">
+        <h2 class="ribbon">Account</h2>
+        <p class="eyebrow" id="acWho"></p>
+        <p class="hint" id="acSay" role="status"></p>
+        <div class="alist" id="acMain">
+          <button class="mbtn primary" id="acDiscord" type="button">Sign in with Discord</button>
+          <button class="mbtn" id="acName" type="button"></button>
+          <button class="mbtn" id="acOut" type="button">Sign out</button>
+          <button class="mbtn" id="acErase" type="button">Delete account</button>
+          <button class="mbtn" id="acPriv" type="button">Privacy</button>
+          <button class="mbtn" id="acBack" type="button">Back</button>
+        </div>
+        <div class="prow" id="acAsk" hidden><button class="mbtn" id="acYes" type="button"></button><button class="mbtn" id="acNo" type="button"></button></div>
       </div>
     </div>
     <!--/online-->
@@ -352,7 +398,7 @@ body.has-touch .touch{display:block}
 (()=>{
 'use strict';
 /* two players: NET is an empty stand-in unless the online part (between the "online" marks) fills it in */
-const NET={on:false,guest:false,hush:0,still:0,ev(){},note(){}};
+const NET={on:false,guest:false,hush:0,still:0,ev(){},note(){},began(){},ended(){},saved(){}};
 const W=960,H=600,T=40,COLS=24,ROWS=15,TAU=Math.PI*2;
 const LW=480,LH=300; // art buffer: 1 art pixel = 2 world pixels
 const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1516,7 +1562,7 @@ const sfx=n=>{if(SFX[n])SFX[n]();NET.ev('x',n);};
 /* ---------- storage ---------- */
 const BEST_KEY='lanternfall-best-v1';
 function loadBest(){try{const v=JSON.parse(localStorage.getItem(BEST_KEY)||'null');if(v&&typeof v.score==='number')return v;}catch(e){}return {score:0,room:0};}
-function saveBest(b){try{localStorage.setItem(BEST_KEY,JSON.stringify(b));}catch(e){}}
+function saveBest(b){try{localStorage.setItem(BEST_KEY,JSON.stringify(b));}catch(e){}NET.saved();}
 let best=loadBest();
 const META_KEY='lanternfall-meta-v1';
 const UNLOCK_AT={mercenary:2,mage:3}; // bosses beaten in a single run
@@ -1527,7 +1573,7 @@ function loadMeta(){
   const room=(v&&v.bestRoom)||best.room||0;
   return {runs:(v&&v.runs)||0,bestRoom:room,bosses:Math.max(0,Math.floor((room-1)/5)),unlocked:{knight:true}};
 }
-function saveMeta(){try{localStorage.setItem(META_KEY,JSON.stringify(meta));}catch(e){}}
+function saveMeta(){try{localStorage.setItem(META_KEY,JSON.stringify(meta));}catch(e){}NET.saved();}
 let meta=loadMeta();
 function checkUnlocks(){
   const n=[];
@@ -1708,7 +1754,7 @@ const RULES=[
 const rule=id=>G.rules&&G.rules[id]||0,ruleM=id=>RULES.find(r=>r.id===id).m[rule(id)];
 const today=()=>new Date().toISOString().slice(0,10);
 const hashOf=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,2246822519);return (h^(h>>>13))>>>0;};
-const dailyHero=()=>CLASS_ORDER[hashOf('hero'+today())%3];
+const dailyHero=day=>CLASS_ORDER[hashOf('hero'+(day||today()))%3];
 /* on a daily run, fn draws the same numbers for everybody */
 function seeded(key,fn){
   if(!G||!G.seed)return fn();
@@ -5268,7 +5314,7 @@ function tickEnd(dt){
   endT+=dt;updateFx(dt);
   if(!G.end)return;
   if(runWon()){
-    if(endT>=ENDLEN[G.end.kind]&&ov.end.hidden)showOv('end');
+    if(endT>=ENDLEN[G.end.kind]&&ov.end.hidden&&!ranking())showOv('end');
     if(G.end.kind==='free'){if(endT>=1.9&&endT-dt<1.9){sfx('pick');ringFx(480,360,120,.8,'#ffe9a0');}}
     else if(G.end.kind==='break'&&endT<2.6&&Math.floor(endT*4)!==Math.floor((endT-dt)*4)){G.shake=Math.max(G.shake,7);sfx('break');}
   }
@@ -5278,7 +5324,7 @@ function tickEnd(dt){
   }
 }
 function skipEnd(){
-  if(!G||!G.end||endT<1)return false;
+  if(!G||!G.end||endT<1||ranking())return false;
   if(state==='end'&&runWon()){if(!ov.end.hidden)return false;endT=Math.max(endT,ENDLEN[G.end.kind]);return true;}
   if(state==='end'){if(NET.guest)return false;endT=WEART;return true;}
   if(state==='dead'&&ov.dead.hidden){showOv('dead');return true;}
@@ -5409,6 +5455,7 @@ function drawEnding(){
 
 /* ---------- overlays ---------- */
 const ov={crown:$('ovCrown'),end:$('ovEnd'),title:$('ovTitle'),up:$('ovUpgrade'),cls:$('ovClass'),dead:$('ovDead'),pause:$('ovPause'),shrine:$('ovShrine')};
+const topOv=()=>[ov.rank,ov.acct].find(o=>o&&!o.hidden),ranking=()=>!!topOv(); // the leaderboards or the account lie over the menu or the results
 function showOv(name){
   $('touch').hidden=!!name;
   for(const k in ov)ov[k].hidden=(k!==name);
@@ -5514,6 +5561,7 @@ function fillStats(o,top){
   const t=G.mode==='rush',won=!!(G.end&&G.end.kind==='rush'),l=duel()?[['You',G.duel.w[ME]],['Rival',G.duel.w[1-ME]],['Hits',G.duel.h[ME]],['Time',clock(G.clock)]]:t?[['Bosses',G.bossKills||0],['Kills',G.kills],[won?'Time':'Clock',clock(G.time||0)],['Best',rushBest(G.player.cls)?clock(rushBest(G.player.cls)):'-']]
     :[['Room',top],['Kills',G.kills],['Score',G.score],[G.mode==='daily'?'Today':'Best',G.mode==='custom'?'-':bestNow()]];
   [...o.querySelectorAll('.stats div')].forEach((d,i)=>{d.querySelector('dt').textContent=l[i][0];d.querySelector('dd').textContent=l[i][1];});
+  NET.ended(o,top);
 }
 const emberLine=()=>G.mode==='custom'?'Custom runs earn no embers.':'+'+G.earned+' embers. Spend them at the Lantern Shrine in the main menu.';
 /* boss rush: the king has fallen */
@@ -5644,6 +5692,7 @@ function startRun(cls,mate){
   startRoom();
   state='play';
   showOv(null);
+  NET.began();
 }
 let pausedFrom='play';
 function pauseAsk(on){
@@ -5706,6 +5755,7 @@ function toMenu(){
   updateBestLine();showOv('title');sub(null);
 }
 function onEscape(code){
+  if(ranking()){if(code==='Escape')NET.unrank();return;}
   if(state==='play'||state==='upgrade')pauseGame();
   else if(state==='pause'){if(!$('pauseAsk').hidden)pauseAsk(false);else resumeGame();}
   else if(code==='Escape'){
@@ -5717,7 +5767,7 @@ function menuArrows(e){
   if(state!=='title'&&state!=='pause')return;
   const dir=e.code==='ArrowDown'||e.code==='ArrowRight'?1:e.code==='ArrowUp'||e.code==='ArrowLeft'?-1:0;
   if(!dir)return;
-  const l=[...ov[state].querySelectorAll('button')].filter(b=>b.offsetParent!==null);
+  const l=[...(topOv()||ov[state]).querySelectorAll('button')].filter(b=>b.offsetParent!==null);
   if(!l.length)return;
   e.preventDefault();
   const i=l.indexOf(document.activeElement);
@@ -6814,7 +6864,7 @@ window.addEventListener('keydown',e=>{
       else if(c==='Digit3'||c==='Numpad3')choose(2);
       else if(c==='KeyR')redraw();
     }
-    if((state==='title'&&!$('ovTitle').hidden||state==='dead')&&c==='Enter'&&e.target.tagName!=='BUTTON')openClass();
+    if((state==='title'&&!$('ovTitle').hidden||state==='dead')&&c==='Enter'&&e.target.tagName!=='BUTTON'&&!ranking())openClass();
     if(state==='class'){
       const n=(c==='Digit1'||c==='Numpad1')?0:(c==='Digit2'||c==='Numpad2')?1:(c==='Digit3'||c==='Numpad3')?2:-1;
       if(n>=0)pickClass(CLASS_ORDER[n]);
@@ -6944,7 +6994,7 @@ $('btnPause').addEventListener('click',pauseGame);
    code, the friend types it in. Without a server, or when it is down, the players hand over two long codes themselves.
    Everything between the "online" marks is cut from the claude.ai version. */
 {
-const SERVER='https://lanternfall-rooms.garyaigmail.workers.dev/'; // the web address of the room server; empty: long codes only
+const SERVER='https://api.lanternfall.fun/'; // the web address of the server (rooms, leaderboards, accounts); empty: long codes only
 const VER=4,RATE=.048,STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
 let pc=null,dc=null,role='',open=false,live=false,run=0,EV=[],shadow=null,nid=0,sinceSnap=0,sinceIn=0,lastRx=0,rtt=.05,echo=null,mine=null,mate=null,beat=0,tries=0;
 const now=()=>performance.now(),num=(v,d)=>Number.isFinite(+v)?+v:d||0;
@@ -7371,6 +7421,7 @@ function wire(c){
   c.onmessage=got;c.onclose=lost;
   c.onopen=()=>{
     open=true;NET.on=true;NET.guest=role==='guest';lastRx=now();rtt=.05;
+    runMode=null; // a daily run or boss rush played before must not start again here
     if(role==='host')NET.duel=wantDuel;
     send({k:'hi',v:VER,d:role==='host'?DIFFS.indexOf(D):-1,du:NET.duel?1:0});
     clearInterval(beat);beat=setInterval(()=>{send({k:'h'});if(now()-lastRx>20000)lost();},1000);
@@ -7540,6 +7591,277 @@ $('coCopy').addEventListener('click',async()=>{
 $('coBack').addEventListener('click',()=>{drop();toMenu();$('btnCoop').focus({preventScroll:true});});
 window.addEventListener('pagehide',()=>{if(NET.on)send({k:'bye'});if(room)try{navigator.sendBeacon(SERVER,JSON.stringify({do:'close',room:room.room,key:room.key}));}catch(e){}});
 NET.back=()=>{drop();toMenu();};
+
+/* ---------- leaderboards ----------
+   The daily run (a board a day) and won boss rushes (a board for each hero and difficulty). A run takes a ticket from the
+   server when it starts; without one its result can't be posted. meta.pid is this computer's secret number, meta.name the
+   name it plays under. Nothing is sent about a result until the player presses the button. */
+ov.rank=$('ovRank');
+const RK={n:0,kind:'daily',old:false,hero:'knight',lvl:0,from:'title',g:null,run:null,s:null},LVL=['normal','nightmare'];
+const pid=()=>{if(!/^[0-9a-f]{32}$/.test(meta.pid||'')){meta.pid=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');const z=quiet;quiet=true;saveMeta();quiet=z;}return meta.pid;}; // a guest's; not progress, so no reason to send it
+const rkDay=()=>RK.old?new Date(Date.now()-864e5).toISOString().slice(0,10):today();
+const rkBoard=()=>RK.kind==='daily'?'d '+rkDay():'r '+LVL[RK.lvl]+' '+RK.hero;
+const rkSay=s=>{$('rkSay').textContent=s;};
+const post=document.createElement('button');post.type='button';post.className='mbtn mid1';post.textContent='Post to leaderboard';post.hidden=true;
+NET.began=()=>{
+  RK.g=RK.run=RK.s=null;
+  if(!SERVER||(G.mode!=='daily'&&G.mode!=='rush'))return;
+  const g=RK.g=G;
+  (async()=>{while(RK.g===g&&!RK.run){
+    const r=await ask({do:'start',kind:g.mode});if(RK.g!==g)return;
+    if(r.run)RK.run=r.run;else if(r.err!=='down')return;else await nap(30000);
+  }})();
+};
+NET.ended=(o,top)=>{
+  const won=G.end&&G.end.kind==='rush';
+  post.hidden=!SERVER||RK.g!==G||!(G.mode==='daily'||won);
+  if(post.hidden)return;
+  RK.s=won?{board:'r '+D.id+' '+G.player.cls,v:Math.round(G.time*10),x:G.kills,kills:G.kills}:{board:'d '+G.seed,v:Math.round(G.score),x:top,kills:G.kills};
+  RK.from=o===ov.end?'end':'dead';o.querySelector('.prow').after(post);
+};
+function rkRow(n,r,cls){
+  const li=document.createElement('li'),add=(t,s)=>{const q=document.createElement(t);q.textContent=s;li.append(q);};
+  li.className=cls;add('span',n+'.');add('b',String(r.name));
+  add('span',RK.kind==='daily'?'Room '+r.x:'');add('span',RK.kind==='daily'?r.v:clock(r.v/10));
+  $('rkList').append(li);
+}
+async function rankList(got,word){
+  const my=++RK.n,d=RK.kind==='daily',t=$('rkTabs').children;
+  $('rkName').hidden=true;$('rkList').hidden=false;$('rkList').textContent='';
+  t[0].classList.toggle('primary',d);t[1].classList.toggle('primary',!d);t[2].textContent=d?(RK.old?'Yesterday':'Today'):LVL[RK.lvl]==='normal'?'Normal':'Nightmare';
+  $('rkTabs').hidden=false;$('rkHero').hidden=d;[...$('rkHero').children].forEach((b,i)=>b.classList.toggle('primary',CLASS_ORDER[i]===RK.hero));
+  $('rkWho').textContent=RK.from==='title'?'Account':meta.name?'Change name':'Choose a name';$('rkWho').hidden=false;
+  if(!got){rkSay('Looking...');got=await askMe({do:'board',board:rkBoard()});if(my!==RK.n)return;}
+  if(!Array.isArray(got.top)){rkSay('The boards cannot be reached now');return;}
+  rkSay(word||(!got.top.length?(RK.old?'Nobody played':'Nobody yet. Be the first'):d?'The '+CLASSES[dailyHero(rkDay())].name+(RK.old?' of yesterday':' of today'):'Fastest to fell all fourteen'));
+  got.top.forEach((r,i)=>rkRow(i+1,r,r.me?'me':''));
+  if(got.me&&got.me.place>got.top.length)rkRow(got.me.place,got.me,'me far');
+}
+function openRank(from){RK.from=from;showOv('rank');}
+NET.unrank=()=>{
+  if(!ov.acct.hidden){if($('acAsk').hidden)leaveAcct();else $('acNo').click();return;}
+  RK.n++;const f=RK.from;showOv(f);if(f==='title')$('btnRanks').focus({preventScroll:true});};
+/* asks for a name, then goes on with what needed it */
+function askName(then,word){
+  RK.n++;RK.then=then;$('rkTabs').hidden=$('rkHero').hidden=$('rkList').hidden=$('rkWho').hidden=true;$('rkName').hidden=false;
+  rkSay(word||'The name you play under');$('rkIn').value=meta.name||'';$('rkGo').disabled=false;$('rkIn').focus({preventScroll:true});
+}
+async function saveName(){
+  const name=$('rkIn').value.replace(/\s+/g,' ').trim(),my=RK.n;
+  if(!/^[A-Za-z0-9 _.-]{2,12}$/.test(name)||!/[A-Za-z0-9]/.test(name)){rkSay('2 to 12 letters or numbers');sfx('nope');return;}
+  $('rkGo').disabled=true;rkSay('Saving...');
+  const r=await askMe({do:'name',name});
+  if(r.name){meta.name=String(r.name);saveMeta();}
+  if(my!==RK.n)return;
+  $('rkGo').disabled=false;
+  if(r.name){sfx('pick');RK.then();return;}
+  rkSay({taken:'Somebody has that name',rude:'Choose another name',letters:'2 to 12 letters or numbers',busy:'Too many tries. Wait a while'}[r.err]||'The boards cannot be reached now');sfx('nope');
+}
+async function postIt(){
+  const s=RK.s;if(!s)return;
+  if(!meta.name){askName(postIt);return;}
+  const w=s.board.split(' ');
+  RK.kind=w[0]==='d'?'daily':'rush';if(w[0]==='d')RK.old=w[1]!==today();else{RK.lvl=LVL.indexOf(w[1]);RK.hero=w[2];}
+  if(!RK.run){rankList(null,'This run was not checked in');return;}
+  const my=++RK.n;$('rkName').hidden=true;$('rkTabs').hidden=$('rkHero').hidden=$('rkWho').hidden=true;$('rkList').hidden=false;$('rkList').textContent='';rkSay('Posting...');
+  const r=await askMe({do:'post',run:RK.run,...s});
+  if(r.top){RK.run=null;RK.s=null;post.hidden=true;}
+  if(my!==RK.n)return;
+  if(r.top){sfx('boss');rankList(r,r.me?'You are number '+r.me.place:'');}
+  else if(r.err==='name'){meta.name='';askName(postIt,'Choose a name again');}
+  else rankList(null,r.err==='down'?'Not posted. Go back and try again':r.err==='busy'?'Too many posts. Wait a while':r.err==='login'?'You were signed out. Post as a guest?':'This run could not be checked');
+}
+post.addEventListener('click',()=>{openRank(RK.from);postIt();});
+$('btnRanks').hidden=!SERVER;
+$('btnRanks').addEventListener('click',()=>{RK.old=false;openRank('title');rankList();$('rkTabs').children[0].focus({preventScroll:true});});
+for(const ev of ['mouseenter','focus'])$('btnRanks').addEventListener(ev,()=>{$('runDesc').textContent='The best of the daily run and the boss rush.';});
+[...$('rkTabs').children].forEach((b,i)=>b.addEventListener('click',()=>{if(i<2)RK.kind=['daily','rush'][i];else if(RK.kind==='daily')RK.old=!RK.old;else RK.lvl=1-RK.lvl;rankList();}));
+[...$('rkHero').children].forEach((b,i)=>b.addEventListener('click',()=>{RK.hero=CLASS_ORDER[i];rankList();}));
+$('rkWho').addEventListener('click',()=>{if(RK.from==='title')openAcct('rank');else askName(()=>rankList());});
+$('rkGo').addEventListener('click',saveName);
+$('rkIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!$('rkGo').disabled)saveName();}});
+$('rkBack').addEventListener('click',()=>NET.unrank());
+
+/* ---------- accounts ----------
+   Optional: signing in with Discord keeps name, scores and progress (meta and best) on the server. What this
+   computer knows of it is in CL_KEY: tok the pass, acc the account, rev the server's version we have, dirty how many changes
+   it has not seen yet. Two devices that both changed something are brought together by `mix`, never to the player's loss.
+   A guest's own progress waits in GUEST_KEY while somebody who wanted it kept apart is signed in. */
+ov.acct=$('ovAcct');
+const CL_KEY='lanternfall-cloud-v1',GUEST_KEY='lanternfall-guest-v1',IN_KEY='lanternfall-signin-v1';
+const getL=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};
+const putL=(k,v)=>{try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}};
+const cloud=()=>getL(CL_KEY)||{},setCloud=o=>putL(CL_KEY,{...cloud(),...o});
+const expired=()=>setCloud({tok:null});
+const askMe=async o=>{
+  const t=cloud().tok,r=await ask(t?{...o,tok:t}:{...o,pid:pid()});
+  if(r.err!=='login')return r;
+  if(cloud().tok===t)expired();
+  return o.do==='board'?ask({...o,pid:pid()}):r;
+};
+let quiet=false,pushT=0,pushing=false;
+const progress=()=>{const m={...meta};delete m.pid;delete m.name;return {m,b:{...best}};};
+const BLANK=()=>({m:{runs:0,bestRoom:0,bosses:0,unlocked:{knight:true},embers:0,perks:{}},b:{score:0,room:0}});
+function setName(n){if(n)meta.name=n;else delete meta.name;quiet=true;saveMeta();quiet=false;}
+/* the game takes on this progress */
+function wear(s){
+  const p=meta.pid,n=meta.name,z=BLANK(),m=s&&s.m||{};
+  quiet=true;
+  meta=Object.assign(z.m,m);if(!meta.unlocked||typeof meta.unlocked!=='object')meta.unlocked={knight:true};if(!meta.perks||typeof meta.perks!=='object')meta.perks={};
+  meta.embers=num(meta.embers);meta.bosses=num(meta.bosses);meta.unlocked.knight=true;
+  if(p)meta.pid=p;if(n)meta.name=n;
+  best=Object.assign(z.b,s&&s.b);saveBest(best);checkUnlocks();quiet=false;
+  if(state==='title'){updateBestLine();fillRuns();if(!ov.shrine.hidden)fillShrine();}
+}
+/* a and b together: the best of both. add: two separate stocks of embers, not two copies of one */
+function mix(a,b,add){
+  const o={...b};
+  for(const k in a){
+    const x=a[k],y=b[k];
+    if(y===undefined||y===null)o[k]=x;
+    else if(x===undefined||x===null)continue;
+    else if(k==='rush'){o[k]={...y};for(const c in x){const h=o[k][c]={...y[c]};for(const d in x[c])h[d]=h[d]?Math.min(h[d],x[c][d]):x[c][d];}}
+    else if(k==='daily')o[k]=x.day>y.day||(x.day===y.day&&x.score>y.score)?x:y;
+    else if(typeof x==='number'&&typeof y==='number')o[k]=add&&(k==='embers'||k==='runs')?x+y:Math.max(x,y);
+    else if(typeof x==='boolean')o[k]=x||y;
+    else if(typeof x!=='object'||Array.isArray(x)||k==='dye'||k==='rules')o[k]=x;
+    else o[k]=mix(x,y);
+  }
+  return o;
+}
+const both=(a,b,add)=>({m:mix(a.m,b.m||{},add),b:mix(a.b,b.b||{})});
+NET.saved=()=>{
+  if(quiet)return;
+  const c=cloud();if(!c.acc)return;
+  setCloud({dirty:(c.dirty||0)+1});
+  if(c.tok){clearTimeout(pushT);pushT=setTimeout(push,4000);}
+};
+/* sends what the server has not seen; true when it has everything */
+async function push(){
+  clearTimeout(pushT);
+  if(pushing){while(pushing)await new Promise(r=>setTimeout(r,100));}
+  pushing=true;
+  try{
+    for(let i=0;i<4;i++){
+      const c=cloud();if(!c.tok)return false;if(!c.dirty)return true;
+      const r=await ask({do:'save',tok:c.tok,rev:c.rev||0,save:progress()});
+      const d=cloud();if(d.tok!==c.tok)return false;
+      if(!r.err&&r.rev){setCloud({rev:r.rev,dirty:d.dirty===c.dirty?0:d.dirty});continue;}
+      if(r.err==='old'){if(r.save)wear(both(progress(),r.save));setCloud({rev:r.rev});continue;}
+      if(r.err==='login')expired();else pushT=setTimeout(push,60000);
+      return false;
+    }
+    return !cloud().dirty;
+  }finally{pushing=false;}
+}
+function take(r){
+  const d=cloud();setName(r.name);
+  if(r.rev!==d.rev){if(r.save)wear(d.dirty?both(progress(),r.save):r.save);setCloud({rev:r.rev});}
+  if(d.dirty)push();
+}
+async function pull(){
+  const c=cloud();if(!c.tok||pushing)return;
+  const r=await ask({do:'load',tok:c.tok});
+  if(cloud().tok!==c.tok||pushing)return;
+  if(r.err){if(r.err==='login')expired();return;}
+  take(r);
+}
+document.addEventListener('visibilitychange',()=>{if(!SERVER)return;if(document.hidden){if(cloud().dirty)push();}else if(state==='title')pull();});
+
+/* ---- the page ---- */
+let acFrom='set',acN=0;
+const acSay=s=>{$('acSay').textContent=s;};
+const hexOf=a=>[...a].map(b=>b.toString(16).padStart(2,'0')).join('');
+function leaveAcct(){acN++;if(acFrom==='rank'){openRank('title');rankList();$('rkWho').focus({preventScroll:true});}else{fillAcct();showOv('title');$('btnAcct').focus({preventScroll:true});}}
+function fillAcct(){$('btnAcct').querySelector('span').textContent=cloud().tok?meta.name||'Signed in':'Guest';}
+async function openAcct(from,word){
+  if(from)acFrom=from;
+  const my=++acN,c=cloud(),on=!!c.tok;
+  showOv('acct');fillAcct();
+  $('acMain').hidden=false;$('acAsk').hidden=true;
+  $('acWho').textContent=(on?'Signed in':'Playing as a guest')+(meta.name?': '+meta.name:'');
+  $('acName').textContent=meta.name?'Change name':'Choose a name';
+  $('acOut').hidden=$('acErase').hidden=!on;$('acDiscord').hidden=true;
+  const why=on?'Your name, scores and progress are kept in your account.':c.acc?'You were signed out. Sign in again to keep saving your progress.':'Sign in to keep your name, scores and progress on every device.';
+  acSay(word||why);$('acBack').focus({preventScroll:true});
+  if(on)return;
+  const r=await ask({do:'ways'});if(my!==acN)return;
+  const w=Array.isArray(r.ways)?r.ways:[];
+  $('acDiscord').hidden=!w.includes('discord');
+  if(!w.length&&!word)acSay('Signing in is not possible right now. Your progress is kept in this browser.');
+}
+/* a question in place of the buttons */
+function acAsk(who,text,yes,no){
+  acN++;showOv('acct');$('acMain').hidden=true;$('acAsk').hidden=false;$('acWho').textContent=who;acSay(text);
+  $('acYes').textContent=yes[0];$('acNo').textContent=no[0];$('acYes').onclick=yes[1];$('acNo').onclick=no[1];$('acNo').focus({preventScroll:true});
+}
+function acBusy(s){acN++;showOv('acct');$('acMain').hidden=$('acAsk').hidden=true;$('acWho').textContent=s;acSay('');}
+/* off to the provider. The number n stays here; the server only gets its scrambled form */
+NET.signUrl=async way=>{
+  const n=hexOf(crypto.getRandomValues(new Uint8Array(32)));if(!putL(IN_KEY,n))return null;
+  const ch=hexOf(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n)))),u=new URL('/login/'+way,SERVER);
+  u.searchParams.set('site',location.origin);u.searchParams.set('ch',ch);return u.href;
+};
+async function signIn(way){
+  let u=null;try{u=await NET.signUrl(way);}catch(e){}
+  if(u){acBusy('One moment...');location.href=u;}else openAcct(null,'This browser does not let the game store anything, so you cannot sign in.');
+}
+/* moves a guest's name and scores into the account */
+async function link(tok){
+  const r=await ask({do:'link',tok,pid:pid()});
+  if(!r.err){delete meta.pid;setName(r.name);}
+}
+/* back from the provider with a one-time code */
+NET.arrive=async code=>{
+  acFrom='set';sub('menuSet');acBusy('Signing in...');
+  const n=getL(IN_KEY);putL(IN_KEY,null);
+  const r=code==='no'||!n?{}:await ask({do:'in',code,n});
+  if(!r.tok){openAcct(null,'You are not signed in. Try again if you like.');return;}
+  const c=cloud(),set={tok:r.tok,acc:r.acc,rev:r.rev},hi=()=>openAcct(null,'Welcome. Your progress is saved to your account from now on.');
+  if(c.acc===r.acc){setCloud({tok:r.tok});take(r);hi();return;}
+  if(c.acc){delete meta.pid;setCloud({...set,dirty:0});setName(r.name);wear(r.save||BLANK());hi();return;} // what is here belongs to another account
+  const own=progress(),some=own.m.runs>0||own.m.embers>0||own.b.score>0;
+  if(!r.save||!some){
+    setCloud({...set,dirty:r.save?0:1});if(r.save)wear(r.save);setName(r.name||meta.name);
+    await link(r.tok);if(!r.save)await push();hi();return;
+  }
+  acAsk('Progress on this device','This browser has progress of its own ('+own.m.embers+' embers, best room '+(own.m.bestRoom||0)+'). Add it to your account?',
+    ['Add it',async()=>{acBusy('One moment...');setCloud({...set,dirty:1});wear(both(own,r.save,true));await link(r.tok);await push();hi();}],
+    ['Keep it apart',()=>{
+      putL(GUEST_KEY,{...own,pid:meta.pid,name:meta.name});delete meta.pid;setCloud({...set,dirty:0});setName(r.name);wear(r.save);hi();}]);
+};
+/* the guest who was here before, or a new one */
+function guestAgain(g){
+  putL(CL_KEY,null);putL(GUEST_KEY,null);delete meta.pid;delete meta.name;
+  if(g){wear(g);if(g.pid)meta.pid=g.pid;}
+  setName(g&&g.name);
+}
+async function signOut(){
+  acBusy('Saving...');
+  if(!await push()&&cloud().tok){openAcct(null,'Your progress could not be saved, so you are still signed in. Try again in a moment.');return;}
+  const t=cloud().tok;if(!t){openAcct();return;}
+  ask({do:'out',tok:t});guestAgain(getL(GUEST_KEY)||BLANK());openAcct(null,'You are signed out. Your progress is in your account.');
+}
+async function erase(){
+  acBusy('One moment...');
+  const r=await ask({do:'erase',tok:cloud().tok});
+  if(!r.ok){openAcct(null,'That did not work, so nothing was deleted. Try again in a moment.');return;}
+  guestAgain(getL(GUEST_KEY));openAcct(null,'Your account, name and scores are deleted.');
+}
+$('btnAcct').hidden=!SERVER;fillAcct();
+$('btnSettings').addEventListener('click',fillAcct);
+$('btnAcct').addEventListener('click',()=>openAcct('set'));
+$('acDiscord').addEventListener('click',()=>signIn('discord'));
+$('acName').addEventListener('click',()=>{RK.from='title';showOv('rank');askName(()=>openAcct());});
+$('acOut').addEventListener('click',signOut);
+$('acErase').addEventListener('click',()=>acAsk('Delete account','This deletes your name, scores and saved progress for good. Are you sure?',['Delete it',erase],['Keep it',()=>openAcct()]));
+$('acPriv').addEventListener('click',()=>window.open(new URL('/privacy',SERVER).href,'_blank','noopener'));
+$('acBack').addEventListener('click',leaveAcct);
+if(SERVER){
+  const h=/^#in=([0-9a-z]+)$/.exec(location.hash);
+  if(h){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}setTimeout(()=>NET.arrive(h[1]),0);}
+  else setTimeout(pull,0);
+}
 }
 /*/online*/
 

@@ -118,7 +118,7 @@ kbd{font:inherit;padding:0 calc(var(--p)*3);color:var(--text);background:#4a3020
 .card .ds{color:var(--dim)}
 .card .st,.card .lock{color:var(--gold)}
 .card .key{position:absolute;top:calc(var(--p)*7);right:calc(var(--p)*4);min-width:calc(var(--p)*11);padding:calc(var(--p)*1) calc(var(--p)*2) 0;line-height:calc(var(--p)*10);color:var(--text);background:var(--ink)}
-.c-Offense{--c:var(--blood)}.c-Mobility{--c:var(--steel)}.c-Vitality{--c:#8fe39a}.c-Defense{--c:var(--violet)}
+.c-Offense{--c:var(--blood)}.c-Mobility{--c:var(--steel)}.c-Vitality{--c:#8fe39a}.c-Defense{--c:var(--violet)}.c-Loot{--c:#f2c14e}
 .ico{flex:none;width:calc(var(--p)*2*18);height:calc(var(--p)*2*18);background:linear-gradient(#1c1830 0 60%,#2a2442 60%);box-shadow:0 0 0 calc(var(--p)*1) var(--ink),0 0 0 calc(var(--p)*2) var(--c)}
 .pic{flex:none;width:calc(var(--p)*2*40);height:calc(var(--p)*2*34);box-shadow:0 0 0 calc(var(--p)*1) var(--ink)}
 .card:disabled{background:linear-gradient(#5a5468 0 calc(var(--p)*3),var(--ink) calc(var(--p)*3) calc(var(--p)*4),#2c283a calc(var(--p)*4) calc(100% - calc(var(--p)*5)),#1f1c2b calc(100% - calc(var(--p)*5)))}
@@ -134,9 +134,9 @@ kbd{font:inherit;padding:0 calc(var(--p)*3);color:var(--text);background:#4a3020
 .mbtn[hidden]{display:none}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--p)*9);width:100%}
 .tabs .mbtn{justify-content:center;text-align:center;width:auto}
-#perkTabs,#rkHero{grid-template-columns:repeat(4,minmax(0,1fr))}
-#rkHero{gap:calc(var(--p)*7)}
-.stage:not(.narrow) #classCards{grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--p)*7)}
+#perkTabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+#rkHero{grid-template-columns:repeat(5,auto);gap:calc(var(--p)*6)}
+.stage:not(.narrow) #classCards{grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(var(--p)*5)}
 /* feats: two columns of small plates */
 .cards.feats{gap:calc(var(--p)*4) calc(var(--p)*8)}
 .feat{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:calc(var(--p)*4);padding:calc(var(--p)*2) calc(var(--p)*6) 0;text-align:left;color:var(--dim);background:linear-gradient(#4a4460 0 calc(var(--p)*1),#2c283c calc(var(--p)*1));box-shadow:0 0 0 calc(var(--p)*1) var(--ink)}
@@ -332,7 +332,7 @@ body.has-touch .touch{display:block}
       <div class="board rank">
         <h2 class="ribbon">Leaderboard</h2>
         <div class="tabs" id="rkTabs"><button class="mbtn" type="button">Daily run</button><button class="mbtn" type="button">Boss rush</button><button class="mbtn" type="button">Endless</button><button class="mbtn" type="button"></button></div>
-        <div class="tabs" id="rkHero"><button class="mbtn" type="button">Knight</button><button class="mbtn" type="button">Mercenary</button><button class="mbtn" type="button">Mage</button><button class="mbtn" type="button">Beastcaller</button></div>
+        <div class="tabs" id="rkHero"><button class="mbtn" type="button">Knight</button><button class="mbtn" type="button">Mercenary</button><button class="mbtn" type="button">Mage</button><button class="mbtn" type="button">Beastcaller</button><button class="mbtn" type="button">Thief</button></div>
         <p class="eyebrow" id="rkSay" role="status"></p>
         <ol class="ranks" id="rkList"></ol>
         <div class="step" id="rkName" hidden>
@@ -985,6 +985,17 @@ function weaponPix(id){ // drawn pointing right, grip at 0,0
       else if(id==='boneh')P.r(6,-4,1,2,'#1a1424').r(8,-4,1,2,'#1a1424');
       else if(id==='hollowh')P.r(5,-7-n,5,1,'#1a1424').r(6,-3,2,2,hi);
       else if(t>=3)P.r(6,-4,2,2,hi);
+    }else if(w.fam==='dagger'){ // a pair, one below the other
+      const n=9+(t>=3?1:0);
+      for(const [x,y] of [[-1,-4],[-5,3]]){
+        P.r(x-3,y,3,2,br);P.r(x,y-1,1,4,g);P.r(x+1,y,n,1,c);P.r(x+1,y+1,n-1,1,d);P.r(x+1+n,y,1,1,'#ffffff');
+        if(id==='emberd')P.r(x+3,y-1,2,1,'#ffe08a').r(x+7,y-1,1,1,'#ffe08a');
+        else if(id==='frostd')P.r(x+4,y-1,1,4,hi).r(x+7,y-1,1,3,hi);
+        else if(id==='adderd')P.r(x+4,y+2,2,1,c).r(x+8,y-1,2,1,c);
+        else if(id==='turncoat')P.r(x+2,y,2,1,'#1a1424').r(x+5,y,2,1,'#1a1424');
+        else if(id==='leechd')P.r(x+3,y+2,1,1,d).r(x+6,y+2,1,2,d);
+        else if(t>=3)P.r(x+1,y-1,3,1,hi);
+      }
     }else{
       P.r(-7,-1,17,1,br);P.r(-1,-1,2,1,g);
       if(id==='firest'){P.o(9,-4,5,6,c);P.r(14,-3,2,2,'#ffe08a');P.r(11,-2,2,2,'#ffe08a');}
@@ -1944,6 +1955,46 @@ CAST.beast={box:[36,38,17,35],draw(P,f){
   if(f.w){P.o(4,-13+B,4,3,'#e8bd92');P.r(6,-15+B,3,2,hd);P.r(8,-17+B,4,4,hc);P.r(11,-20+B,4,6,bone);P.r(14,-21+B,2,8,'#f2c14e');}
   else{P.r(5,-9+B,3,2,hd);P.r(7,-9+B,4,4,hc);P.r(10,-12+B,4,6,bone);P.r(9,-14+B,6,2,'#f2c14e');P.o(4,-9+B,3,3,'#e8bd92');}
 }};
+/* a dagger of the Thief: held forward, or point down in a reversed grip */
+const dagF=(P,x,y,c,g)=>{P.r(x-2,y,2,2,'#5a4030');P.r(x,y-1,1,4,g||'#f2c14e');P.r(x+1,y,7,2,c);P.r(x+8,y,1,1,'#ffffff');};
+const dagD=(P,x,y,c,g)=>{P.r(x,y-2,2,2,'#5a4030');P.r(x-1,y,4,1,g||'#f2c14e');P.r(x,y+1,2,6,c);P.r(x,y+7,1,1,'#ffffff');};
+/* the Thief: a deep hood with only eyes in it and a long scarf. The daggers are part of the figure, their color comes in as v. w 1: a stab, 2: both blades */
+CAST.thief={box:[44,30,20,27],draw(P,f){
+  const B=bobOf(f),run=f.m===2?2:f.m?1:0,h='#4a4272',hd='#332d54',s='#2fb39c',sd='#23877c',st=f.v||'#dfe6f0',sk='#c99a78',X=f.w||f.m===2?3:0;
+  if(!f.b)P.t(-5,3,-13+B,-8,2,-3,hd,run*-2+Math.round(S2(f.p*2)*.6),1+Math.floor(f.p*2.9));
+  legs(P,f,1,3,4,'#5b5470','#2a2540');
+  P.o(-4+(X>>1),-13+B,10,9,'#5d5488');P.r(-4,-6+B,10,1,'#2a2030');P.r(1,-6+B,2,1,'#f2c14e');
+  if(!f.b)P.l(-2+(X>>1),-11+B,3+(X>>1),-7+B,'#7a5233',1);
+  else P.t(-5,6,-13+B,-7,7,-3,hd,run*-.5,1);
+  /* scarf tails fly behind */
+  for(let i=0;i<9+run*2;i++){const y=-12+B+(run?0:i*.75)+Math.round(S2(f.p-i*.07)*(run?1.5:.7));P.r(-6-i,y,1,3,i%5>3?sd:s);if(i>2&&i<8+run)P.r(-6-i,y+4-(run?0:1),1,2,sd);}
+  P.o(-5+X,-23+B,11,11,h);P.r(-7+X,-21+B,3,4,h);
+  if(!f.b){P.o(-1+X,-20+B,7,7,'#15121f');P.r(1+X,-17+B,1,2,'#eafff6');P.r(4+X,-17+B,1,2,'#eafff6');}
+  P.o(-5+X,-13+B,11,3,s);
+  if(f.b)return;
+  if(f.w===1){P.r(5,-10+B,6,3,'#5d5488');P.o(10,-10+B,3,3,sk);dagF(P,14,-10+B,st);P.o(-7,-10+B,3,3,sk);dagD(P,-7,-8+B,st);}
+  else if(f.w===2){P.r(4,-12+B,6,3,'#5d5488');P.o(9,-13+B,3,3,sk);dagF(P,13,-13+B,st);P.r(5,-7+B,4,2,'#5d5488');P.o(8,-8+B,3,3,sk);dagF(P,12,-8+B,st);}
+  else{P.o(6,-10+B,3,3,sk);dagF(P,10,-10+B,st);P.o(-6,-9+B,3,3,sk);dagD(P,-6,-6+B,st);}
+}};
+/* the Fool: what the Thief wears after beating the king (thief1). castFrame swaps the figure. top: where a crown sits */
+CAST.fool={box:[42,36,19,33],top:24,draw(P,f){
+  const B=bobOf(f),run=f.m===2?2:f.m?1:0,a='#a8387a',ad='#7c2860',c='#f0dfae',go='#f2c14e',st=f.v||'#dfe6f0',X=f.w||f.m===2?3:0,j=Math.round(S2(f.p*2)*(f.m?1.4:.6));
+  legs(P,f,1,3,4,'#8a3068','#3a2440');
+  P.o(-5+(X>>1),-13+B,6,9,a);P.o(1+(X>>1),-13+B,5,9,c);
+  P.t(-5,-1,-6+B,-7-run,-2,-2,c,0).t(-1,3,-6+B,-1,3,-2,a,0).t(3,6,-6+B,3,7,-2,c,0);P.r(-5,-7+B,11,1,'#3a2440');
+  /* cap: two curling horns */
+  P.r(-7+X,-24+B,5,4,a).r(-10+X,-25+B+j,4,4,a).r(-12+X,-23+B+j,3,4,ad);P.o(-13+X,-19+B+j,3,3,go);
+  P.r(3+X,-26+B,5,4,c).r(7+X,-27+B-j,4,4,c).r(9+X,-24+B-j,3,4,c);P.o(10+X,-20+B-j,3,3,go);
+  P.o(-5+X,-23+B,6,9,a);P.o(0+X,-23+B,6,9,c);
+  if(!f.b){P.o(-2+X,-20+B,8,8,'#fbf7ee');P.r(0+X,-18+B,2,2,DK);P.r(4+X,-18+B,1,2,DK);P.r(0+X,-16+B,1,2,'#c9404b');P.r(1+X,-14+B,4,1,'#c9404b');P.dot(5+X,-15+B,'#c9404b');}
+  /* ruff */
+  for(let i=0;i<4;i++)P.o(-7+X+i*3.5,-13+B,4,3,i%2?a:'#fbf7ee');
+  if(f.b)return;
+  const gl='#fbf7ee';
+  if(f.w===1){P.r(5,-9+B,5,3,c);P.o(9,-10+B,3,3,gl);dagF(P,13,-9+B,st,a);P.o(-8,-9+B,3,3,gl);dagD(P,-8,-7+B,st,a);}
+  else if(f.w===2){P.r(4,-11+B,6,2,c);P.o(9,-12+B,3,3,gl);dagF(P,13,-12+B,st,a);P.r(5,-7+B,4,2,a);P.o(8,-7+B,3,3,gl);dagF(P,12,-7+B,st,a);}
+  else{P.o(6,-9+B,3,3,gl);dagF(P,10,-9+B,st,a);P.o(-8,-9+B,3,3,gl);dagD(P,-8,-7+B,st,a);}
+}};
 /* a spirit wolf of the Beastcaller. w 1: biting */
 CAST.wolf={box:[40,30,18,26],draw(P,f){
   const B=bobOf(f),c='#58c79a',d='#358a78',h='#a8f0cc',X=f.w?4:0,a=f.m?Math.round(S2(f.p)*3):0;
@@ -1976,26 +2027,33 @@ Object.assign(DYE,{
   mercenary_2:{'#7a5a40':'#4a6e48','#b8946a':'#86b078','#64493a':'#3c5a3c'},mercenary_3:{'#7a5a40':'#664a80','#b8946a':'#a684c4','#64493a':'#523a6a'},
   mage_2:{'#3f63b8':'#3a8a58','#34539c':'#2c6c46'},mage_3:{'#3f63b8':'#8a4ab8','#34539c':'#6e3a96'},
   beast_2:{'#4f8a48':'#3f6ab8','#3a6b3a':'#30528e'},beast_3:{'#4f8a48':'#8a4ab8','#3a6b3a':'#6e3a96'},
+  thief:{'#2fb39c':'#e0793a','#23877c':'#b0582a','#4a4272':'#6a3a4a','#332d54':'#4c2836','#5d5488':'#80505a'},
+  thief_2:{'#2fb39c':'#e6c04a','#23877c':'#b08c2c','#4a4272':'#2f5e7a','#332d54':'#21445a','#5d5488':'#42748e'},
+  thief_3:{'#2fb39c':'#e07ab0','#23877c':'#b0548a','#4a4272':'#3a6448','#332d54':'#284834','#5d5488':'#54805e'},
+  fool_1:{'#a8387a':'#c8702c','#7c2860':'#96501c','#8a3068':'#a05a24'},fool_2:{'#a8387a':'#2f7ab0','#7c2860':'#215a86','#8a3068':'#286694'},fool_3:{'#a8387a':'#3f8a4a','#7c2860':'#2c6636','#8a3068':'#34743e'},
   wolf_2:{'#58c79a':'#e0a85a','#358a78':'#a8703a','#a8f0cc':'#fbdca0','#1c4a44':'#5a3414'},wolf_3:{'#58c79a':'#a884e0','#358a78':'#7454b0','#a8f0cc':'#dcc8ff','#1c4a44':'#34205a'}});
-const SEATC={knight:['#4a7fd0','#5cba7c','#a870e0'],mercenary:['#7fa6c0','#86b078','#a684c4'],mage:['#a83a5a','#3a8a58','#8a4ab8'],beast:['#a8434a','#3f6ab8','#8a4ab8']};
+const SEATC={knight:['#4a7fd0','#5cba7c','#a870e0'],mercenary:['#7fa6c0','#86b078','#a684c4'],mage:['#a83a5a','#3a8a58','#8a4ab8'],beast:['#a8434a','#3f6ab8','#8a4ab8'],thief:['#e0793a','#e6c04a','#e07ab0']};
 /* colors a hero has earned (knight1 and so on): 1 gold for beating the king, 2 night for doing it on Nightmare, 3 ivory for setting him free */
 Object.assign(DYE,{
   knight1:{'#8c2a38':'#96691a','#a83244':'#bf8a28','#c9404b':'#e6b640'},knight2:{'#8c2a38':'#2c2540','#a83244':'#40365c','#c9404b':'#5e5088'},knight3:{'#8c2a38':'#3a7a58','#a83244':'#4f9a70','#c9404b':'#f2ecd8'},
   mercenary1:{'#7a5a40':'#8a5a18','#b8946a':'#e0ac3c','#64493a':'#74480f'},mercenary2:{'#7a5a40':'#3a3154','#b8946a':'#6c5e94','#64493a':'#2a2440'},mercenary3:{'#7a5a40':'#4f9a70','#b8946a':'#f2ecd8','#64493a':'#3a7a58'},
   mage1:{'#3f63b8':'#d09a2c','#34539c':'#a87420'},mage2:{'#3f63b8':'#54487a','#34539c':'#3c325a'},mage3:{'#3f63b8':'#e8e2ce','#34539c':'#4f9a70'},
-  beast1:{'#4f8a48':'#d09a2c','#3a6b3a':'#a87420'},beast2:{'#4f8a48':'#54487a','#3a6b3a':'#3c325a'},beast3:{'#4f8a48':'#e8e2ce','#3a6b3a':'#4f9a70','#d9c8a0':'#5fae80'}});
-const DYES=[{c:0},{c:'#e0ac3c',how:'Beat the king to earn this color'},{c:'#5e5088',how:'Beat the king on Nightmare to earn this color'},{c:'#e8e2ce',how:'Set the king free to earn this color'}],PLAIN={knight:'#a83244',mercenary:'#b8946a',mage:'#3f63b8',beast:'#4f8a48'};
+  beast1:{'#4f8a48':'#d09a2c','#3a6b3a':'#a87420'},beast2:{'#4f8a48':'#54487a','#3a6b3a':'#3c325a'},beast3:{'#4f8a48':'#e8e2ce','#3a6b3a':'#4f9a70','#d9c8a0':'#5fae80'},
+  thief2:{'#4a4272':'#2c2540','#332d54':'#1e1930','#5d5488':'#40365c','#2fb39c':'#c9404b','#23877c':'#8c2a38','#5b5470':'#3c3450'},thief3:{'#4a4272':'#e8e2ce','#332d54':'#b8b09a','#5d5488':'#cfc7b0','#2fb39c':'#4f9a70','#23877c':'#3a7a58','#5b5470':'#a8a08c'}});
+const DYES=[{c:0},{c:'#e0ac3c',how:'Beat the king to earn this color'},{c:'#5e5088',how:'Beat the king on Nightmare to earn this color'},{c:'#e8e2ce',how:'Set the king free to earn this color'}],PLAIN={knight:'#a83244',mercenary:'#b8946a',mage:'#3f63b8',beast:'#4f8a48',thief:'#2fb39c'};
+/* the Thief's first color is not a color but the Fool */
+const FOOL={c:'#a8387a',how:'Beat the king to dress as the Fool'},dyeOf=(cls,j)=>cls==='thief'&&j===1?FOOL:DYES[j];
 const hasDye=(cls,i)=>{const c=(meta.crowns||{})[cls]||{};return !i||(i===1?!!(c.normal||c.nightmare):i===2?!!c.nightmare:!!c.free);};
 const myDye=cls=>{const i=(meta.dye||{})[cls]||0;return hasDye(cls,i)?i:0;};
 /* what castFrame should wear: plain, an earned color, or the colors of that seat when two would look the same */
 const dyeKey=(cls,i)=>i?cls+i:false;
 function seatDye(i){
   const p=G.seats[i].player,d=clamp(p.dye|0,0,3),n=G.seats[i].no;
-  if(i&&(!d||G.seats.slice(0,i).some(s=>s.player.cls===p.cls&&(s.player.dye|0)===d)))return n===1?true:p.cls+'_'+n;
+  if(i&&(!d||G.seats.slice(0,i).some(s=>s.player.cls===p.cls&&(s.player.dye|0)===d)))return p.cls==='thief'&&d===1?'thief1_'+n:n===1?true:p.cls+'_'+n;
   return dyeKey(p.cls,d);
 }
 /* the one color that tells a hero from the others */
-const seatCol=i=>{const p=G.seats[i].player,k=seatDye(i);return !k?PLAIN[p.cls]:k===true||k.includes('_')?SEATC[p.cls][G.seats[i].no-1]:DYES[clamp(p.dye|0,0,3)].c;};
+const seatCol=i=>{const p=G.seats[i].player,k=seatDye(i);return !k?PLAIN[p.cls]:p.cls==='thief'&&/^thief1_/.test(k)?['#c8702c','#2f7ab0','#3f8a4a'][G.seats[i].no-1]:k===true||k.includes('_')?SEATC[p.cls][G.seats[i].no-1]:dyeOf(p.cls,clamp(p.dye|0,0,3)).c;};
 /* the wolves of a second Beastcaller look different too */
 const wolfDye=i=>i>0&&G.seats.slice(0,i).some(s=>s.player.cls==='beast')?G.seats[i].no===1?true:'wolf_'+G.seats[i].no:false;
 /* two strangers met in event rooms: the merchant's shape in other clothes */
@@ -2003,9 +2061,11 @@ DYE.gambler={'#b8946a':'#c9404b','#7a5233':'#5a2a6a','#c9404b':'#f2c14e','#6a442
 DYE.sage={'#b8946a':'#7a8ab0','#7a5233':'#dcd6c4','#c9404b':'#5a6aa8','#6a4426':'#c2bba4','#f0eef6':'#ffffff'};
 /* The Fallen King. On his throne: 11 at rest, 12 hand raised, 13 pointing. On his feet: 1 sword overhead, 2 charging, 3 cocked back,
    4 swung through, 5 about to charge, 6 sword in the floor. 9 is what is left when the crown lets go of him; 14 and 15 are the crown alone */
+const OWNARM={beast:1,thief:1}; // heroes who are drawn with their weapon in hand
 function castFrame(name,o){
+  if(name==='thief'&&typeof o.q==='string'&&o.q.startsWith('thief1'))return castFrame('fool',{...o,q:o.q.length>6?'fool'+o.q.slice(6):false});
   const p=(o.p||0)%NFR,key=name+p+'|'+(o.m||0)+(o.b?1:0)+(o.w||0)+(o.v||0)+(o.k||1)+(o.q?'q'+(o.q===true?'':o.q):'');
-  return fr(key,()=>{const C=CAST[name],k=o.k||1,P=new Pix(Math.ceil((C.box[0]+2)*k),Math.ceil((C.box[1]+3)*k),Math.ceil((C.box[2]+1)*k),Math.ceil((C.box[3]+2)*k),k);if(o.q)P.q=DYE[o.q===true?name:o.q];C.draw(P,{p:p/NFR,m:o.m||0,b:o.b?1:0,w:o.w||0,v:o.v||0});return P.spr();});
+  return fr(key,()=>{const C=CAST[name],k=o.k||1,P=new Pix(Math.ceil((C.box[0]+2)*k),Math.ceil((C.box[1]+3)*k),Math.ceil((C.box[2]+1)*k),Math.ceil((C.box[3]+2)*k),k);if(o.q)P.q=DYE[o.q===true?name:o.q];C.draw(P,{p:p/NFR,m:o.m||0,b:o.b?1:0,w:o.w||0,v:o.v||0});const S=P.spr();S.top=C.top;return S;});
 }
 /* draw a sprite with its feet on an art-pixel point */
 function put(S,ax,ay,flip,flash){L.drawImage(flip?(flash?S.wf:S.f):(flash?S.wc:S.c),Math.round(ax)-(flip?S.w-S.ax-1:S.ax),Math.round(ay)-S.ay);}
@@ -2139,7 +2199,7 @@ function loadBest(){try{const v=JSON.parse(localStorage.getItem(BEST_KEY)||'null
 function saveBest(b){try{localStorage.setItem(BEST_KEY,JSON.stringify(b));}catch(e){}NET.saved();}
 let best=loadBest();
 const META_KEY='lanternfall-meta-v1';
-const UNLOCK_AT={mercenary:2,mage:3,beast:4}; // bosses beaten in a single run
+const UNLOCK_AT={mercenary:2,mage:3,beast:4,thief:5}; // bosses beaten in a single run
 function loadMeta(){
   let v=null;try{v=JSON.parse(localStorage.getItem(META_KEY)||'null');}catch(e){}
   if(v&&v.unlocked&&typeof v.bosses==='number')return v;
@@ -2151,7 +2211,7 @@ function saveMeta(){try{localStorage.setItem(META_KEY,JSON.stringify(meta));}cat
 let meta=loadMeta();
 function checkUnlocks(){
   const n=[];
-  for(const id in UNLOCK_AT)if(!meta.unlocked[id]&&meta.bosses>=UNLOCK_AT[id]){meta.unlocked[id]=true;n.push({mage:'Mage',beast:'Beastcaller'}[id]||'Mercenary');}
+  for(const id in UNLOCK_AT)if(!meta.unlocked[id]&&meta.bosses>=UNLOCK_AT[id]){meta.unlocked[id]=true;n.push({mage:'Mage',beast:'Beastcaller',thief:'Thief'}[id]||'Mercenary');}
   saveMeta();
   return n;
 }
@@ -2315,7 +2375,8 @@ const CLASSES={
   knight:{name:'Knight',fam:'Sword',desc:'Balanced sword fighter. Average speed and damage. Reflects enemy shots.',hp:6,speed:175,weapon:'sword'},
   mercenary:{name:'Mercenary',fam:'Hammer',desc:'Area-damage hammer. Huge hits, slow swings, tough.',hp:6,speed:155,weapon:'maul',unlock:'Beat the 2nd boss (room 10) in one run'},
   mage:{name:'Mage',fam:'Staff',desc:'Ranged spells only, no melee. Frail but fast.',hp:4,speed:185,weapon:'staff',unlock:'Beat the 3rd boss (room 15) in one run'},
-  beast:{name:'Beastcaller',fam:'Horn',desc:'A weak horn, but two spirit wolves do the biting.',hp:6,speed:175,weapon:'horn',unlock:'Beat the 4th boss (room 20) in one run'}
+  beast:{name:'Beastcaller',fam:'Horn',desc:'A weak horn, but two spirit wolves do the biting.',hp:6,speed:175,weapon:'horn',unlock:'Beat the 4th boss (room 20) in one run'},
+  thief:{name:'Thief',fam:'Daggers',desc:'Very fast. Dash to hide from everyone. Stabs from behind hurt twice as much.',hp:6,speed:205,weapon:'twind',unlock:'Beat the Fallen King (room 25)'}
 };
 const WEAPONS={
   sword:{fam:'blade',name:'Short Sword',tier:0,dmg:2.4,cd:0.36,range:70,arc:1.25},
@@ -2343,11 +2404,19 @@ const WEAPONS={
   frosth:{fam:'horn',name:'Winter Horn',tier:2,dmg:2.05,cd:0.37,spd:450,st:'chill',ch:0.4,cols:['#3a7ab8','#bff0ff','#ffffff']},
   thornh:{fam:'horn',name:'Thorn Horn',tier:2,dmg:2,cd:0.37,spd:440,st:'poison',ch:0.45,cols:['#2f7a3a','#8fe36a','#eaffd0']},
   elderh:{fam:'horn',name:'Elder Horn',tier:3,dmg:2.8,cd:0.36,spd:470,crit:0.1,cols:['#5a2a9a','#c08cff','#ffffff']},
+  /* daggers: short and quick, every third stab is both blades at once */
+  twind:{fam:'dagger',name:'Twin Daggers',tier:0,dmg:2.5,cd:0.3,range:62,arc:0.95},
+  stilet:{fam:'dagger',name:'Stilettos',tier:1,dmg:3.5,cd:0.29,range:64,arc:0.95},
+  emberd:{fam:'dagger',name:'Ember Fangs',tier:2,dmg:4,cd:0.29,range:64,arc:1,st:'burn',ch:0.3},
+  frostd:{fam:'dagger',name:'Frost Fangs',tier:2,dmg:3.8,cd:0.27,range:64,arc:1,st:'chill',ch:0.3},
+  adderd:{fam:'dagger',name:'Adder Fangs',tier:2,dmg:3.7,cd:0.26,range:64,arc:1,st:'poison',ch:0.35},
+  ravend:{fam:'dagger',name:'Raven Talons',tier:3,dmg:5.2,cd:0.26,range:67,arc:1.05,crit:0.15},
   /* legendaries: tier 4, never in shops, forges or ordinary drops */
   kingsbane:{fam:'blade',name:'Kingsbane',tier:4,leg:true,dmg:7,cd:0.28,range:86,arc:1.45,crit:0.2,wave:true,note:'Every swing throws a wave'},
   worldbreaker:{fam:'hammer',name:'Worldbreaker',tier:4,leg:true,dmg:15,cd:0.72,range:96,quake:true,note:'The ground strikes twice'},
   starfall:{fam:'staff',name:'Starfall',tier:4,leg:true,dmg:5,cd:0.26,spd:640,extra:2,pierce:true,cols:['#a0701a','#ffd76a','#ffffff'],note:'Three piercing bolts'},
   wildhunt:{fam:'horn',name:'Horn of the Hunt',tier:4,leg:true,dmg:3.8,cd:0.34,spd:500,wolves:1,cols:['#a0701a','#ffd76a','#ffffff'],note:'One more wolf runs with you'},
+  nightfall:{fam:'dagger',name:'Nightfall',tier:4,leg:true,dmg:6.8,cd:0.24,range:70,arc:1.1,crit:0.15,night:2,note:'You stay hidden for three stabs'},
   /* cursed: very strong, each with a price (`curse`, applied in wield / heal / hurtPlayer). Only from events, altars and vaults */
   bloodlet:{fam:'blade',name:'Bloodletter',tier:3,cursed:true,curse:'heal',dmg:7.4,cd:0.29,range:80,arc:1.4,crit:0.1,note:'Cursed: healing is halved'},
   glassedge:{fam:'blade',name:'Glass Edge',tier:3,cursed:true,curse:'hurt',dmg:8.4,cd:0.32,range:86,arc:1.4,crit:0.1,note:'Cursed: every blow costs 1 more heart'},
@@ -2356,7 +2425,9 @@ const WEAPONS={
   soulst:{fam:'staff',name:'Soul Staff',tier:3,cursed:true,curse:'heal',dmg:4.6,cd:0.28,spd:600,extra:1,cols:['#1f6a4a','#7af0c0','#ffffff'],note:'Cursed: healing is halved'},
   hexrod:{fam:'staff',name:'Hex Rod',tier:3,cursed:true,curse:'dash',dmg:6.8,cd:0.27,spd:640,pierce:true,cols:['#8a2050','#ff6fa8','#ffffff'],note:'Cursed: dashes return 60% slower'},
   boneh:{fam:'horn',name:'Bone Horn',tier:3,cursed:true,curse:'heal',dmg:3.9,cd:0.36,spd:470,crit:0.1,cols:['#6a6250','#f0e8d0','#ffffff'],note:'Cursed: healing is halved'},
-  hollowh:{fam:'horn',name:'Hollow Horn',tier:3,cursed:true,curse:'hp',dmg:4.2,cd:0.36,spd:470,cols:['#8a2050','#ff6fa8','#ffffff'],note:'Cursed: 2 less max health'}
+  hollowh:{fam:'horn',name:'Hollow Horn',tier:3,cursed:true,curse:'hp',dmg:4.2,cd:0.36,spd:470,cols:['#8a2050','#ff6fa8','#ffffff'],note:'Cursed: 2 less max health'},
+  turncoat:{fam:'dagger',name:'Turncoat Knives',tier:3,cursed:true,curse:'hurt',dmg:8.2,cd:0.27,range:70,arc:1.05,crit:0.1,note:'Cursed: every blow costs 1 more heart'},
+  leechd:{fam:'dagger',name:'Leech Fangs',tier:3,cursed:true,curse:'heal',dmg:7.3,cd:0.25,range:68,arc:1.05,crit:0.1,note:'Cursed: healing is halved'}
 };
 function recalc(p){
   const w=WEAPONS[p.weapon];
@@ -2369,8 +2440,8 @@ function recalc(p){
 function newPlayer(cls){
   const C=CLASSES[cls||'knight'];
   const p0={x:W/2,y:12.5*T,r:11,hp:C.hp,maxHp:C.hp,speed:C.speed,dmg:2,atkCD:0.36,atkT:0,range:62,arc:1.25,
-    dashMax:2,dashCharges:2,dashRecharge:1.0,dashRT:0,dashT:0,dashDX:0,dashDY:-1,dashSpeed:560,dashId:0,
-    inv:0,face:-Math.PI/2,lastMove:-Math.PI/2,moving:false,wave:0,leechN:0,leechC:0,thorn:false,crit:0,parry:1,kb:320,
+    dashMax:2,dashCharges:2,dashRecharge:cls==='thief'?.75:1,dashRT:0,dashT:0,dashDX:0,dashDY:-1,dashSpeed:560,dashId:0,
+    inv:0,face:-Math.PI/2,lastMove:-Math.PI/2,moving:false,wave:0,leechN:0,leechC:0,thorn:false,crit:0,parry:1,kb:cls==='thief'?230:320, // quick stabs must not push a foe out of reach
     dmgMul:1,atkMul:1,rangeAdd:0,arcAdd:0,critAdd:0,multi:1,pierce:false,boltAdd:0,weapon:C.weapon,cls:cls||'knight',enchant:null};
   recalc(p0);
   return p0;
@@ -2406,7 +2477,7 @@ const rulesText=o=>RULES.filter(r=>(o||{})[r.id]).map(r=>r.name+': '+r.v[o[r.id]
 const rule=id=>G.rules&&G.rules[id]||0,ruleM=id=>RULES.find(r=>r.id===id).m[rule(id)];
 const today=()=>new Date().toISOString().slice(0,10);
 const hashOf=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,2246822519);return (h^(h>>>13))>>>0;};
-const dailyHero=day=>CLASS_ORDER[hashOf('hero'+(day||today()))%((day||today())<'2026-12-27'?3:4)]; // the Beastcaller joined the daily run on that day; older boards keep their hero
+const dailyHero=day=>{const d=day||today();return CLASS_ORDER[hashOf('hero'+d)%(d<'2026-12-27'?3:d<'2026-12-28'?4:5)];}; // the Beastcaller and the Thief joined the daily run on those days; older boards keep their hero
 /* on a daily run, fn draws the same numbers for everybody */
 function seeded(key,fn){
   if(!G||!G.seed)return fn();
@@ -2442,7 +2513,8 @@ function nearSeat(x,y){let b=0,bd=1e9;G.seats.forEach((s,i)=>{if(s.player.down)r
 /* who a foe is after: it changes its mind only when somebody else is clearly closer, and a boss never in the middle of a move */
 function foeOf(e){
   if(!duo())return 0;
-  const n=nearSeat(e.x,e.y),t=G.seats[e.tg||0];
+  let n=nearSeat(e.x,e.y);const t=G.seats[e.tg||0];
+  if(G.seats[n].player.hid){let bd=1e9;eachUp((p,i)=>{const d=Math.hypot(p.x-e.x,p.y-e.y);if(!p.hid&&d<bd){bd=d;n=i;}});if(t.player.hid&&e.state==='walk')return e.tg=n;} // a hidden Thief is forgotten for somebody else
   if(e.tg==null||t.player.down)return e.tg=n;
   if(n!==e.tg&&e.state==='walk'){const p=t.player,q=G.seats[n].player;if(Math.hypot(q.x-e.x,q.y-e.y)<Math.hypot(p.x-e.x,p.y-e.y)*(e.type==='boss'?.9:.65))e.tg=n;}
   return e.tg;
@@ -2453,6 +2525,74 @@ const getShops=()=>G.seats.map(s=>s.shop),putShops=l=>G.seats.forEach((s,i)=>{s.
 /* push a player; a far away one is told to move itself */
 function shove(p,dx,dy){const s=G.seats[G.cur];if(s.far){s.kx+=dx;s.ky+=dy;}else moveEnt(p,dx,dy);}
 const ctl=()=>G.seats[G.cur].far?G.seats[G.cur].inp:input;
+/* ---------- the Thief ----------
+   A dash hides (p.hid, for p.hidT seconds, or until p.hidN stabs were made): foes go on after the spot where the Thief was last seen (p.hx, p.hy).
+   With a Thief in the run every foe looks somewhere (e.look) and turns only so fast; stabs from behind count BACK times */
+const BACK=2,backMul=()=>BACK+.35*upLv('cruel');
+function hide(p){p.hid=1;p.hidT=1.3+.6*upLv('shade');p.hidN=1+(WEAPONS[p.weapon].night||0);p.hx=p.x;p.hy=p.y;for(let i=0;i<9;i++)burst(p.x+rand(-10,10),p.y+rand(-14,10),i%3?'#5d5488':'#8a80b8',1,60,.5,7);}
+function turnLook(e,dt){
+  const p=G.player,a=Math.atan2(p.y-e.y,p.x-e.x);
+  if(e.look==null||e.spawnT>0){e.look=a;return;}
+  if(p.hid||(e.fx&&e.fx.shock>0)||e.state==='stun')return;
+  const r=(e.state==='walk'?2.7:1.3)*dt;e.look+=clamp(angDiff(a,e.look),-r,r);
+}
+/* run something as if the Thief still stood where they were last seen; nothing done meanwhile can hurt them */
+function lostSight(p,fn){const x=p.x,y=p.y;p.x=p.hx;p.y=p.hy;p.gone=true;try{fn();}finally{p.gone=false;p.x=x+p.x-p.hx;p.y=y+p.y-p.hy;}}
+/* a blow going in direction a: does it land in the back? */
+function behind(e,a){const l=e.rival?G.seats[e.seat].player.face:e.type==='guard'?(e.fa==null?e.dir:e.fa):e.look;return l!=null&&Math.abs(angDiff(a,l))<1.2;}
+function knife(a,mul){
+  const p=G.player,w=WEAPONS[p.weapon],r=rollDmg(),pr=upLv('pr_knife');
+  G.shots.push({own:'p',x:p.x+Math.cos(a)*12,y:p.y+Math.sin(a)*12-4,vx:Math.cos(a)*560,vy:Math.sin(a)*560,r:6,dmg:r.dmg*mul,crit:r.crit,pierce:!!pr,life:.55,hit:new Set(),st:pr?'poison':w.st,ch:pr?.5:w.ch,cols:['#5d5488',WCOL[p.weapon]||'#dfe6f0','#ffffff'],k:'knife'});
+}
+function stab(){
+  const p=G.player,S=G.seats[G.cur],a=aimAngle(),amb=!!p.hid;
+  p.face=a;p.atkT=p.atkCD;
+  if(!S.far)moveEnt(p,Math.cos(a)*7,Math.sin(a)*7);
+  p.swingN=(p.swingN||0)+1;
+  const both=p.swingN%3===0;
+  G.slashes.push({x:p.x,y:p.y,a,t:0,dur:.15,range:p.range,arc:p.arc,flip:both,stab:true});
+  for(const e of G.enemies){
+    if(e.dead||e.spawnT>0)continue;
+    const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);
+    if(d>p.range+e.r||!seesEnt(p.x,p.y,e))continue;
+    const ang=Math.atan2(dy,dx);
+    if(d>p.r+e.r+4&&Math.abs(angDiff(ang,a))>p.arc+Math.atan2(e.r,Math.max(d,1)))continue;
+    const b=amb||behind(e,ang),r=rollDmg();
+    if(upLv('flurry')){if(S.combo===e)S.comboN=Math.min(8,S.comboN+1);else{S.combo=e;S.comboN=0;}}
+    let m=hitDmg(e,r.dmg*(both?1.5:1)*(b?backMul():1)*(1+.05*upLv('flurry')*(S.combo===e?S.comboN:0)));
+    if(b&&upLv('pr_exec')&&e.hp<=e.maxHp*.3)m=e.type==='boss'?m*1.4:Math.max(m,e.hp+1);
+    damageEnemy(e,m,a,r.crit||b);
+    weaponStatus(e);
+    if(Math.random()<.2*upLv('venomb'))addStatus(e,'poison');
+    if(b){
+      burst(e.x,e.y-6,'#eafff6',5,170,.25,3);
+      if(upLv('cutp')&&!e.rival&&Math.random()<.2)dropCoins(e.x,e.y,ri(1,2));
+      if(e.dead&&upLv('clean')){hide(p);p.hidN++;}
+    }
+  }
+  /* shots are cut out of the air, not sent back: that is the Knight's trick */
+  for(const b of G.shots){
+    if(!foeShot(b)||b.fx||b.dead)continue;
+    const dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy);
+    if(d>p.range+b.r+6||!sees(p.x,p.y,b.x,b.y)||Math.abs(angDiff(Math.atan2(dy,dx),a))>p.arc+0.25)continue;
+    b.dead=true;burst(b.x,b.y,'#dfe6f0',6,140,.25,3);sfx('parry');
+  }
+  if(p.hid&&--p.hidN<=0)p.hid=0;
+  if(upLv('dirk')&&p.swingN%(5-upLv('dirk'))===0)knife(a,.9);
+  sfx('slash');
+}
+/* what a dash does for the Thief */
+function slipAway(p){
+  if(upLv('smoke')){
+    for(const e of G.enemies)if(!e.dead&&e.spawnT<=0&&e.type!=='boss'&&Math.hypot(e.x-p.x,e.y-p.y)<70+e.r&&seesEnt(p.x,p.y,e))e.fx.shock=Math.max(e.fx.shock||0,.4+.4*upLv('smoke'));
+    if(upLv('pr_fog'))pzone({k:'pcloud',x:p.x,y:p.y,r:62,act:2.2,fade:.5},.5,e=>{if(!(e.fx.poison>1.2))addStatus(e,'poison');damageEnemy(e,p.dmg*.2,0,false,true);});
+  }
+  if(upLv('fan')){
+    const l=G.enemies.filter(e=>!e.dead&&!e.echo&&e.spawnT<=0&&Math.hypot(e.x-p.x,e.y-p.y)<270&&seesEnt(p.x,p.y,e)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
+    if(l.length)for(let i=0;i<2*upLv('fan');i++){const e=l[i%l.length];knife(Math.atan2(e.y-p.y,e.x-p.x)+(i>=l.length?(i%2?.14:-.14):0),.8);}
+  }
+  hide(p);
+}
 /* ---------- upgrades ---------- */
 const curseOf=()=>WEAPONS[G.player.weapon].curse;
 /* change weapon; a cursed one takes its price while you hold it and gives it back when you let go */
@@ -2518,6 +2658,17 @@ const UPS=[
   {id:'ambush',cat:'Offense',name:'Ambush',desc:'The first bite on each foe deals double damage.',max:2,only:['horn'],apply:()=>{}},
   {id:'echoh',cat:'Offense',name:'Echoing horn',desc:'Blasts pass through foes and fly further.',max:1,only:['horn'],apply:()=>{}},
   {id:'rally',cat:'Mobility',name:'Rally',desc:'Each dash brings fallen wolves back 2 seconds sooner.',max:2,only:['horn'],apply:()=>{}},
+  {id:'cruel',cat:'Offense',name:'Cruel blades',desc:'Stabs from behind hurt even more.',max:3,only:['dagger'],apply:()=>{}},
+  {id:'longd',cat:'Offense',name:'Longer blades',desc:'Your stabs reach further and wider.',max:3,only:['dagger'],apply:p=>{p.rangeAdd+=9;p.arcAdd+=0.08;}},
+  {id:'flurry',cat:'Offense',name:'Flurry',desc:'Each stab in a row on the same foe hits 5% harder, up to 40%.',max:2,only:['dagger'],apply:()=>{}},
+  {id:'venomb',cat:'Offense',name:'Venomed blades',desc:'Stabs have a 20% chance to poison.',max:2,only:['dagger'],apply:()=>{}},
+  {id:'dirk',cat:'Offense',name:'Spare dirks',desc:'Every 4th stab also throws a knife.',max:2,only:['dagger'],apply:()=>{}},
+  {id:'fan',cat:'Mobility',name:'Fan of knives',desc:'Each dash throws 2 knives at the nearest foes.',max:2,only:['dagger'],apply:()=>{}},
+  {id:'shade',cat:'Mobility',name:'Long shadow',desc:'You stay hidden half a second longer after a dash.',max:2,only:['dagger'],apply:()=>{}},
+  {id:'smoke',cat:'Defense',name:'Smoke bomb',desc:'Dashing stuns the foes next to you.',max:2,only:['dagger'],apply:()=>{}},
+  {id:'evade',cat:'Defense',name:'Sidestep',desc:'10% chance that a blow misses you.',max:2,only:['dagger'],apply:()=>{}},
+  {id:'clean',cat:'Offense',name:'Clean kill',desc:'Killing a foe from behind hides you again.',max:1,only:['dagger'],apply:()=>{}},
+  {id:'cutp',cat:'Defense',name:'Pickpocket',desc:'Stabs from behind may shake loose a coin or two.',max:1,only:['dagger'],apply:()=>{}},
   {id:'greed',cat:'Defense',name:'Cutpurse',desc:'Find 25% more gold.',max:3,apply:()=>{}},
   {id:'heart',cat:'Vitality',name:'Iron heart',desc:'+1 max health and heal 1.',max:5,apply:p=>{p.maxHp++;heal(1);}},
   {id:'leech',cat:'Vitality',name:'Leech',desc:'Heal 1 every few kills.',max:3,apply:p=>{p.leechN=p.leechN?Math.max(6,p.leechN-2):10;p.leechC=0;}},
@@ -2538,6 +2689,9 @@ const UPS=[
   {id:'pr_alpha',cat:'Offense',name:'The alpha',desc:'One wolf grows huge. It bites twice as hard and hits all around it.',max:1,only:['horn'],pair:['pack','fangs'],apply:()=>{}},
   {id:'pr_pest',cat:'Offense',name:'Plague pack',desc:'Foes who die poisoned pass it on to those nearby.',max:1,only:['horn'],pair:['rot','hunt'],apply:()=>{}},
   {id:'pr_dirge',cat:'Offense',name:'Dirge',desc:'Howls stun everyone they reach.',max:1,only:['horn'],pair:['howl','echoh'],apply:()=>{}},
+  {id:'pr_exec',cat:'Offense',name:'Execution',desc:'Stabs from behind kill weakened foes outright. Bosses take extra damage.',max:1,only:['dagger'],pair:['cruel','flurry'],apply:()=>{}},
+  {id:'pr_fog',cat:'Offense',name:'Choking smoke',desc:'Your smoke hangs in the air and poisons.',max:1,only:['dagger'],pair:['smoke','venomb'],apply:()=>{}},
+  {id:'pr_knife',cat:'Offense',name:'Knife storm',desc:'Thrown knives fly through foes and poison them.',max:1,only:['dagger'],pair:['dirk','fan'],apply:()=>{}},
   {id:'pr_eye',cat:'Offense',name:'Deadly eye',desc:'Double damage becomes two and a half times.',max:1,pair:['crit','edge'],apply:()=>{}},
   {id:'pr_oath',cat:'Vitality',name:'Blood oath',desc:'Leech heals 2 instead of 1.',max:1,pair:['leech','heart'],apply:()=>{}},
   {id:'pr_step',cat:'Mobility',name:'Phantom step',desc:'Nothing can hurt you for a moment after each dash.',max:1,pair:['fleet','dashc'],apply:()=>{}},
@@ -2553,18 +2707,19 @@ const REPEATS=[
   {id:'r_gold',cat:'Defense',name:'Salvage',desc:'Find 60 gold in the rubble.',max:Infinity,apply:p=>{G.gold+=60;txt(p.x,p.y-30,'+60g','#ffd76a');}}
 ];
 /* ---------- loot, gold, shop, status, props ---------- */
-const CLASS_ORDER=['knight','mercenary','mage','beast'];
-const atkWord=cls=>({mage:'Cast',mercenary:'Smash',beast:'Call'})[cls]||'Slash'; // on the touch button
+const CLASS_ORDER=['knight','mercenary','mage','beast','thief'];
+const atkWord=cls=>({mage:'Cast',mercenary:'Smash',beast:'Call',thief:'Stab'})[cls]||'Slash'; // on the touch button
 const WCOL={kingsbane:'#ffd76a',worldbreaker:'#ffd76a',starfall:'#ffd76a',sword:'#e8eef8',steel:'#c3d6ff',flame:'#ff9a3a',frost:'#9fe8ff',vorpal:'#d08cff',
   maul:'#8a93a8',warhammer:'#c3cad8',thunder:'#ffe86a',cinder:'#ff8a3a',titan:'#e8c25a',
   viper:'#8fe36a',plague:'#7ab84a',briarst:'#8fe36a',
   staff:'#8fd0ff',firest:'#ff9a3a',frostw:'#bff0ff',storm:'#ffe86a',scepter:'#c08cff',
   bloodlet:'#d8404e',glassedge:'#a8f0e0',gravemaker:'#8a78b0',dread:'#b848c8',soulst:'#7af0c0',hexrod:'#ff6fa8',
-  horn:'#d9b67a',brassh:'#f0c050',emberh:'#ff8a3a',frosth:'#9fe8ff',thornh:'#8fc85a',elderh:'#b88cff',wildhunt:'#ffd76a',boneh:'#f0e8d0',hollowh:'#e05a90'};
+  horn:'#d9b67a',brassh:'#f0c050',emberh:'#ff8a3a',frosth:'#9fe8ff',thornh:'#8fc85a',elderh:'#b88cff',wildhunt:'#ffd76a',boneh:'#f0e8d0',hollowh:'#e05a90',
+  twind:'#dfe6f0',stilet:'#b8d0ff',emberd:'#ff9a3a',frostd:'#9fe8ff',adderd:'#8fe36a',ravend:'#c08cff',nightfall:'#ffd76a',turncoat:'#ff6fa8',leechd:'#d8404e'};
 const STNAME={burn:'Burn',chill:'Chill',shock:'Shock',poison:'Poison'};
 const STCOL={burn:'#ff9a3a',chill:'#9fe8ff',shock:'#ffe86a',poison:'#8fe36a'};
 function famOf(){return WEAPONS[G.player.weapon].fam;}
-const NODUEL=['parry','finish','breaker','rampage','greed','leech','nova','hunt','ambush','pr_pest'];
+const NODUEL=['parry','finish','breaker','rampage','greed','leech','nova','hunt','ambush','pr_pest','smoke','evade','clean','cutp','pr_exec'];
 function eligible(u){
   const fam=famOf();
   if(duel()&&NODUEL.includes(u.id))return false;
@@ -2596,7 +2751,7 @@ function pickWeapon(tier){
 function wDesc(id){
   const w=WEAPONS[id];
   return 'Damage '+w.dmg+(w.st?' / '+STNAME[w.st]+' '+Math.round(w.ch*100)+'%':'')+
-    (w.fam==='hammer'?' / Area slam':w.fam==='staff'?' / Ranged':w.fam==='horn'?' / Bite '+(w.dmg*WOLF.bite).toFixed(1):'')+(w.crit?' / Crit +'+Math.round(w.crit*100)+'%':'')+(w.note?' / '+w.note:'');
+    (w.fam==='hammer'?' / Area slam':w.fam==='staff'?' / Ranged':w.fam==='horn'?' / Bite '+(w.dmg*WOLF.bite).toFixed(1):w.fam==='dagger'?' / Behind '+(w.dmg*BACK).toFixed(1):'')+(w.crit?' / Crit +'+Math.round(w.crit*100)+'%':'')+(w.note?' / '+w.note:'');
 }
 function dropWeapon(x,y,tier){
   const id=pickWeapon(tier);
@@ -3738,7 +3893,7 @@ function oldTheme(){
 const KINGHP=1.3,MIMICHP=.55; // how long the last fight lasts, and the one with the Great Mimic
 /* how long bosses last against each kind of weapon: this is what evens out the heroes. More damage would not help, boss health follows it.
    Swords must stand close and get hit about twice as often, so their fights are short */
-const BOSSF={blade:.45,hammer:1.3,staff:1.08,horn:.72},RUSHF={blade:.45,hammer:.95,staff:1.08,horn:.8}; // RUSHF: in boss rush
+const BOSSF={blade:.45,hammer:1.3,staff:1.08,horn:.72,dagger:.35},RUSHF={blade:.45,hammer:.95,staff:1.08,horn:.8,dagger:.52}; // RUSHF: in boss rush
 function bossHp(bid){
   const nth=G.bossN+(bid?1:0);bid=bid||bossId(G.bossN);
   let dps=0;
@@ -4263,6 +4418,7 @@ function slash(){
   if(w.fam==='blade'){slashBlade();propsCone(p.x,p.y,p.face,p.range+10,p.arc);}
   else if(w.fam==='hammer')slam();
   else if(w.fam==='horn')blow();
+  else if(w.fam==='dagger'){stab();propsCone(p.x,p.y,p.face,p.range+10,p.arc);}
   else cast();
 }
 function slam(){
@@ -4480,6 +4636,8 @@ function killEnemy(e){
 function hurtPlayer(n,fx,fy){
   const p=G.player;
   if(p.braceT>0)return;
+  if(p.gone)return; // they struck where the Thief no longer is
+  if(upLv('evade')&&Math.random()<.1*upLv('evade')){p.inv=.6;txt(p.x,p.y-28,'Missed','#b8c0e0');sfx('dash');return;}
   if(G.relics.aegis&&!G.aegisUsed){
     G.aegisUsed=true;p.inv=0.8;sfx('parry');txt(p.x,p.y-28,'Blocked','#b08cff');burst(p.x,p.y,'#b08cff',16,200,0.5,3);return;
   }
@@ -4506,7 +4664,7 @@ function hurtPlayer(n,fx,fy){
       burst(p.x,p.y,'#ff9a3a',40,280,0.8,5);ringFx(p.x,p.y,150,0.6,'#ffb04a');sfx('boss');
       ownBanner({t:2,max:2,title:'You rise again',sub:by});return;
     }
-    p.hp=0;p.down=true;p.revT=0;p.dashT=0;p.moving=false;
+    p.hp=0;p.down=true;p.revT=0;p.dashT=0;p.moving=false;p.hid=0;
     if(G.seats.some(s=>!s.player.down)){burst(p.x,p.y,'#c9404b',20,200,0.6,4);txt(p.x,p.y-30,'Down','#e86a6a');return;} // the other one fights on
     die();
   }
@@ -5694,7 +5852,7 @@ function updateEnemy(e,dt){
     case 'boss':updateBoss(e,dt,p,d,ang);if(e.dead||e.hide||e.z>0||(e.echo&&e.state!=='charge'))return;break;
   }
   if(e.state!=='stun'&&e.state!=='idle'&&e.state!=='wake'&&e.state!=='flee'&&e.type!=='bomber')eachUp(q=>{
-    if(q.inv>0||q.dashT>0||(q===p?d:Math.hypot(q.x-e.x,q.y-e.y))>=e.r+q.r-3)return;
+    if(q.hid||q.inv>0||q.dashT>0||(q===p?d:Math.hypot(q.x-e.x,q.y-e.y))>=e.r+q.r-3)return;
     hurtPlayer(e.type==='boss'&&e.state==='charge'&&G.bossN>1?2:1,e.x,e.y); // the first boss goes easier
     if(e.type==='bat'){e.state='flee';e.st=1.1;}
   });
@@ -5721,6 +5879,7 @@ function updatePlayer(dt){
   if(p.inv>0)p.inv-=dt;
   if(p.braceT>0)p.braceT-=dt;
   if(p.ripT>0)p.ripT-=dt;
+  if(p.hid&&!guest&&(p.hidT-=dt)<=0)p.hid=0;
   if(p.rampT>0)p.rampT-=dt;
   if(p.wardT>0)p.wardT-=dt;
   if(p.cryT>0)p.cryT-=dt;
@@ -5751,6 +5910,7 @@ function updatePlayer(dt){
       p.inv=Math.max(p.inv,upLv('pr_step')?0.5:0.28);
       p.dashId++;
       if(upLv('riposte'))p.ripT=1.5;
+      if(p.cls==='thief'){p.inv=Math.max(p.inv,.6);if(guest)p.hid=1;else slipAway(p);}
       if(upLv('rally')&&!guest)for(const q of S.pack||[])if(q.out>0)q.out=Math.max(0.01,q.out-2*upLv('rally'));
       if(upLv('nova')&&!guest){const k=2+2*upLv('nova');for(let i=0;i<k;i++){boltAt(i*TAU/k,p.dmg*0.9,false,420,5,false);Object.assign(G.shots[G.shots.length-1],{life:0.5,pierce:false,seek:0,bounce:0,boom:0});}} // plain small bolts: with the staff's own upgrades on them a dash cleared the room
       if(far)NET.skip=G.cur; // they have seen it on their own screen already
@@ -6020,10 +6180,11 @@ function update(dt){
   eachSeat(p=>{if(p.down){if(!duel())lieDown(p,dt);return;}updatePlayer(dt);tagOwn();updatePet(dt);updatePack(dt);});
   if(duel()){NET.duelStep(dt);return;}
   if(G.stopT>0)G.stopT-=dt;
+  const sly=G.seats.some(s=>s.player.cls==='thief');
   for(const e of G.enemies){
     // bosses only stay frozen for half as long
     if(G.stopT>0&&e.spawnT<=0&&(e.type!=='boss'||G.stopT>2)){if(e.flash>0)e.flash-=dt;continue;}
-    as(foeOf(e),()=>updateEnemy(e,dt));
+    as(foeOf(e),()=>{const p=G.player;if(sly)turnLook(e,dt);if(p.hid)lostSight(p,()=>updateEnemy(e,dt));else updateEnemy(e,dt);});
   }
   const es=G.enemies;
   for(let i=0;i<es.length;i++)for(let j=i+1;j<es.length;j++){
@@ -6142,10 +6303,10 @@ const ENDLEN={break:BREAKT,free:FREET,rush:1.6};
 const runWon=()=>G.end&&!!ENDLEN[G.end.kind];
 let endT=0;
 const LINES={
-  break:{knight:['The knight lays down the sword.','There is nothing left below to guard against.'],mercenary:['The mercenary keeps one gold coin.','The job is done, and it paid.'],mage:['The mage lets the last lights go.','They know the way home.'],beast:['The Beastcaller lets the wolves run free.','By evening they are back.']},
-  free:{knight:['The old king asks for the knight\'s name.','No one has asked in years.'],mercenary:['The king offers half the treasury.','The mercenary settles for breakfast.'],mage:['The king asks if it was all a dream.','The mage says yes, a long one.'],beast:['The old king pets the nearest wolf.','To everyone\'s surprise, it lets him.']},
-  wear:{knight:['The knight takes the throne.','The guards kneel. They always do.'],mercenary:['The mercenary takes the throne.','It is the best pay so far.'],mage:['The mage takes the throne.','The crown hums an old song.'],beast:['The Beastcaller takes the throne.','The wolves take the carpet.']},
-  reign:{knight:['The throne is full again.','The knight waits for someone braver.'],mercenary:['The throne is full again.','The mercenary counts gold no one will spend.'],mage:['The throne is full again.','The mage listens to the crown.'],beast:['The throne is full again.','Something howls in the lower halls.']}
+  break:{knight:['The knight lays down the sword.','There is nothing left below to guard against.'],mercenary:['The mercenary keeps one gold coin.','The job is done, and it paid.'],mage:['The mage lets the last lights go.','They know the way home.'],beast:['The Beastcaller lets the wolves run free.','By evening they are back.'],thief:['The thief looks at the sunrise and is gone.','So is the treasury.']},
+  free:{knight:['The old king asks for the knight\'s name.','No one has asked in years.'],mercenary:['The king offers half the treasury.','The mercenary settles for breakfast.'],mage:['The king asks if it was all a dream.','The mage says yes, a long one.'],beast:['The old king pets the nearest wolf.','To everyone\'s surprise, it lets him.'],thief:['The old king thanks the thief warmly.','His ring is already missing.']},
+  wear:{knight:['The knight takes the throne.','The guards kneel. They always do.'],mercenary:['The mercenary takes the throne.','It is the best pay so far.'],mage:['The mage takes the throne.','The crown hums an old song.'],beast:['The Beastcaller takes the throne.','The wolves take the carpet.'],thief:['The thief takes the throne.','It is the largest thing they ever took.']},
+  reign:{knight:['The throne is full again.','The knight waits for someone braver.'],mercenary:['The throne is full again.','The mercenary counts gold no one will spend.'],mage:['The throne is full again.','The mage listens to the crown.'],beast:['The throne is full again.','Something howls in the lower halls.'],thief:['The throne is full again.','Look twice, and it is empty.']}
 };
 function dropCrown(){
   const q=G.lastE||{x:W/2,y:H/2},c={x:clamp(q.x,90,W-90),y:clamp(q.y,150,H-90),r:16};unstick(c);
@@ -6235,11 +6396,11 @@ const throneSpr=()=>pixSpr('throne',74,84,36,80,THRONE);
 const swordSpr=()=>pixSpr('fsword',16,40,7,37,P=>{const g='#f2c14e';P.r(-1,-36,3,3,g).r(0,-33,2,5,'#5a3a28').r(-5,-28,12,3,g);P.r(-1,-25,4,19,'#dfe6f0').r(0,-6,2,4,'#dfe6f0');P.r(1,-24,1,17,'#8a93a8');});
 /* a hero in the closing pictures, feet at x,y */
 /* where a crown sits: on the head, not on the antlers */
-const headTop=(cls,S)=>cls==='beast'?25:S.bh;
+const headTop=(cls,S)=>cls==='beast'?25:S.top||S.bh;
 function endHero(i,x,y,o){
   const p=G.seats[i].player,S=castFrame(p.cls,{p:Math.floor(G.clock*(o.m?11:4)+i*2)%NFR,m:o.m?1:0,q:seatDye(i),v:hornCol(p)});
   shadow(x*2,y*2,11);
-  if(p.cls==='beast'){put(S,x,y+1,!!o.fl,false);return y-headTop('beast');}
+  if(OWNARM[p.cls]){put(S,x,y+1,!!o.fl,false);return y-headTop(p.cls,S);}
   const W2=weaponSpr(p.weapon,o.a);
   if(o.behind)put(W2,x+(o.wx==null?5:o.wx),y+(o.wy==null?-8:o.wy),false,false);
   put(S,x,y+1,!!o.fl,false);
@@ -6336,6 +6497,10 @@ function drawDawn(){
       endHero(i,x,y,{a:-2.3,wx:-3,wy:-10,behind:true});const f=(Math.max(0,q)*.9)%1.4;if(q>0){const h=f<1?Math.sin(f*Math.PI)*24:0,w=Math.floor(G.clock*12)%3;px(x+9-(w===1?1:2),Math.round(y-13-h)-1,w===1?3:5,5,DK);px(x+9-(w===1?0:1),Math.round(y-13-h),w===1?1:3,3,'#ffd24d');}
     }else if(cls==='beast'){ // the wolves run off into the morning
       const f=Math.max(0,q-.6);endHero(i,x,y,{});wolves(f*f*34,f*3,0);
+    }else if(cls==='thief'){ // a puff of smoke, and only a coin is left
+      const f=q-1.1;if(f<0)endHero(i,x,y,{});
+      else{px(x-1,y-3,5,4,DK);px(x,y-2,3,2,'#ffd24d');if(f>1&&f%2<.15)px(x+1,y-6,1,3,'#ffffff');}
+      if(f>-.12&&f<.8)for(let j=0;j<9;j++){const a=j*TAU/9,k=clamp((f+.12)/.9,0,1),r=Math.round(6*(1-k));if(r>0)pdisc(L,Math.round(x+Math.cos(a)*(5+k*12)),Math.round(y-10+Math.sin(a)*(7+k*8)-k*8),r,j%3?'#8a80b8':'#5d5488');}
     }else{ // lights rise out of the grass and drift away
       endHero(i,x,y,{a:-Math.PI/2,wy:-12+Math.round(-3*clamp(q*2,0,1))});if(q>0)for(let j=0;j<18;j++){const f=q*.32-j*.055;if(f<=0||f>1)continue;const X=Math.round(x+6+Math.sin(j*2.1+f*5)*(8+f*60)+f*j*3),Y=Math.round(y-26-f*190);px(X-1,Y,3,1,j%2?'#c8fbff':'#fff0b8');px(X,Y-1,1,3,'#ffffff');}
     }
@@ -6497,7 +6662,7 @@ function openClass(){
   state='class';$('whoT').textContent=NET.duel?'Who fights?':'Who descends?';
   musicStart();
   const box=$('classCards');box.innerHTML='';
-  const catc={knight:'c-Defense',mercenary:'c-Offense',mage:'c-Mobility',beast:'c-Vitality'};
+  const catc={knight:'c-Defense',mercenary:'c-Offense',mage:'c-Mobility',beast:'c-Vitality',thief:'c-Loot'};
   CLASS_ORDER.forEach((id,i)=>{
     const C=CLASSES[id],open=!!meta.unlocked[id]||!!NET.duel; // every hero may duel
     const b=document.createElement('button');
@@ -6519,9 +6684,9 @@ function openClass(){
     const mark=()=>[...sw.children].forEach((q,j)=>{q.classList.toggle('on',j===myDye(id));});
     const wear=j=>{
       if(hasDye(id,j)){(meta.dye||(meta.dye={}))[id]=j;saveMeta();sfx('pick');mark();ds.textContent=C.desc;}
-      else{ds.textContent=DYES[j].how;sfx('nope');}
+      else{ds.textContent=dyeOf(id,j).how;sfx('nope');}
     };
-    DYES.forEach((q,j)=>{const s=document.createElement('i'),h=hasDye(id,j);s.style.setProperty('--d',q.c||PLAIN[id]);if(!h)s.className='no';sw.appendChild(s);});
+    DYES.forEach((q,j)=>{const s=document.createElement('i'),h=hasDye(id,j);s.style.setProperty('--d',dyeOf(id,j).c||PLAIN[id]);if(!h)s.className='no';sw.appendChild(s);});
     mark();if(open)b.append(sw);
     b.addEventListener('click',e=>{
       const j=[...sw.children].findIndex(q=>{const r=q.getBoundingClientRect(),m=r.width*.2;return r.width&&e.clientX>=r.left-m&&e.clientX<=r.right+m&&e.clientY>=r.top-m&&e.clientY<=r.bottom+m;});
@@ -6554,7 +6719,7 @@ function drawPortraits(){
     g.fillStyle='rgba(20,10,30,.35)';g.fillRect(12,31,15,2);
     const won=(meta.crowns||{})[id];
     if(won){if(won.normal){const I=iconSpr('crown','#c9303f');g.drawImage(I.c,1,0);}if(won.nightmare){const I=iconSpr('crownn','#d8404e');g.drawImage(I.c,40-I.w-1,0);}}
-    g.drawImage(S.c,19-S.ax,32-S.ay);if(id!=='beast')g.drawImage(w.c,24-w.ax,24-w.ay);
+    g.drawImage(S.c,19-S.ax,32-S.ay);if(!OWNARM[id])g.drawImage(w.c,24-w.ax,24-w.ay);
   }
 }
 /* the title, cut from gold with a glint that runs across it now and then */
@@ -6938,9 +7103,9 @@ function drawCampfire(t,cx){
   }
 }
 function drawCamp(list){
-  const n=Math.floor(G.clock*4),who=(id,x,y,fl,a,o)=>list.push({y:y*2-14,fn:()=>{shadow(x*2,y*2,11);put(castFrame(id,{p:(n+o)%NFR,q:dyeKey(id,myDye(id))}),x,y,fl,false);if(id!=='beast')put(weaponSpr(CLASSES[id].weapon,a),x+(fl?-6:5),y-8,false,false);}});
+  const n=Math.floor(G.clock*4),who=(id,x,y,fl,a,o)=>list.push({y:y*2-14,fn:()=>{shadow(x*2,y*2,11);put(castFrame(id,{p:(n+o)%NFR,q:dyeKey(id,myDye(id))}),x,y,fl,false);if(!OWNARM[id])put(weaponSpr(CLASSES[id].weapon,a),x+(fl?-6:5),y-8,false,false);}});
   list.push({y:320,fn:()=>{L.save();L.translate(130,80);drawCampfire(G.clock,240);L.restore();}});
-  who('mercenary',438,166,true,-1.9,3);who('mage',372,130,false,-1.35,5);who('beast',334,132,false,0,1);
+  who('mercenary',438,166,true,-1.9,3);who('mage',372,130,false,-1.35,5);who('beast',334,132,false,0,1);who('thief',416,138,true,0,6);
   list.push({y:256,fn:()=>{shadow(612,270,9);put(castFrame('wolf',{k:.75,p:(n+4)%NFR}),306,134,false,false);}});
 }
 /* ---------- the forge: a fire, an anvil and a smith, 14 pictures to a blow; the hammer lands at .78 ---------- */
@@ -7155,7 +7320,7 @@ function enemyPose(e){
   o.p=(Math.floor(e.t*rate)+e.sd)%NFR;
   if(e.type==='mimic'&&s==='idle')o.p=0;
   /* face the way it is going when it charges, otherwise face the player */
-  const fx=e.faceA!=null?Math.cos(e.faceA)*20:(s==='dash'||s==='charge')?Math.cos(e.lockA==null?(e.dir||0):e.lockA)*20:p.x-e.x;
+  const fx=e.faceA!=null?Math.cos(e.faceA)*20:(s==='dash'||s==='charge')?Math.cos(e.lockA==null?(e.dir||0):e.lockA)*20:e.look!=null?Math.cos(e.look)*20:p.x-e.x;
   if(Math.abs(fx)>5)e.fl=fx<0;
   e.bh=castFrame(n,{v:e.type==='slime'?o.v:0,k:o.k}).bh;
   return castFrame(n,o);
@@ -7258,12 +7423,12 @@ function drawFallen(f){
   else{const c=crumble(toppled(src),Math.min(5,n));L.drawImage(c,ax-Math.round(c.width/2),gy-Math.round(c.height/2)-3);}
 }
 /* ---------- the player ---------- */
-const hornCol=p=>p.cls==='beast'?WCOL[p.weapon]:0;
+const hornCol=p=>OWNARM[p.cls]?WCOL[p.weapon]:0;
 function drawPlayer(){
   const p=G.player,cls=p.cls,a=p.face,right=Math.cos(a)>=0,back=Math.sin(a)<-0.4,side=right?1:-1,fam=WEAPONS[p.weapon].fam;
   let swing=null;for(const s of G.slashes)if((s.by||0)===G.cur)swing=s;
   const dash=p.dashT>0;
-  const m=dash?2:p.moving?1:0,q2=seatDye(G.cur),o={p:Math.floor(G.clock*(m?13:4))%NFR,m,b:back,q:q2,v:hornCol(p),w:cls==='beast'&&p.atkT>p.atkCD-0.22?1:0};
+  const m=dash?2:p.moving?1:0,q2=seatDye(G.cur),o={p:Math.floor(G.clock*(m?13:4))%NFR,m,b:back,q:q2,v:hornCol(p),w:cls==='beast'&&p.atkT>p.atkCD-0.22?1:cls==='thief'&&p.atkT>p.atkCD-0.15?(p.swingN%3?1:2):0};
   let ax=Math.round(p.x/2),gy=Math.round(p.y/2)+7;
   shadow(p.x,p.y+14,11);
   if(state==='dead'||p.down){
@@ -7283,6 +7448,7 @@ function drawPlayer(){
   }
   let ang=a,lean=0;
   if(cls==='beast')lean=o.w?-1:0;
+  else if(cls==='thief')lean=o.w?2:0;
   else if(cls==='mage'){
     const casting=p.atkT>p.atkCD-0.14;
     ang=casting?a:-Math.PI/2+side*0.22;lean=casting?-1:0;
@@ -7294,10 +7460,11 @@ function drawPlayer(){
   ax+=Math.round(Math.cos(a)*lean);const ly=gy+Math.round(Math.sin(a)*lean*.5);
   const bob=o.m?-Math.round(Math.abs(S2(o.p/NFR))):(o.p>=NFR/2?1:0),hx=ax+side*(cls==='mage'?6:5),hy=ly-8+bob,W2=weaponSpr(p.weapon,ang);
   if(blink)L.globalAlpha=0.45;
-  if(back&&cls!=='beast')put(W2,hx,hy,false,false);
+  if(p.hid)L.globalAlpha=duel()&&G.cur!==ME?.16:.55;
+  if(back&&!OWNARM[cls])put(W2,hx,hy,false,false);
   put(S,ax,ly,!right,G.flash>.22);
   if(G.worn)put(crownHead(D.id==='nightmare'?1:0),ax,ly-headTop(cls,S)+4+(o.p>=NFR/2&&!o.m?1:0),!right,false);
-  if(!back&&cls!=='beast')put(W2,hx,hy,false,false);
+  if(!back&&!OWNARM[cls])put(W2,hx,hy,false,false);
   if(cls==='mage'&&p.atkT>p.atkCD-0.14){const x=Math.round(hx+Math.cos(ang)*13),y=Math.round(hy+Math.sin(ang)*13);px(x-3,y,7,1,'#ffffff');px(x,y-3,1,7,'#ffffff');}
   L.globalAlpha=1;
   /* dust kicked up by running feet */
@@ -7319,9 +7486,18 @@ function drawSlam(s){
   if(u<.25)pdisc(L,cx,cy,Math.round(R*.35),'rgba(255,246,214,.7)');
   L.globalAlpha=1;
 }
+/* a stab: a quick thin streak, two of them when both blades strike */
+function drawStab(s){
+  const u=s.t/s.dur,wc=WCOL[(G.seats[s.by||0]||G.seats[0]).player.weapon]||'#dfe6f0',ca=Math.cos(s.a),sa=Math.sin(s.a),R=s.range*.5,h=R*Math.min(1,.45+u*1.5),t=R*Math.max(.3,u*1.05);
+  for(const o of s.flip?[-5,5]:[0])for(let d=t;d<=h;d+=.7){
+    const k=(d-t)/Math.max(1,h-t),w=k>.85?1:Math.round(1+k*2.4),x=s.x/2+ca*d-sa*o*(1-k*.4),y=s.y/2-4+sa*d+ca*o*(1-k*.4);
+    px(Math.round(x-w/2),Math.round(y-w/2),w,w,k>.6?'#ffffff':mixHex(wc,'#ffffff',k*.7));
+  }
+}
 /* a flat crescent, thin at the tail and thick at the blade */
 function drawSlash(s){
   if(s.slam){drawSlam(s);return;}
+  if(s.stab){drawStab(s);return;}
   const u=s.t/s.dur,f=1-Math.pow(1-Math.min(1,u*1.6),2),st=s.a+(s.flip?s.arc:-s.arc),en=s.a+(s.flip?-s.arc:s.arc),tail=st+(en-st)*Math.max(0,(u-.35)/.65),head=st+(en-st)*f;
   const cx=Math.round(s.x/2),cy=Math.round(s.y/2),R=s.range*0.84/2,n=Math.ceil(Math.abs(head-tail)*R*1.5),wc=WCOL[(G.seats[s.by||0]||G.seats[0]).player.weapon]||'#e8f0ff';
   for(let i=0;i<=n;i++){
@@ -7430,6 +7606,7 @@ function warnMark(e,col){
 function drawShots(){
   for(const b of G.shots){
     const cx=Math.round(b.x/2),cy=Math.round(b.y/2),a=Math.atan2(b.vy,b.vx),ca=Math.cos(a),sa=Math.sin(a);
+    if(b.k==='knife'){for(let i=-4;i<=5;i++){const w=i<-1?2:1;px(Math.round(cx+ca*i),Math.round(cy+sa*i),w,w,i<-2?'#5a4030':i===-2?'#f2c14e':i===5?'#ffffff':b.cols[1]);if(i>-2&&i<3)px(Math.round(cx+ca*i-sa),Math.round(cy+sa*i+ca),1,1,b.cols[1]);}continue;}
     if(b.wave){
       const R=Math.max(8,Math.round(b.r*0.7));
       for(let t=-1;t<=1;t+=0.06){const an=a+t,th=Math.round(3*(1-Math.abs(t)))+1;for(let j=0;j<th;j++)px(Math.round(cx+Math.cos(an)*(R-j)),Math.round(cy+Math.sin(an)*(R-j)),1,1,b.k==='fire'?(j?'#ff9a3a':'#ffe08a'):b.k==='horn'&&b.cols?b.cols[j?1:2]:j?'#bfd0ee':'#ffffff');}
@@ -7913,7 +8090,7 @@ window.addEventListener('keydown',e=>{
     }
     if((state==='title'&&!$('ovTitle').hidden||state==='dead')&&c==='Enter'&&!/^(BUTTON|A)$/.test(e.target.tagName)&&!ranking())openClass();
     if(state==='class'){
-      const n=(c==='Digit1'||c==='Numpad1')?0:(c==='Digit2'||c==='Numpad2')?1:(c==='Digit3'||c==='Numpad3')?2:(c==='Digit4'||c==='Numpad4')?3:-1;
+      const n=(c==='Digit1'||c==='Numpad1')?0:(c==='Digit2'||c==='Numpad2')?1:(c==='Digit3'||c==='Numpad3')?2:(c==='Digit4'||c==='Numpad4')?3:(c==='Digit5'||c==='Numpad5')?4:-1;
       if(n>=0)pickClass(CLASS_ORDER[n]);
     }
     if(state==='play'&&isKey('use',c))input.useQ=true;
@@ -8124,7 +8301,7 @@ $('btnPause').addEventListener('click',pauseGame);
    Everything between the "online" marks is cut from the claude.ai version. */
 {
 const SERVER='https://api.lanternfall.fun/'; // the web address of the server (rooms, leaderboards, accounts); empty: long codes only
-const VER=9,RATE=.048,STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
+const VER=10,RATE=.048,STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
 /* links: a guest has one, the host one for each friend: {pc, dc, open, seat, EV: noises for this friend, mate: the hero they chose}.
    begun: past the page with the code, everybody is choosing heroes or playing */
 let links=[],role='',begun=false,live=false,run=0,shadow=null,nid=0,sinceSnap=0,sinceIn=0,rtt=.05,mine=null,tab=[],myI=0,beat=0,tries=0;
@@ -8154,7 +8331,7 @@ const LISTS={ // skip: never sent, or only when the thing first appears
 };
 const SHOTK=['own','x','y','vx','vy','r','cols','wave','k','big','life','by','fx','home'];
 const OWNK=words('x y face moving lastMove dashT dashRT dashCharges dashDX dashDY dashId atkT swingN'); // the guest knows these best
-const PSKIP=words('fT stepP orbT dashRT ripT huntT');
+const PSKIP=words('fT stepP orbT dashRT ripT huntT hidT hidN hx hy gone');
 function diff(o,sh,skip,once,first){
   let ch=null;
   for(const k in o){
@@ -8363,6 +8540,9 @@ NET.swing=(p,S)=>{
     const spin=upLv('whirl')&&p.swingN%(5-upLv('whirl'))===0;
     const wide=spin||(p.ripT>0&&upLv('pr_dervish'));p.ripT=0;
     G.slashes.push({x:p.x,y:p.y,a,t:0,dur:wide?.26:.17,range:p.range,arc:wide?Math.PI:p.arc,flip:G.slashFlip});sfx('slash');
+  }else if(f==='dagger'){
+    moveEnt(p,Math.cos(a)*7,Math.sin(a)*7);p.swingN=(p.swingN||0)+1;
+    G.slashes.push({x:p.x,y:p.y,a,t:0,dur:.15,range:p.range,arc:p.arc,flip:p.swingN%3===0,stab:true});sfx('slash');
   }else if(f==='hammer'){
     p.atkT*=1-.05*upLv('rampage')*(p.rampT>0?p.rampN:0);
     const at=reachTo(p.x,p.y,p.x+Math.cos(a)*36,p.y+Math.sin(a)*36);
@@ -8391,7 +8571,7 @@ NET.over=()=>{NET.flush();live=false;shadow=null;for(const l of links)l.EV=[];};
    Each player stands in G.enemies as a stand-in marked `rival`, so every weapon, bolt, spell and upgrade finds them the way it finds any foe.
    For the player whose turn it is their own stand-in counts as dead, and so does somebody who cannot be hit just now.
    DUELK: hearts lost per point of damage, for each kind of weapon; it is what evens out the heroes */
-const DUELK=NET.duelK={blade:.3,hammer:.27,staff:.17,horn:.1},DUELHP=10,DUELSP=['frostnova','chain','meteor','gale','ward','venom','blades','teeth','cry'];
+const DUELK=NET.duelK={blade:.3,hammer:.27,staff:.17,horn:.1,dagger:.18},DUELHP=10,DUELSP=['frostnova','chain','meteor','gale','ward','venom','blades','teeth','cry'];
 const ARENA=[[[5,4],[17,4],[5,9],[17,9]],[[8,3],[14,3],[8,10],[14,10],[11,7]],[[6,6],[16,6],[11,3],[11,10]]];
 const rival=i=>({rival:true,seat:i,type:'rival',spawnT:0,state:'walk',fx:{},r:12,z:0,t:0,kx:0,ky:0,acc:0,maxHp:DUELHP,
   get x(){return G.seats[i].player.x;},set x(v){},get y(){return G.seats[i].player.y;},set y(v){},
@@ -8410,7 +8590,7 @@ NET.duelRoom=()=>{
   eachSeat((p,i)=>{
     const s=G.seats[i];s.ready=false;s.pet=s.pack=null;G.spell={id:sp,t:0};
     if(G.room===1)p.maxHp=DUELHP;
-    Object.assign(p,{down:false,revT:0,hp:p.maxHp,inv:0,slow:0,wardT:0,cryT:0,braceT:0,ripT:0,dashT:0,atkT:0,dashCharges:p.dashMax});
+    Object.assign(p,{down:false,revT:0,hp:p.maxHp,inv:0,slow:0,wardT:0,cryT:0,braceT:0,ripT:0,dashT:0,atkT:0,hid:0,dashCharges:p.dashMax});
     p.x=i?W-120:120;p.y=H/2;p.face=i?Math.PI:0;
     if(s.far){s.wp++;s.kx=s.ky=0;NET.tell(i,'w',p.x,p.y,s.wp);}
   });

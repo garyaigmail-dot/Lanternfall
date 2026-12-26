@@ -2017,6 +2017,185 @@ CAST.oldking={box:[30,34,14,31],draw(P,f){
   P.o(-8,-13+B,4,7,'#8a2432').o(6,-13+B,4,7,'#8a2432');
   P.o(-4,-25+B,10,9,'#e8bd92');P.r(-5,-27+B,12,4,'#e6e4ee').r(-5,-24+B,3,6,'#e6e4ee');P.r(0,-21+B,1,2,DK).r(4,-21+B,1,2,DK);P.t(-3,7,-18+B,1,5,-9+B,'#e6e4ee');
 }};
+/* what the Knight wears after beating the king, doing it on Nightmare and setting him free */
+{const swOf=f=>f.m===2?-6:f.m?-2-Math.round(S2(f.p*2)):Math.round(S2(f.p)*.6);
+CAST.crusader={box:[34,34,17,31],top:25,draw(P,f){ // the crusader: bucket helm, long white coat, tall shield
+  const B=bobOf(f),sw=swOf(f);
+  legs(P,f,1,3,4,'#8e99b0','#5f6b85');
+  P.o(-6,-14+B,13,8,'#aab4c8');
+  P.t(-4,5,-13+B,-6,7,-2,'#f0ead8',sw*.35);P.r(-5,-7+B,11,1,'#6a4a32');
+  if(!f.b){P.r(1,-13+B,2,5,'#d8a02c').r(-1,-12+B,6,2,'#d8a02c');}
+  P.r(-5,-24+B,11,11,'#dfe5f0');P.r(-4,-25+B,9,1,'#dfe5f0');P.r(-5,-14+B,11,1,'#8e99b0');
+  if(!f.b){P.r(-3,-20+B,9,3,'#d8a02c');P.r(2,-23+B,1,10,'#f2c14e');P.r(-2,-19+B,3,1,'#1a1826').r(4,-19+B,2,1,'#1a1826');P.dot(4,-15+B,'#5f6b85');P.dot(0,-15+B,'#5f6b85');}
+  P.r(-1,-27+B,3,2,'#f2c14e');P.r(-4,-29+B,4,3,'#f2c14e').r(1,-29+B,4,3,'#f2c14e');
+  if(f.b)P.o(4,-13+B,5,10,'#f0ead8');else{P.o(-11,-15+B,8,13,'#f0ead8');P.r(-8,-14+B,2,11,'#d8a02c').r(-10,-11+B,6,2,'#d8a02c');}
+}};
+CAST.risen={box:[34,32,18,29],top:25,draw(P,f){ // the risen: a skeleton in what is left of the armour
+  const B=bobOf(f),sw=swOf(f);
+  if(!f.b)P.t(-5,1,-14+B,-11,0,-2,'#2c7a50',sw,2); // a loud cape and scarf, so that nobody takes him for one of the skeletons in the halls
+  legs(P,f,1,2,5,'#e4dcc4','#a89c80');
+  P.r(-1,-9+B,3,4,'#cfc6a8');P.r(-4,-6+B,9,2,'#7a5a40');
+  P.o(-4,-13+B,9,6,'#2a2438');for(const y of [-13,-11,-9])P.r(-4,y+B,9,1,'#e4dcc4');P.r(0,-13+B,2,6,'#e4dcc4');
+  P.o(-8,-14+B,6,5,'#8a6a4c');P.r(-8,-14+B,6,1,'#b08a5c');P.r(5,-13+B,2,5,'#e4dcc4');
+  if(f.b)P.t(-5,6,-14+B,-7,8,-2,'#3a9a64',sw*.3,2);
+  P.o(-5,-23+B,11,8,'#efe8d2');P.r(-2,-16+B,7,3,'#efe8d2');
+  if(!f.b){P.r(-1,-20+B,3,3,'#1a1826').r(3,-20+B,3,3,'#1a1826');P.dot(0,-19+B,'#8affa0');P.dot(4,-19+B,'#8affa0');P.dot(0,-14+B,DK);P.dot(2,-14+B,DK);P.dot(4,-14+B,DK);}
+  P.o(-6,-25+B,12,4,'#7f8aa0');P.r(-6,-22+B,3,6,'#7f8aa0');P.r(-7,-21+B,12,1,'#a8623a');P.r(3,-25+B,2,2,'#efe8d2');P.r(-1,-24+B,1,2,'#4a5266');if(f.b)P.o(-5,-22+B,10,6,'#7f8aa0');
+  if(f.b)P.o(5,-11+B,4,6,'#7a5a40');else{P.e(-11,-12+B,9,9,'#7a5a40');P.e(-8,-9+B,3,3,'#b8bfd0');P.r(-5,-12+B,3,2,'#2a2438');P.r(-5,-14+B,11,2,'#3a9a64');P.r(3,-12+B,2,3,'#3a9a64');}
+}};
+CAST.ghost={box:[42,36,25,33],top:25,draw(P,f){ // the ghost: no legs, empty helm, trailing away
+  const B=(f.m?Math.round(S2(f.p)*1.2):Math.round(S2(f.p)))-2,sw=f.m===2?-9:f.m?-5:-1+Math.round(S2(f.p));
+  P.t(-6,3,-13+B,-7,-1,B,'#5f93a8',sw,2);
+  P.t(-5,6,-9+B,-3,2,1+B,'#8fc4d4',sw,1);
+  P.o(-6,-14+B,13,8,'#bfe6ee');if(!f.b){P.r(-1,-13+B,5,6,'#8fc4d4');P.r(1,-12+B,1,4,'#effcff');}
+  P.o(-9,-14+B,5,4,'#d8f4f8').o(5,-14+B,5,4,'#d8f4f8');
+  P.o(-4,-23+B,10,9,'#d8f4f8');P.t(0,3,-26+B,-1,4,-23+B,'#bfe6ee');
+  if(!f.b){P.r(-1,-21+B,7,5,'#1c3448');P.r(0,-20+B,2,2,'#aef6ff').r(4,-20+B,2,2,'#aef6ff');}
+  P.t(-3,1,-27+B,-9,-4,-21+B,'#8fc4d4',sw*.4,1);
+  if(f.b)P.o(5,-11+B,4,6,'#8fc4d4');else{P.o(-11,-12+B,7,8,'#8fc4d4');P.r(-8,-11+B,1,6,'#effcff').r(-10,-9+B,5,1,'#effcff');}
+}};
+}
+/* and what the Mercenary wears */
+{const sway=f=>f.m===2?-6:f.m?-2-Math.round(S2(f.p*2)):Math.round(S2(f.p)*.6);
+CAST.jarl={box:[36,36,20,33],top:27,draw(P,f){ // the jarl: a white wolf's head and pelt over gold mail
+  const B=bobOf(f),sw=sway(f),W='#dfe3ea',D='#aeb6c6';
+  if(!f.b)P.t(-7,1,-14+B,-9,-1,-2,D,sw,2);
+  legs(P,f,1,4,4,'#5a4030','#3a2a24');
+  P.o(-6,-14+B,13,10,'#d8a02c');
+  if(f.b)P.t(-7,8,-14+B,-8,9,-2,W,sw*.3,2);
+  else{P.r(-6,-10+B,13,1,'#a87420');P.r(-6,-6+B,13,2,'#6a2a30');P.r(0,-6+B,3,2,'#ffe08a');}
+  P.o(-9,-15+B,7,6,W).o(4,-15+B,6,6,W);P.o(6,-10+B,3,4,'#e0b088').o(-8,-10+B,3,4,'#e0b088');
+  if(!f.b){P.o(-4,-20+B,10,8,'#e0b088');P.r(-3,-16+B,9,3,'#d8b04a');P.r(-2,-13+B,7,3,'#d8b04a');P.r(0,-10+B,3,1,'#d8b04a');P.dot(1,-18+B,DK);P.dot(4,-18+B,DK);}
+  for(const x of [-5,1])P.t(x+1,x+2,-31+B,x-1,x+3,-26+B,D);
+  P.o(-6,-27+B,12,7,W);P.r(-7,-23+B,4,9,W);
+  if(!f.b){P.o(3,-25+B,8,5,W);P.r(9,-25+B,2,2,DK);P.r(3,-25+B,3,1,'#6a7284');P.r(4,-24+B,2,1,'#ffb02a');P.r(5,-20+B,1,2,'#fff6e0').r(8,-20+B,1,2,'#fff6e0');}else{P.o(-5,-22+B,11,9,W);P.r(0,-26+B,2,12,D);}
+}};
+CAST.bear={box:[34,34,17,31],top:27,draw(P,f){ // the bear: big, brown and gentle, a monk's cord round the middle
+  const B=bobOf(f),F='#8a5a38',L2='#d8b488';
+  legs(P,f,2,5,4,'#6e4428','#4a2c1c');
+  P.e(-9,-17+B,19,15,F);if(!f.b)P.e(-2,-14+B,10,10,L2);
+  P.r(-8,-7+B,17,1,'#efe6cc');if(!f.b)P.r(-4,-6+B,1,4,'#efe6cc').r(-6,-6+B,1,3,'#efe6cc');
+  P.o(-12,-15+B,6,10,F).o(7,-14+B,5,9,F);P.r(-11,-6+B,4,1,'#3a2418').r(8,-6+B,4,1,'#3a2418');
+  P.e(-8,-28+B,6,6,F).e(3,-28+B,6,6,F);if(!f.b){P.r(-6,-26+B,2,2,L2);P.r(5,-26+B,2,2,L2);}
+  P.e(-6,-27+B,14,13,F);
+  if(!f.b){P.o(2,-20+B,8,5,L2);P.r(7,-21+B,3,2,'#2a1a18');P.r(1,-23+B,2,2,DK).r(6,-23+B,2,2,DK);P.dot(1,-23+B,'#ffffff');P.dot(6,-23+B,'#ffffff');}
+}};
+CAST.monk={box:[32,30,16,27],draw(P,f){ // the monk: shaved head, saffron robe, a string of great beads
+  const B=bobOf(f),sw=sway(f),S='#b87a52',R='#e08a2c';
+  P.r(-3+(f.m?Math.round(S2(f.p)*2):0),-2,4,2,'#8a5434').r(2-(f.m?Math.round(S2(f.p)*2):0),-2,4,2,'#8a5434');
+  P.t(-6,7,-14+B,-8,9,-1,R,sw*.4);P.r(-7,-6+B,15,2,'#8c2a38');if(!f.b)P.r(-4,-4+B,2,4,'#8c2a38');
+  P.o(-9,-14+B,5,8,R).o(6,-14+B,4,7,S);P.r(-9,-7+B,4,2,S);
+  if(!f.b)P.t(1,7,-14+B,4,7,-7+B,S);else P.l(-5,-13+B,5,-7+B,'#a86420',2);
+  for(const [x,y] of f.b?[[-5,-14],[-2,-13],[1,-13],[4,-14]]:[[-5,-13],[-3,-11],[0,-9],[3,-10],[5,-13]])P.o(x,y+B,3,3,'#6a3a24');
+  P.o(-4,-24+B,11,11,S);P.r(-5,-19+B,2,3,S);
+  if(!f.b){P.r(1,-19+B,2,1,DK).r(5,-19+B,2,1,DK);P.r(-1,-16+B,8,3,'#efe9dc');P.r(1,-13+B,5,3,'#efe9dc');P.r(2,-10+B,3,2,'#efe9dc');P.r(1,-21+B,2,1,'#efe9dc').r(5,-21+B,2,1,'#efe9dc');P.r(4,-23+B,1,1,'#c9404b');}
+}};
+}
+/* and the Mage */
+{const bob=f=>f.m?Math.round(S2(f.p*2)*.6):(f.p>=.5?1:0),fl=f=>f.p>=.5?1:0,feet=(P,f,c)=>{const d=f.m?Math.round(S2(f.p)*2):0;P.r(-3+d,-2,3,2,c).r(1-d,-2,3,2,c);};
+CAST.djinn={box:[34,40,19,37],top:30,draw(P,f){ // the djinn: smoke for legs, folded arms, turban with a jewel
+  const B=Math.round(S2(f.p)*1.2)-2,sw=f.m===2?-9:f.m?-5:Math.round(S2(f.p)*2),S='#4a8fd0',D='#366cae';
+  P.t(-4,5,-9+B,-2,1,0,D,sw,1);P.r(-3+Math.round(sw*.9),-2,3,2,S);
+  P.o(-6,-15+B,13,8,S);P.r(-5,-9+B,11,3,'#c9404b');P.r(-1,-9+B,3,3,'#f2c14e');
+  P.t(-6,-2,-15+B,-6,-3,-8+B,'#8c2a6a');P.t(3,7,-15+B,4,7,-8+B,'#8c2a6a');
+  P.o(-9,-15+B,4,6,S).o(6,-15+B,4,6,S);P.r(-9,-10+B,4,2,'#f2c14e').r(6,-10+B,4,2,'#f2c14e');
+  P.o(-4,-24+B,10,9,S);
+  if(!f.b){P.r(1,-20+B,2,2,'#fff6d0').r(4,-20+B,2,2,'#fff6d0');P.r(1,-15+B,4,2,'#1c2440');P.r(2,-13+B,2,2,'#1c2440');P.r(5,-17+B,2,1,'#1c2440').r(-1,-17+B,2,1,'#1c2440');}
+  P.o(-6,-29+B,14,7,'#f4eedc');P.o(-3,-32+B,8,4,'#f4eedc');P.l(-5,-25+B,5,-29+B,'#cfc6b0',1);
+  if(!f.b){P.r(1,-27+B,3,3,'#c9404b');P.r(2,-33+B,2,5,'#f2c14e');}
+}};
+CAST.doctor={box:[32,34,15,32],top:28,draw(P,f){ // the plague doctor: long beak, wide hat, waxed coat
+  const B=bob(f),sw=f.m?-1.8:0,C='#34323f',D='#24222e',W='#e6dcc2';
+  feet(P,f,'#1a1822');
+  P.t(-5,6,-14+B,-7,8,-1,C,sw);if(!f.b){P.r(1,-12+B,1,10,D);P.r(-6,-7+B,13,1,'#7a4a30');P.r(-4,-6+B,3,4,'#7a4a30');P.r(3,-6+B,2,3,'#6ac06a');}
+  P.o(-8,-13+B,4,8,C).o(5,-13+B,4,8,C);P.r(-8,-6+B,4,2,'#7a4a30').r(5,-6+B,4,2,'#7a4a30');P.r(-6,-15+B,13,3,D);
+  P.o(-4,-23+B,10,9,f.b?D:W);
+  if(!f.b){P.r(4,-20+B,5,5,W);P.r(8,-18+B,3,4,W);P.r(10,-16+B,2,4,'#c8b898');P.r(4,-16+B,5,1,'#9a8a6a');P.r(0,-21+B,4,4,'#5a4030');P.r(1,-20+B,2,2,'#7ae0a0');P.r(-4,-18+B,4,1,'#5a4030');}
+  P.r(-9,-24+B,19,2,C);P.o(-5,-30+B,12,7,C);P.r(-5,-25+B,12,1,'#8c2a38');
+}};
+CAST.hollow={box:[40,40,22,36],top:28,draw(P,f){ // the hollow: a robe with only night inside it, one eye, hands that float
+  const B=Math.round(S2(f.p)*1.2)-1,sw=f.m===2?-7:f.m?-4:0,C='#5a5478',D='#3e3958',k=Math.round(C2(f.p)*1.4);
+  P.t(-5,6,-14+B,-9,9,B,C,sw,1);P.t(-1,3,-13+B,-3,5,-1+B,'#0f0c1c',sw);if(!f.b){P.dot(1,-9+B,'#ffffff');P.dot(0,-5+B,'#a8a0ff');P.dot(2,-6+B,'#ffd0f0');P.dot(1,-3+B,'#ffffff');}else P.t(-4,5,-14+B,-7,7,-1+B,C,sw);
+  P.t(-1,3,-31+B,-7,9,-14+B,C);P.t(-6,8,-16+B,-8,10,-12+B,D);P.r(-4-(f.m?1:0),-32+B,5,3,C);
+  if(!f.b){P.e(-3,-24+B,11,11,'#0f0c1c');P.e(0,-21+B,6,5,'#fff4c8');P.r(2,-20+B,2,3,'#d83a6a');P.dot(-1,-22+B,'#a8a0ff');P.dot(6,-16+B,'#ffffff');}
+  P.o(-13,-11+B+k,4,4,'#0f0c1c');P.r(-12,-12+B+k,1,2,'#3e3958').r(-10,-12+B+k,1,2,'#3e3958');P.o(8,-10+B-k,4,4,'#3e3958');
+}};
+}
+/* and the Beastcaller */
+{const fl=f=>f.p>=.5?1:0,sway=f=>f.m===2?-6:f.m?-2-Math.round(S2(f.p*2)):Math.round(S2(f.p)*.6);
+/* the horn and the hand that holds it, the same for every dress. w 1: at the mouth */
+const hornOf=(P,f,B,hand)=>{if(f.b)return;const bone='#eadfc0',hc=f.v||'#d9b67a',hd=mixHex(hc,'#1a1430',.2);
+  if(f.w){P.o(4,-13+B,4,3,hand);P.r(6,-15+B,3,2,hd);P.r(8,-17+B,4,4,hc);P.r(11,-20+B,4,6,bone);P.r(14,-21+B,2,8,'#f2c14e');}
+  else{P.r(5,-9+B,3,2,hd);P.r(7,-9+B,4,4,hc);P.r(10,-12+B,4,6,bone);P.r(9,-14+B,6,2,'#f2c14e');P.o(4,-9+B,3,3,hand);}};
+CAST.hunter={box:[40,38,20,35],top:26,draw(P,f){ // the royal hunter: green velvet, a hat with a long feather, a quiver
+  const B=bobOf(f),sw=sway(f),V='#2f7a5a',D='#205640',G='#f2c14e',S='#c98f68',k=f.m?Math.round(S2(f.p*2)):fl(f);
+  P.l(-9,-17+B,-4,-8+B,'#7a4a30',4);for(const [x,y] of [[-11,-21],[-8,-22],[-6,-20]])P.r(x,y+B,2,4,'#f4f0e6');
+  legs(P,f,1,3,5,'#e6d8b4','#5a3424');
+  P.o(-5,-14+B,11,9,V);P.t(-5,6,-7+B,-7,8,-3+B,D,0);P.r(-5,-7+B,11,1,G);if(!f.b){P.l(-4,-13+B,4,-8+B,'#7a4a30',2);}
+  if(f.b){P.l(-3,-17+B,3,-7+B,'#7a4a30',5);for(const x of [-4,-1])P.r(x,-21+B,2,4,'#f4f0e6');}
+  P.o(-8,-13+B,4,7,V);P.r(-6,-15+B,13,2,'#f4eedc');
+  P.o(-4,-22+B,10,8,f.b?'#3a2622':S);P.r(-5,-22+B,3,8,'#3a2622');
+  if(!f.b){P.r(1,-18+B,1,2,DK).r(4,-18+B,1,2,DK);P.r(2,-15+B,4,2,'#3a2622');}
+  P.t(-6,9,-24+B,-8,11,-21+B,D);P.o(-5,-27+B,11,5,V);P.r(-5,-24+B,11,1,G);
+  P.r(-5,-29+B,3,4,'#c9404b');P.r(-9,-31+B+k,5,4,'#e2606a');P.r(-13,-30+B+k,5,3,'#f2a0a0');
+  hornOf(P,f,B,S);
+}};
+CAST.werewolf={box:[40,38,20,35],top:29,draw(P,f){ // the werewolf: a great grey wolf on two legs, in torn breeches
+  const B=bobOf(f),F='#7c8298',D='#5a5f76',L2='#c4c8d6',k=f.m?Math.round(S2(f.p*2)*2):fl(f);
+  if(!f.b){P.l(-6,-6+B,-11,-8+B+k,D,4);P.r(-14,-11+B+k,4,5,L2);}
+  legs(P,f,1,4,5,D,'#3e4256');
+  P.t(-5,7,-7+B,-6,7,-3+B,'#7a4a38',0,2);P.o(-7,-17+B,14,11,F);if(!f.b)P.t(-1,6,-15+B,0,5,-7+B,L2,0,1);
+  P.o(-10,-16+B,5,10,F);P.r(-10,-6+B,1,2,'#fff6e0').r(-8,-6+B,1,2,'#fff6e0');
+  P.r(-8,-18+B,14,3,D);
+  P.o(-5,-26+B,11,10,F);P.t(-4,-3,-32+B,-6,-1,-25+B,F);P.t(3,4,-32+B,1,6,-25+B,F);
+  if(!f.b){P.o(3,-22+B,8,5,L2);P.r(9,-23+B,3,2,'#1a1826');P.r(4,-18+B,6,2,'#4a2430');P.r(5,-18+B,1,1,'#ffffff').r(8,-18+B,1,1,'#ffffff');P.r(1,-23+B,2,2,'#ffd23a').r(4,-23+B,2,1,'#ffd23a');}
+  else{P.l(-7,-6+B,-10,-9+B+k,D,4);P.r(0,-25+B,1,17,D);}
+  hornOf(P,f,B,F);
+}};
+CAST.bonestag={box:[42,40,21,37],top:28,draw(P,f){ // the bone stag: a deer's skull with burning eyes over a black pelt
+  const B=bobOf(f),sw=sway(f),K='#3a3446',D='#28232f',W='#e8dfc6',W2='#c2b694';
+  P.t(-7,5,-15+B,-10,5,-1,D,sw,1+Math.floor(f.p*2.9));
+  legs(P,f,1,3,4,D,'#17141f');
+  P.t(-6,7,-15+B,-8,8,-3,K,sw*.3,2);P.o(-8,-15+B,16,5,'#4c455c');P.r(-7,-11+B,3,2,'#4c455c').r(3,-11+B,3,2,'#4c455c');
+  if(!f.b)for(const x of [-2,1,4])P.r(x,-10+B,2,2,W);
+  for(const s of [-1,1]){const q=(a,b,c,d)=>P.r(s<0?-3-a-c+2:3+a,-22+B-b,c,d,W2);q(0,4,2,5);q(1,6,4,2);q(4,12,2,7);q(5,9,4,2);q(8,13,2,5);q(1,10,2,4);}
+  P.o(-4,-25+B,10,8,W);
+  if(!f.b){P.t(1,7,-20+B,5,9,-12+B,W);P.r(6,-13+B,2,1,'#2a2430');P.r(0,-22+B,3,3,'#1a1620').r(5,-22+B,2,3,'#1a1620');P.dot(1,-21+B,'#ff6a3a');P.dot(5,-21+B,'#ff6a3a');P.r(3,-13+B,3,1,W2);}else P.r(0,-24+B,2,7,W2);
+  hornOf(P,f,B,'#4c455c');
+}};
+}
+/* and the Thief, besides the Fool */
+{const runOf=f=>f.m===2?2:f.m?1:0,lean=f=>f.w||f.m===2?3:0;
+/* both daggers and the hands on them, the same for every dress. w 1: a stab, 2: both blades */
+const arms=(P,f,B,hand,sl,g)=>{if(f.b)return;const st=f.v||'#dfe6f0';
+  if(f.w===1){P.r(5,-10+B,6,3,sl);P.o(10,-10+B,3,3,hand);dagF(P,14,-10+B,st,g);P.o(-7,-10+B,3,3,hand);dagD(P,-7,-8+B,st,g);}
+  else if(f.w===2){P.r(4,-12+B,6,3,sl);P.o(9,-13+B,3,3,hand);dagF(P,13,-13+B,st,g);P.r(5,-7+B,4,2,sl);P.o(8,-8+B,3,3,hand);dagF(P,12,-8+B,st,g);}
+  else{P.o(6,-10+B,3,3,hand);dagF(P,10,-10+B,st,g);P.o(-6,-9+B,3,3,hand);dagD(P,-6,-6+B,st,g);}};
+CAST.count={box:[48,32,23,29],top:26,draw(P,f){ // the count: pale, slick black hair, a high red collar
+  const B=bobOf(f),run=runOf(f),X=lean(f),K='#2c2838',R='#a8263a',S='#d9d4e4',sw=f.m===2?-8:f.m?-3:Math.round(S2(f.p)*.6);
+  if(!f.b)P.t(-7,3,-14+B,-11-run,0,-2,K,sw,1);
+  legs(P,f,1,3,4,'#3e384e','#17141f');
+  P.o(-4+(X>>1),-14+B,10,10,'#4a4260');if(!f.b){P.r(1+(X>>1),-13+B,4,6,'#f4eff0');P.r(2+(X>>1),-13+B,2,3,R);P.dot(2+(X>>1),-9+B,'#f2c14e');}P.r(-4,-6+B,10,1,'#f2c14e');
+  if(f.b)P.t(-6,7,-14+B,-9,10,-2,K,sw*.3,1);
+  P.t(-9+X,-3+X,-21+B,-6+X,-2+X,-12+B,R);if(f.b)P.t(-8+X,9+X,-20+B,-5+X,6+X,-12+B,R);else P.t(6+X,9+X,-19+B,4+X,6+X,-12+B,R);
+  P.o(-4+X,-24+B,10,11,f.b?K:S);P.o(-5+X,-26+B,11,5,K);P.r(-5+X,-23+B,3,7,K);
+  if(!f.b){P.t(1+X,4+X,-22+B,2+X,3+X,-20+B,K);P.r(0+X,-19+B,2,2,'#e8384a').r(4+X,-19+B,2,2,'#e8384a');P.r(1+X,-15+B,4,1,'#8a2438');P.r(1+X,-14+B,1,2,'#ffffff').r(4+X,-14+B,1,2,'#ffffff');}
+  arms(P,f,B,S,'#4a4260','#f2c14e');
+}};
+CAST.cat={box:[46,36,21,33],top:27,draw(P,f){ // the cat: black fur, green eyes, a bell and a tail that never rests
+  const B=bobOf(f),run=runOf(f),X=lean(f),K='#3e3a52',D='#2a2638',k=Math.round(S2(f.p*2)*1.5);
+  if(!f.b){P.l(-5,-6+B,-11,-7+B,K,3);P.l(-11,-8+B,-13+(run?-3:0),-15+B+k,K,3);P.r(-14+(run?-3:0),-18+B+k,4,4,'#f4f0e8');}
+  legs(P,f,1,3,4,K,'#f4f0e8');
+  P.o(-4+(X>>1),-14+B,10,10,K);if(!f.b)P.o(0+(X>>1),-12+B,5,7,'#f4f0e8');P.r(-4,-6+B,10,1,'#7a4a30');
+  if(f.b){P.l(0,-6+B,3,-9+B,D,3);P.l(3,-10+B,6,-17+B+k,D,3);P.r(5,-19+B+k,4,4,'#f4f0e8');}
+  for(const d of [-1,1])P.t(X+(d<0?-6:6),X+(d<0?-5:7),-30+B,X+(d<0?-6:2),X+(d<0?-1:7),-23+B,K);
+  if(!f.b){P.r(-5+X,-26+B,2,3,'#d88a98').r(5+X,-26+B,1,3,'#d88a98');}
+  P.o(-6+X,-25+B,14,11,K);
+  if(!f.b){P.r(0+X,-21+B,3,3,'#a8f060').r(5+X,-21+B,2,3,'#a8f060');P.r(1+X,-21+B,1,3,DK).r(5+X,-21+B,1,3,DK);P.o(1+X,-18+B,6,3,'#f4f0e8');P.r(3+X,-18+B,2,1,'#d88a98');}
+  P.r(-4+X,-14+B,10,2,'#c9404b');if(!f.b)P.o(2+X,-13+B,3,3,'#f2c14e');
+  arms(P,f,B,'#f4f0e8',K,'#c9404b');
+}};
+}
 const NFR=8;
 /* the second player wears other colours */
 const DYE={knight:{'#8c2a38':'#27447e','#a83244':'#31589a','#c9404b':'#4a7fd0'},mercenary:{'#7a5a40':'#4a6b86','#b8946a':'#7fa6c0','#64493a':'#3c5a74'},mage:{'#3f63b8':'#a83a5a','#34539c':'#862c48'},beast:{'#4f8a48':'#a8434a','#3a6b3a':'#7d2c36'},wolf:{'#58c79a':'#6aa0e0','#358a78':'#3f66a8','#a8f0cc':'#c4dcff','#1c4a44':'#1c2c5a'}};
@@ -2029,30 +2208,56 @@ Object.assign(DYE,{
   thief:{'#2fb39c':'#e0793a','#23877c':'#b0582a','#4a4272':'#6a3a4a','#332d54':'#4c2836','#5d5488':'#80505a'},
   thief_2:{'#2fb39c':'#e6c04a','#23877c':'#b08c2c','#4a4272':'#2f5e7a','#332d54':'#21445a','#5d5488':'#42748e'},
   thief_3:{'#2fb39c':'#e07ab0','#23877c':'#b0548a','#4a4272':'#3a6448','#332d54':'#284834','#5d5488':'#54805e'},
+  crusader_1:{'#d8a02c':'#3f6ab8','#f2c14e':'#6a98ea'},crusader_2:{'#d8a02c':'#2f8a52','#f2c14e':'#54c07c'},crusader_3:{'#d8a02c':'#8a4ab8','#f2c14e':'#b47ae4'},
+  risen_1:{'#2c7a50':'#27447e','#3a9a64':'#4478cc','#8affa0':'#8ac8ff','#7a5a40':'#3c5c94'},risen_2:{'#2c7a50':'#8a5418','#3a9a64':'#dc8c30','#8affa0':'#ff9a7a','#7a5a40':'#9a5a24'},risen_3:{'#2c7a50':'#5a2e86','#3a9a64':'#8e54cc','#8affa0':'#d8a8ff','#7a5a40':'#6c4494'},
+  ghost_1:{'#5f93a8':'#5a9464','#8fc4d4':'#8ecb94','#bfe6ee':'#bdeac0','#d8f4f8':'#dcf6da','#effcff':'#f4fff0','#aef6ff':'#b8ffb0','#1c3448':'#1c4030'},
+  ghost_2:{'#5f93a8':'#a8785a','#8fc4d4':'#e0ac84','#bfe6ee':'#f4d2b0','#d8f4f8':'#fbe6d0','#effcff':'#fff8ee','#aef6ff':'#ffd890','#1c3448':'#4a2a20'},
+  ghost_3:{'#5f93a8':'#7a62b0','#8fc4d4':'#ac94dc','#bfe6ee':'#d2c2f2','#d8f4f8':'#e8def9','#effcff':'#f8f4ff','#aef6ff':'#e0b8ff','#1c3448':'#2e2050'},
+  jarl_1:{'#dfe3ea':'#5c5a72','#aeb6c6':'#403e54'},jarl_2:{'#dfe3ea':'#c8743e','#aeb6c6':'#96502a'},jarl_3:{'#dfe3ea':'#6fa0d4','#aeb6c6':'#4c78a8'},
+  bear_1:{'#8a5a38':'#e2e8ee','#6e4428':'#c0c8d4','#4a2c1c':'#8a94a4','#d8b488':'#f6f4ee'},bear_2:{'#8a5a38':'#5a5670','#6e4428':'#444058','#4a2c1c':'#2c2a3a','#d8b488':'#a8a0b0'},bear_3:{'#8a5a38':'#dca03c','#6e4428':'#b07c28','#4a2c1c':'#7a5418','#d8b488':'#f8e4b0'},
+  monk_1:{'#e08a2c':'#4478cc','#a86420':'#2c549a'},monk_2:{'#e08a2c':'#3f9a5c','#a86420':'#2a7040'},monk_3:{'#e08a2c':'#8e54cc','#a86420':'#663a98'},
+  djinn_1:{'#4a8fd0':'#4fa868','#366cae':'#367a4c'},djinn_2:{'#4a8fd0':'#d86a4a','#366cae':'#a84838'},djinn_3:{'#4a8fd0':'#a066d4','#366cae':'#7846a8'},
+  doctor_1:{'#34323f':'#34588e','#24222e':'#24406a'},doctor_2:{'#34323f':'#3e7048','#24222e':'#2b5034'},doctor_3:{'#34323f':'#8a5636','#24222e':'#623c26'},
+  hollow_1:{'#5a5478':'#9a3e50','#3e3958':'#6c2a38'},hollow_2:{'#5a5478':'#2f8480','#3e3958':'#205c5a'},hollow_3:{'#5a5478':'#ac8436','#3e3958':'#7a5c24'},
+  hunter_1:{'#2f7a5a':'#3a62a8','#205640':'#28467c'},hunter_2:{'#2f7a5a':'#c08a34','#205640':'#8a6224'},hunter_3:{'#2f7a5a':'#8a4ab8','#205640':'#623484'},
+  werewolf_1:{'#7c8298':'#a06c44','#5a5f76':'#744a2e','#c4c8d6':'#e4c8a4','#3e4256':'#4e3020'},werewolf_2:{'#7c8298':'#e4e8f0','#5a5f76':'#b4bccc','#c4c8d6':'#ffffff','#3e4256':'#8089a0'},werewolf_3:{'#7c8298':'#4c4860','#5a5f76':'#353244','#c4c8d6':'#8e88a4','#3e4256':'#232030'},
+  bonestag_1:{'#3a3446':'#34588e','#28232f':'#24406a','#4c455c':'#4a72ac'},bonestag_2:{'#3a3446':'#8a3040','#28232f':'#5e202e','#4c455c':'#a84656'},bonestag_3:{'#3a3446':'#3a7048','#28232f':'#284f34','#4c455c':'#508a5e'},
+  count_1:{'#a8263a':'#3a68b8'},count_2:{'#a8263a':'#3a8a54'},count_3:{'#a8263a':'#8a4ab8'},
+  cat_1:{'#3e3a52':'#d8803a','#2a2638':'#a85a24'},cat_2:{'#3e3a52':'#e4e0ea','#2a2638':'#b4aec0'},cat_3:{'#3e3a52':'#6f8fbc','#2a2638':'#506c96'},
   fool_1:{'#a8387a':'#c8702c','#7c2860':'#96501c','#8a3068':'#a05a24'},fool_2:{'#a8387a':'#2f7ab0','#7c2860':'#215a86','#8a3068':'#286694'},fool_3:{'#a8387a':'#3f8a4a','#7c2860':'#2c6636','#8a3068':'#34743e'},
   wolf_2:{'#58c79a':'#e0a85a','#358a78':'#a8703a','#a8f0cc':'#fbdca0','#1c4a44':'#5a3414'},wolf_3:{'#58c79a':'#a884e0','#358a78':'#7454b0','#a8f0cc':'#dcc8ff','#1c4a44':'#34205a'}});
 const SEATC={knight:['#4a7fd0','#5cba7c','#a870e0'],mercenary:['#7fa6c0','#86b078','#a684c4'],mage:['#a83a5a','#3a8a58','#8a4ab8'],beast:['#a8434a','#3f6ab8','#8a4ab8'],thief:['#e0793a','#e6c04a','#e07ab0']};
-/* colors a hero has earned (knight1 and so on): 1 gold for beating the king, 2 night for doing it on Nightmare, 3 ivory for setting him free */
-Object.assign(DYE,{
-  knight1:{'#8c2a38':'#96691a','#a83244':'#bf8a28','#c9404b':'#e6b640'},knight2:{'#8c2a38':'#2c2540','#a83244':'#40365c','#c9404b':'#5e5088'},knight3:{'#8c2a38':'#3a7a58','#a83244':'#4f9a70','#c9404b':'#f2ecd8'},
-  mercenary1:{'#7a5a40':'#8a5a18','#b8946a':'#e0ac3c','#64493a':'#74480f'},mercenary2:{'#7a5a40':'#3a3154','#b8946a':'#6c5e94','#64493a':'#2a2440'},mercenary3:{'#7a5a40':'#4f9a70','#b8946a':'#f2ecd8','#64493a':'#3a7a58'},
-  mage1:{'#3f63b8':'#d09a2c','#34539c':'#a87420'},mage2:{'#3f63b8':'#54487a','#34539c':'#3c325a'},mage3:{'#3f63b8':'#e8e2ce','#34539c':'#4f9a70'},
-  beast1:{'#4f8a48':'#d09a2c','#3a6b3a':'#a87420'},beast2:{'#4f8a48':'#54487a','#3a6b3a':'#3c325a'},beast3:{'#4f8a48':'#e8e2ce','#3a6b3a':'#4f9a70','#d9c8a0':'#5fae80'},
-  thief2:{'#4a4272':'#2c2540','#332d54':'#1e1930','#5d5488':'#40365c','#2fb39c':'#c9404b','#23877c':'#8c2a38','#5b5470':'#3c3450'},thief3:{'#4a4272':'#e8e2ce','#332d54':'#b8b09a','#5d5488':'#cfc7b0','#2fb39c':'#4f9a70','#23877c':'#3a7a58','#5b5470':'#a8a08c'}});
-const DYES=[{c:0},{c:'#e0ac3c',how:'Beat the king to earn this color'},{c:'#5e5088',how:'Beat the king on Nightmare to earn this color'},{c:'#e8e2ce',how:'Set the king free to earn this color'}],PLAIN={knight:'#a83244',mercenary:'#b8946a',mage:'#3f63b8',beast:'#4f8a48',thief:'#2fb39c'};
-/* the Thief's first color is not a color but the Fool */
-const FOOL={c:'#a8387a',how:'Beat the king to dress as the Fool'},dyeOf=(cls,j)=>cls==='thief'&&j===1?FOOL:DYES[j];
+const PLAIN={knight:'#a83244',mercenary:'#b8946a',mage:'#3f63b8',beast:'#4f8a48',thief:'#2fb39c'};
+/* what each hero has earned (knight1 and so on): 1 for beating the king, 2 for doing it on Nightmare, 3 for setting him free. Every one is another figure:
+   fig its name in CAST, c its color, seats that of the 2nd to 4th player in the same dress (DYE fig_1 to fig_3) */
+const STYLE={
+  knight1:{fig:'crusader',c:'#e0ac3c',how:'Beat the king to dress as the Crusader',seats:['#6a98ea','#54c07c','#b47ae4']},
+  knight2:{fig:'risen',c:'#3a9a64',how:'Beat the king on Nightmare to walk as the Risen',seats:['#4478cc','#dc8c30','#8e54cc']},
+  knight3:{fig:'ghost',c:'#bfe6ee',how:'Set the king free to walk as the Ghost',seats:['#8ecb94','#e0ac84','#ac94dc']},
+  mercenary1:{fig:'jarl',c:'#dfe3ea',how:'Beat the king to wear the wolf of a Jarl',seats:['#5c5a72','#c8743e','#6fa0d4']},
+  mercenary2:{fig:'bear',c:'#8a5a38',how:'Beat the king on Nightmare to become the Bear',seats:['#e2e8ee','#5a5670','#dca03c']},
+  mercenary3:{fig:'monk',c:'#e08a2c',how:'Set the king free to dress as the Monk',seats:['#4478cc','#3f9a5c','#8e54cc']},
+  mage1:{fig:'djinn',c:'#5ab4f0',how:'Beat the king to become the Djinn',seats:['#4fa868','#d86a4a','#a066d4']},
+  mage2:{fig:'doctor',c:'#e6dcc2',how:'Beat the king on Nightmare to dress as the Plague Doctor',seats:['#34588e','#3e7048','#8a5636']},
+  mage3:{fig:'hollow',c:'#8078b0',how:'Set the king free to become the Hollow',seats:['#9a3e50','#2f8480','#ac8436']},
+  beast1:{fig:'hunter',c:'#e2606a',how:'Beat the king to dress as the Royal Hunter',seats:['#3a62a8','#c08a34','#8a4ab8']},
+  beast2:{fig:'werewolf',c:'#7c8298',how:'Beat the king on Nightmare to become the Werewolf',seats:['#a06c44','#e4e8f0','#4c4860']},
+  beast3:{fig:'bonestag',c:'#e8dfc6',how:'Set the king free to become the Bone Stag',seats:['#34588e','#8a3040','#3a7048']},
+  thief1:{fig:'fool',c:'#a8387a',how:'Beat the king to dress as the Fool',seats:['#c8702c','#2f7ab0','#3f8a4a']},
+  thief2:{fig:'count',c:'#d9d4e4',how:'Beat the king on Nightmare to rise as the Count',seats:['#3a68b8','#3a8a54','#8a4ab8']},
+  thief3:{fig:'cat',c:'#8ccf50',how:'Set the king free to become the Cat',seats:['#d8803a','#e4e0ea','#6f8fbc']}};
+const NONE={c:0},dyeOf=(cls,j)=>STYLE[cls+j]||NONE;
 const hasDye=(cls,i)=>{const c=(meta.crowns||{})[cls]||{};return !i||(i===1?!!(c.normal||c.nightmare):i===2?!!c.nightmare:!!c.free);};
 const myDye=cls=>{const i=(meta.dye||{})[cls]||0;return hasDye(cls,i)?i:0;};
 /* what castFrame should wear: plain, an earned color, or the colors of that seat when two would look the same */
 const dyeKey=(cls,i)=>i?cls+i:false;
 function seatDye(i){
   const p=G.seats[i].player,d=clamp(p.dye|0,0,3),n=G.seats[i].no;
-  if(i&&(!d||G.seats.slice(0,i).some(s=>s.player.cls===p.cls&&(s.player.dye|0)===d)))return p.cls==='thief'&&d===1?'thief1_'+n:n===1?true:p.cls+'_'+n;
+  if(i&&(!d||G.seats.slice(0,i).some(s=>s.player.cls===p.cls&&(s.player.dye|0)===d)))return STYLE[p.cls+d]?p.cls+d+'_'+n:n===1?true:p.cls+'_'+n;
   return dyeKey(p.cls,d);
 }
 /* the one color that tells a hero from the others */
-const seatCol=i=>{const p=G.seats[i].player,k=seatDye(i);return !k?PLAIN[p.cls]:p.cls==='thief'&&/^thief1_/.test(k)?['#c8702c','#2f7ab0','#3f8a4a'][G.seats[i].no-1]:k===true||k.includes('_')?SEATC[p.cls][G.seats[i].no-1]:dyeOf(p.cls,clamp(p.dye|0,0,3)).c;};
+const seatCol=i=>{const p=G.seats[i].player,k=seatDye(i),st=k&&k!==true&&STYLE[k.split('_')[0]];return !k?PLAIN[p.cls]:st?k.includes('_')?st.seats[G.seats[i].no-1]:st.c:k===true||k.includes('_')?SEATC[p.cls][G.seats[i].no-1]:dyeOf(p.cls,clamp(p.dye|0,0,3)).c;};
 /* the wolves of a second Beastcaller look different too */
 const wolfDye=i=>i>0&&G.seats.slice(0,i).some(s=>s.player.cls==='beast')?G.seats[i].no===1?true:'wolf_'+G.seats[i].no:false;
 /* two strangers met in event rooms: the merchant's shape in other clothes */
@@ -2062,7 +2267,7 @@ DYE.sage={'#b8946a':'#7a8ab0','#7a5233':'#dcd6c4','#c9404b':'#5a6aa8','#6a4426':
    4 swung through, 5 about to charge, 6 sword in the floor. 9 is what is left when the crown lets go of him; 14 and 15 are the crown alone */
 const OWNARM={beast:1,thief:1}; // heroes who are drawn with their weapon in hand
 function castFrame(name,o){
-  if(name==='thief'&&typeof o.q==='string'&&o.q.startsWith('thief1'))return castFrame('fool',{...o,q:o.q.length>6?'fool'+o.q.slice(6):false});
+  if(typeof o.q==='string'){const [a,n]=o.q.split('_'),st=STYLE[a];if(st)return castFrame(st.fig,{...o,q:n?st.fig+'_'+n:false});}
   const p=(o.p||0)%NFR,key=name+p+'|'+(o.m||0)+(o.b?1:0)+(o.w||0)+(o.v||0)+(o.k||1)+(o.q?'q'+(o.q===true?'':o.q):'');
   return fr(key,()=>{const C=CAST[name],k=o.k||1,P=new Pix(Math.ceil((C.box[0]+2)*k),Math.ceil((C.box[1]+3)*k),Math.ceil((C.box[2]+1)*k),Math.ceil((C.box[3]+2)*k),k);if(o.q)P.q=DYE[o.q===true?name:o.q];C.draw(P,{p:p/NFR,m:o.m||0,b:o.b?1:0,w:o.w||0,v:o.v||0});const S=P.spr();S.top=C.top;return S;});
 }
@@ -6395,7 +6600,7 @@ const throneSpr=()=>pixSpr('throne',74,84,36,80,THRONE);
 const swordSpr=()=>pixSpr('fsword',16,40,7,37,P=>{const g='#f2c14e';P.r(-1,-36,3,3,g).r(0,-33,2,5,'#5a3a28').r(-5,-28,12,3,g);P.r(-1,-25,4,19,'#dfe6f0').r(0,-6,2,4,'#dfe6f0');P.r(1,-24,1,17,'#8a93a8');});
 /* a hero in the closing pictures, feet at x,y */
 /* where a crown sits: on the head, not on the antlers */
-const headTop=(cls,S)=>cls==='beast'?25:S.top||S.bh;
+const headTop=(cls,S)=>S.top||(cls==='beast'?25:S.bh);
 function endHero(i,x,y,o){
   const p=G.seats[i].player,S=castFrame(p.cls,{p:Math.floor(G.clock*(o.m?11:4)+i*2)%NFR,m:o.m?1:0,q:seatDye(i),v:hornCol(p)});
   shadow(x*2,y*2,11);
@@ -6404,7 +6609,7 @@ function endHero(i,x,y,o){
   if(o.behind)put(W2,x+(o.wx==null?5:o.wx),y+(o.wy==null?-8:o.wy),false,false);
   put(S,x,y+1,!!o.fl,false);
   if(!o.behind)put(W2,x+(o.wx==null?5:o.wx),y+(o.wy==null?-8:o.wy),false,false);
-  return y-S.bh;
+  return y-headTop(p.cls,S);
 }
 function endText(k,from){
   const cls=G.seats[ME].player.cls,l=(duo()&&k==='wear')?['The crown splits in '+['two','three','four'][G.seats.length-2]+'.','You rule side by side.']:LINES[k][cls];
@@ -6685,7 +6890,7 @@ function openClass(){
       if(hasDye(id,j)){(meta.dye||(meta.dye={}))[id]=j;saveMeta();sfx('pick');mark();ds.textContent=C.desc;}
       else{ds.textContent=dyeOf(id,j).how;sfx('nope');}
     };
-    DYES.forEach((q,j)=>{const s=document.createElement('i'),h=hasDye(id,j);s.style.setProperty('--d',dyeOf(id,j).c||PLAIN[id]);if(!h)s.className='no';sw.appendChild(s);});
+    [0,1,2,3].forEach(j=>{const s=document.createElement('i'),h=hasDye(id,j);s.style.setProperty('--d',dyeOf(id,j).c||PLAIN[id]);if(!h)s.className='no';sw.appendChild(s);});
     mark();if(open)b.append(sw);
     b.addEventListener('click',e=>{
       const j=[...sw.children].findIndex(q=>{const r=q.getBoundingClientRect(),m=r.width*.2;return r.width&&e.clientX>=r.left-m&&e.clientX<=r.right+m&&e.clientY>=r.top-m&&e.clientY<=r.bottom+m;});
@@ -6718,7 +6923,7 @@ function drawPortraits(){
     g.fillStyle='rgba(20,10,30,.35)';g.fillRect(12,31,15,2);
     const won=(meta.crowns||{})[id];
     if(won){if(won.normal){const I=iconSpr('crown','#c9303f');g.drawImage(I.c,1,0);}if(won.nightmare){const I=iconSpr('crownn','#d8404e');g.drawImage(I.c,40-I.w-1,0);}}
-    g.drawImage(S.c,19-S.ax,32-S.ay);if(!OWNARM[id])g.drawImage(w.c,24-w.ax,24-w.ay);
+    g.drawImage(S.c,19-S.ax,(S.top>29?34:32)-S.ay);/* a tall hat still has to fit on the card */if(!OWNARM[id])g.drawImage(w.c,24-w.ax,24-w.ay);
   }
 }
 /* the title, cut from gold with a glint that runs across it now and then */

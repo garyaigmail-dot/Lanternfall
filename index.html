@@ -7338,6 +7338,7 @@ function drawCampfire(t,cx){
   }
 }
 function drawCamp(list){
+  G.player.dye=myDye('knight'); // the knight by the fire is the player of an empty run
   const n=Math.floor(G.clock*4),who=(id,x,y,fl,a,o)=>list.push({y:y*2-14,fn:()=>{shadow(x*2,y*2,11);put(castFrame(id,{p:(n+o)%NFR,q:dyeKey(id,myDye(id))}),x,y,fl,false);if(!OWNARM[id])put(weaponSpr(CLASSES[id].weapon,a),x+(fl?-6:5),y-8,false,false);}});
   list.push({y:320,fn:()=>{L.save();L.translate(130,80);drawCampfire(G.clock,240);L.restore();}});
   who('mercenary',438,166,true,-1.9,3);who('mage',372,130,false,-1.35,5);who('beast',334,132,false,0,1);who('thief',416,138,true,0,6);

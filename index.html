@@ -2701,6 +2701,35 @@ const rule=id=>G.rules&&G.rules[id]||0,ruleM=id=>RULES.find(r=>r.id===id).m[rule
 const today=()=>new Date().toISOString().slice(0,10);
 const hashOf=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,2246822519);return (h^(h>>>13))>>>0;};
 const dailyHero=day=>{const d=day||today();return CLASS_ORDER[hashOf('hero'+d)%(d<'2026-12-27'?3:d<'2026-12-28'?4:5)];}; // the Beastcaller and the Thief joined the daily run on those days; older boards keep their hero
+/* every day has a twist, the same for everybody. `rules` are those of a custom run, `mod` is in every ordinary hall,
+   `go` runs for the hero at the start; the others are asked for with tw(id) where they matter */
+const TWISTS=[
+  {id:'swarm',name:'The Swarm',desc:'Twice the foes, and you hit twice as hard',rules:{foes:1,dmg:1}},
+  {id:'nobles',name:'Noble Blood',desc:'Every foe is an elite. Two boons each time',rules:{elite:1,boon:1}},
+  {id:'legend',name:'Borrowed Legend',desc:'You start with a legendary weapon. Twice the foes, and faster',rules:{foes:1,speed:1,start:2}},
+  {id:'cursed',name:'Cursed Arms',desc:'You start with a cursed weapon. Two boons each time',rules:{boon:1,start:1}},
+  {id:'dead',name:'Restless Dead',desc:'The slain may rise in every hall. A hound runs with you',mod:'haunted',go:()=>givePet('hound')},
+  {id:'quick',name:'Quicksilver',desc:'Everything is faster, and so are you',rules:{speed:1},go:q=>{q.speed*=1.2;q.atkMul*=.8;q.dashRecharge*=.75;recalc(q);}},
+  {id:'iron',name:'Iron Hearts',desc:'Twice the hearts, but healing is halved',rules:{life:2}},
+  {id:'powder',name:'Powder Day',desc:'Barrels explode in every hall, and so do the slain',mod:'powder',go:()=>{G.relics.keg=true;}},
+  {id:'gold',name:'Royal Treasury',desc:'More foes and double gold in every hall',mod:'plenty',go:()=>{G.gold+=60;}},
+  {id:'magic',name:'Wild Magic',desc:'Your spell returns every 8 seconds. Twice the foes',rules:{foes:1},go:()=>{G.spell={id:['meteor','chain','venom','blades','teeth'][ri(0,4)],t:0};}},
+  {id:'turned',name:'The Castle Turned',desc:'The deepest halls and their bosses come first'},
+  {id:'hoard',name:'Grave Goods',desc:'You start with four relics. Foes are faster',rules:{speed:1},go:q=>{for(let i=0;i<4;i++){const id=pickRelic();if(!id)break;G.relics[id]=true;if(id==='boots')q.dashSpeed*=1.25;}}}
+];
+const TWIST0='2026-12-27'; // the first day with one; older boards were played without
+/* like a shuffled pack of cards: each comes once before any comes again, and never two days in a row */
+const twistOf=day=>{
+  if(day<TWIST0)return null;
+  const n=Math.round((Date.parse(day)-Date.parse(TWIST0))/864e5),k=TWISTS.length;
+  const pack=c=>TWISTS.map((t,i)=>[hashOf('twist'+c+'.'+i),i]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+  const c=Math.floor(n/k),l=pack(c);
+  if(c>0&&l[0]===pack(c-1)[k-1])[l[0],l[1]]=[l[1],l[0]];
+  return TWISTS[l[n%k]];
+};
+const tw=id=>!!(G&&G.tw&&G.tw.id===id);
+/* the area a room looks like: on one day of twists the castle is upside down */
+const landOf=n=>{const a=areaOf(n);return a<4&&tw('turned')?3-a:a;};
 /* on a daily run, fn draws the same numbers for everybody */
 function seeded(key,fn){
   if(!G||!G.seed)return fn();
@@ -2835,7 +2864,7 @@ function pickCursed(){
   return l.length?l[ri(0,l.length-1)]:null;
 }
 /* with a cursed weapon that halves healing, hp goes up by half hearts; blows still take whole ones, and half a heart keeps you alive */
-function heal(n){const p=G.player;if(curseOf()==='heal')n/=2;const before=p.hp;p.hp=Math.min(p.maxHp,p.hp+n);if(p.hp>before)txt(p.x,p.y-26,'+'+(p.hp-before),'#7fe3a8');}
+function heal(n){const p=G.player;if(curseOf()==='heal'||tw('iron'))n/=2;const before=p.hp;p.hp=Math.min(p.maxHp,p.hp+n);if(p.hp>before)txt(p.x,p.y-26,'+'+(p.hp-before),'#7fe3a8');}
 const UPS=[
   {id:'edge',cat:'Offense',name:'Whetstone',desc:'Weapon damage +25%.',max:6,apply:p=>{p.dmgMul*=1.25;}},
   {id:'tempo',cat:'Offense',name:'Quick wrist',desc:'Attacks recover 15% faster.',max:5,apply:p=>{p.atkMul*=0.85;}},
@@ -3334,7 +3363,7 @@ function onKillExtras(e){
 function castSpell(){
   const sp=G.spell;
   if(!sp||state!=='play')return;
-  if(sp.t>0){txt(G.player.x,G.player.y-30,duel()?'Once each round':'Clear the wave','#cfc6da');return;}
+  if(sp.t>0){txt(G.player.x,G.player.y-30,tw('magic')?'Not yet':duel()?'Once each round':'Clear the wave','#cfc6da');return;}
   const S=SPELLS[sp.id],p=G.player;
   sp.t=1;sfx('cast');
   const live=()=>G.enemies.filter(e=>!e.dead&&e.spawnT<=0);
@@ -3826,7 +3855,7 @@ const THEMES=[
   {tint:null,sat:0,dark:0.1},
   {tint:null,sat:0,dark:0.08}
 ];
-function themeIdx(){return G&&G.sub==='crypt'?5:duel()?[0,1,2,3,4][(G.room-1)%5]:rush()?RUSHA[clamp(G.room,1,14)-1]:areaOf(G?G.room:1);}
+function themeIdx(){return G&&G.sub==='crypt'?5:duel()?[0,1,2,3,4][(G.room-1)%5]:rush()?RUSHA[clamp(G.room,1,14)-1]:landOf(G?G.room:1);}
 const TH=()=>THEMES[themeIdx()];
 function floorCells(){
   const out=[];
@@ -4037,7 +4066,7 @@ function wantTrack(){
   if(state==='crown')return 'truth';
   if(state==='end')return G.end&&(G.end.kind==='wear'||G.end.kind==='reign')?'truth':'space';
   if(duel()||rush())return 'rush';
-  const b=G.enemies.find(e=>e.type==='boss'&&!e.echo),a=areaOf(G.room);
+  const b=G.enemies.find(e=>e.type==='boss'&&!e.echo),a=landOf(G.room);
   if(b)return isKing(b)?(b.part===2?'crisis':'evil'):b.bid===14?'trick':b.bid===13?'strong':BOSST[a];
   if(G.crown)return 'truth';
   if(G.sub==='crypt')return 'planet';
@@ -4256,7 +4285,7 @@ function loadRoom(n,side){
   G.pickups=r.pickups||[];G.propHP=r.propHP||{};G.chest=r.chest||null;G.haz=r.haz||[];putShops(r.stock);G.pz=r.pz||null;G.pzobj=r.pzobj||[];
   placePlayer(side);
   G.doorOpen=true;G.wavesTotal=1;G.wave=1;
-  const floor=areaOf(n);
+  const floor=landOf(n);
   G.banner={t:1.5,max:1.5,title:roomTitle(),sub:FLOORS[floor]};
   sfx('door');
 }
@@ -4312,6 +4341,7 @@ function startRoom0(kind){
   const via=prev?prev.exits.find(x=>x.side===prev.exit):null;
   G.node=boss?'boss':(via&&via.type!=='boss'?via.type:'fight');
   G.mod=boss?null:((via&&via.mod)||null);
+  if(G.tw&&G.tw.mod&&G.node==='fight')G.mod=G.tw.mod;
   const special=isSpec();
   G.entrySide=G.room===1?2:OPP[prev.exit];
   G.exits=makeExits(G.room,G.entrySide,special);
@@ -4350,7 +4380,7 @@ function startRoom0(kind){
   paintRoom();
   resetRoomState();G.pickups=[];G.propHP={};G.chest=null;G.haz=[];G.crown=null;
   placePlayer(G.entrySide);
-  const floor=areaOf(G.room);
+  const floor=landOf(G.room);
   if(special){
     G.doorOpen=true;G.wave=1;G.wavesTotal=1;
     if(G.node==='event')G.evt=pickEvent();
@@ -4366,6 +4396,7 @@ function startRoom0(kind){
   spawnWave();
   G.banner=boss
     ?{t:2.6,max:2.6,title:BOSSES[bossId(G.bossN)],sub:kingRoom()?'He does not rise to greet you':rush()&&G.room===1?'Fourteen bosses. The clock is running':'Guardian of '+FLOORS[themeIdx()]}
+    :G.tw&&G.room===1?{t:4,max:4,title:G.tw.name,sub:G.tw.desc}
     :{t:2.4,max:2.4,title:'Room '+G.room,sub:G.node==='elite'?'A champion guards this hall':G.mod?MODS[G.mod].name+': '+MODS[G.mod].desc:FLOORS[floor]};
   if(boss)sfx('boss');
 }
@@ -6083,6 +6114,7 @@ function updateEnemy(e,dt){
 }
 function orbPos(k){const p=G.player,a=G.clock*2.2+((k==null?p.orbN:k)?Math.PI:0);return {x:p.x+Math.cos(a)*30,y:p.y-12+Math.sin(a)*18};}
 function updatePlayer(dt){
+  if(tw('magic')&&G.spell&&G.spell.t>0){if(G.spell.t>dt/8)G.spell.t-=dt/8;else rechargeSpell();}
   /* far: the partner on another computer, who moves on their own screen and tells us where; guest: we are that partner,
      so our blows and bolts are worked out by the host */
   const p=G.player,S=G.seats[G.cur],far=S.far,guest=NET.guest;
@@ -6761,7 +6793,7 @@ function showUpgrade(){
   eachSeat(()=>{rollPicks();G.seats[G.cur].ready=false;});
   NET.redo();fillUpgrade();
 }
-function rollPicks(old){seeded('u'+G.room,()=>rollPicks0(old));}
+function rollPicks(old){seeded('u'+G.room+(G.tw&&G.twice?'b':''),()=>rollPicks0(old));}
 function rollPicks0(old){
   let pool=UPS.filter(eligible);
   if(old){const l=pool.filter(u=>!old.includes(u));if(l.length>=3)pool=l;}
@@ -6988,7 +7020,11 @@ function startRun(cls,mate){ // mate: the other heroes, up to three
   if(runMode==='daily')D=DIFFS[0];
   G=newRun(mate?[cls,...mate.map(o=>o.cls)]:cls);
   G.mode=runMode;G.co=!!mate;
-  if(G.mode==='daily'){G.seed=today();G.bossSet=seeded('bosses',drawBosses);}
+  if(G.mode==='daily'){
+    G.seed=today();G.bossSet=seeded('bosses',drawBosses);G.tw=twistOf(G.seed);
+    if(G.tw)G.rules=Object.assign({},G.tw.rules);
+    if(tw('turned'))G.bossSet.reverse();
+  }
   if(G.mode==='custom')G.rules=Object.assign({},mate?NET.rules:meta.rules);
   eachSeat((q,i)=>{
     applyPerks(duel()||G.mode==='daily'?{}:i?mate[i-1].perks:null);
@@ -6996,7 +7032,8 @@ function startRun(cls,mate){ // mate: the other heroes, up to three
     q.dye=i?clamp(mate[i-1].dye|0,0,3):myDye(q.cls);
     if(rule('life')===2){q.maxHp*=2;q.hp=q.maxHp;}
     if(rule('dmg')){q.dmgMul*=ruleM('dmg');recalc(q);}
-    if(rule('start'))wield(q,rule('start')===1?pickCursed():Object.keys(WEAPONS).find(k=>WEAPONS[k].leg&&WEAPONS[k].fam===WEAPONS[q.weapon].fam));
+    if(G.tw&&G.tw.go)seeded('twist',()=>G.tw.go(q));
+    if(rule('start'))wield(q,rule('start')===1?seeded('arms',pickCursed):Object.keys(WEAPONS).find(k=>WEAPONS[k].leg&&WEAPONS[k].fam===WEAPONS[q.weapon].fam));
   });
   if(mate)NET.begin();
   musicStart();
@@ -7013,7 +7050,7 @@ function pauseAsk(on){
   $(on?'btnStay':'btnResume').focus({preventScroll:true});
 }
 function fillPause(){
-  $('pWhere').textContent=CLASSES[G.player.cls].name+'  \u00b7  '+FLOORS[themeIdx()]+'  \u00b7  '+D.name;
+  $('pWhere').textContent=CLASSES[G.player.cls].name+'  \u00b7  '+FLOORS[themeIdx()]+'  \u00b7  '+(G.tw?G.tw.name:D.name);
   $('pRoom').textContent=G.room;$('pKills').textContent=G.kills;$('pScore').textContent=G.score;$('pGold').textContent=G.gold;
   const relic=RELICS.find(r=>G.relics[r.id]);
   $('pLoad').textContent=[WEAPONS[G.player.weapon].name,relic&&relic.name,G.spell&&SPELLS[G.spell.id].name,G.ring&&"The king's ring"].filter(Boolean).join('  \u00b7  ');
@@ -8486,7 +8523,7 @@ $('btnRunsBack').addEventListener('click',()=>sub(null));
 $('btnCustomBack').addEventListener('click',()=>{if(NET.hostCustom)NET.askAgain();else sub('menuRuns');});
 $('btnCustom').addEventListener('click',()=>sub('menuCustom'));
 for(const [b,m] of [['btnDaily','daily'],['btnRush','rush'],['btnBegin','custom']])$(b).addEventListener('click',()=>{if(m==='custom'&&NET.hostCustom){NET.hostCustom();return;}runMode=m;openClass();});
-for(const [b,t] of [['btnDaily',()=>'The same halls, bosses and boons for everyone until midnight UTC. Today you are the '+CLASSES[dailyHero()].name+', without the shrine.'],['btnRush',()=>'All fourteen bosses in a row, against the clock.'],['btnCustom',()=>'Make your own rules.']])
+for(const [b,t] of [['btnDaily',()=>{const t=twistOf(today()),h=CLASSES[dailyHero()].name;return t?t.name+'. '+t.desc+'. You are the '+h+'.':'The same halls, bosses and boons for everyone until midnight UTC. Today you are the '+h+', without the shrine.';}],['btnRush',()=>'All fourteen bosses in a row, against the clock.'],['btnCustom',()=>'Make your own rules.']])
   for(const ev of ['mouseenter','focus'])$(b).addEventListener(ev,()=>{$('runDesc').textContent=t();});
 RULES.forEach(r=>{
   const b=document.createElement('button'),s=document.createElement('span'),show=()=>{s.textContent=r.v[(meta.rules||{})[r.id]||0];};
@@ -9289,7 +9326,7 @@ async function rankList(got,word){
   $('rkWho').textContent=RK.from==='title'?'Account':meta.name?'Change name':'Choose a name';$('rkWho').hidden=false;
   if(!got){rkSay('Looking...');got=await askMe({do:'board',board:rkBoard()});if(my!==RK.n)return;}
   if(!Array.isArray(got.top)){rkSay('The boards cannot be reached now');return;}
-  rkSay(word||(!got.top.length?(RK.old?'Nobody played':'Nobody yet. Be the first'):d?'The '+CLASSES[dailyHero(rkDay())].name+(RK.old?' of yesterday':' of today'):RK.kind==='rush'?'Fastest to fell all fourteen':'Wear the crown to go past room 25'));
+  rkSay(word||(!got.top.length?(RK.old?'Nobody played':'Nobody yet. Be the first'):d?'The '+CLASSES[dailyHero(rkDay())].name+(RK.old?' of yesterday':' of today')+(twistOf(rkDay())?': '+twistOf(rkDay()).name:''):RK.kind==='rush'?'Fastest to fell all fourteen':'Wear the crown to go past room 25'));
   got.top.forEach((r,i)=>rkRow(i+1,r,r.me?'me':''));
   if(got.me&&got.me.place>got.top.length)rkRow(got.me.place,got.me,'me far');
 }

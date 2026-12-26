@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Lanternfall",
+  "short_name": "Lanternfall",
+  "description": "A pixel-art medieval roguelike. Clear the halls, beat the bosses, reach the Fallen King.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#120f1a",
+  "theme_color": "#120f1a",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-mask.png", "sizes": "480x480", "type": "image/png", "purpose": "maskable" }
+  ]
+}

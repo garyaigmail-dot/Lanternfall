@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lanternfall</title><!--online--><link rel=manifest href="manifest.json"><link rel=icon type="image/png" href="icon-192.png"><link rel=apple-touch-icon href="icon-180.png"><meta name=theme-color content="#120f1a"><meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-title content=Lanternfall><meta name=apple-mobile-web-app-status-bar-style content=black-translucent><!--/online--><style>
 /* Menus are laid out in whole menu pixels: --p is the size of one, set in fit(). "calc(var(--p)*12)" below means twelve of them.
    Look: stone, old oak, red cloth and torch gold, shaded in flat bands like the game art. No light theme. */
 :root{
@@ -247,6 +247,11 @@ body.has-touch .touch{display:block}
       <button class="tbtn atk" id="btnAtk" type="button">Slash</button>
     </div>
 
+    <div class="overlay" id="turn" hidden>
+      <p>Turn your phone sideways</p>
+      <button class="mbtn mid1" id="btnTall" type="button">Play like this</button>
+    </div>
+
     <div class="overlay menu" id="ovTitle">
       <h2><canvas id="logo" aria-hidden="true"></canvas><span class="vh">Lanternfall</span></h2>
       <div class="mlist" id="menuMain">
@@ -279,6 +284,7 @@ body.has-touch .touch{display:block}
         <button class="mbtn" id="sNums" type="button">Damage numbers <span></span></button>
         <button class="mbtn" id="btnKeys" type="button">Controls</button>
         <!--online--><button class="mbtn" id="btnAcct" type="button">Account <span></span></button>
+        <button class="mbtn" id="btnInst" type="button" hidden>Install the game</button>
         <!--/online--><button class="mbtn" id="btnSetBack" type="button">Back</button>
       </div>
       <div class="mlist tight" id="menuKeys" hidden>
@@ -4811,7 +4817,7 @@ function damageEnemy(e,dmg,ang,crit,dot,noKb){
   const p=G.player;
   if(e.rival){NET.strike(e,dmg,ang,crit,dot);return;}
   if(e.hide||e.z>40||e.echo)return; // out of reach
-  if(e.type==='boss'&&e.state==='roar'){if(!dot)txt(e.x,e.y-e.r-8,'Immune','#b8c0e0');return;}
+  if(untouch(e)){if(!dot)txt(e.x,e.y-e.r-8,'Immune','#b8c0e0');return;}
   if(e.type==='guard'&&!dot){
     const fa=e.fa==null?e.dir:e.fa;
     if(Math.abs(angDiff(ang+Math.PI,fa))<1.05){dmg*=0.2;noKb=true;sfx('parry');burst(e.x+Math.cos(fa)*14,e.y+Math.sin(fa)*14,'#ffe08a',4,120,0.25,2);}
@@ -5585,6 +5591,9 @@ const KCUT=[.7,.36,0];
 const ECHOMV=['split','hands','boulders','beams','tide','cages','rain','coffins','tide','brew','murder','stars','ranks','ranks'];
 const isKing=e=>e.type==='boss'&&e.bid===12&&!e.echo;
 const kingFloor=e=>isKing(e)?Math.ceil(e.maxHp*KCUT[e.part||0]):0;
+/* no blow counts while a boss changes phase; the king also waits at his mark until the move he is making is over */
+const untouch=e=>e.type==='boss'&&(e.state==='roar'||e.imm>0||(isKing(e)&&e.part<2&&e.hp<=kingFloor(e)));
+const acting=e=>e.state==='move'||e.state==='chargeW'||e.state==='charge';
 const echoes=()=>G.enemies.filter(o=>o.echo&&!o.dead).length;
 function callEcho(e){
   if(!e.calls||!e.calls.length){e.calls=(G.slain&&G.slain.length?G.slain:G.bossSet.map(s=>s[0])).slice().sort(()=>Math.random()-.5);}
@@ -5707,8 +5716,7 @@ BMOVES[13]={
 };
 function kingTurn(e){
   e.part++;e.ph=e.part;e.state='roar';e.st=1.8;e.faceA=null;e.mv=e.last=null;e.kx=e.ky=0;
-  for(const b of G.shots)if(b.own==='e')b.dead=true;
-  G.zones=[];sfx('boss');
+  sfx('boss');
   e.x0=e.x;e.y0=e.y;
   if(e.part===1){e.w=1;e.tx=W/2;e.ty=300;burst(e.x,e.y,'#ffffff',30,260,.6,4);}
   else{
@@ -5716,13 +5724,12 @@ function kingTurn(e){
     e.w=14;e.r=20;const q={x:clamp(e.x,150,W-150),y:clamp(e.y-60,150,H-150),r:26};unstick(q);e.tx=q.x;e.ty=q.y;burst(e.x,e.y-40,'#d08aff',30,240,.7,4);
   }
   ringFx(e.x,e.y,170,.7,e.part===1?'#ffffff':'#d08aff');
-  G.banner={t:1.8,max:1.8,title:e.part===1?'The king stands':'The crown remembers',sub:e.part===1?'':'Those you have slain answer it'};
 }
 /* true when the king has dealt with this tick himself; his charge uses the code every boss shares */
 function kingStep(e,dt,p,d,ang){
   const M=KMOVES[e.part],idle=[11,0,14][e.part],s=e.state;
   if(e.part===0){e.x=W/2;e.y=180;e.kx=e.ky=0;}
-  if(e.part<2&&e.hp<=kingFloor(e)&&s!=='roar'){kingTurn(e);return true;}
+  if(e.part<2&&e.hp<=kingFloor(e)&&s!=='roar'&&!acting(e)){kingTurn(e);return true;}
   if(s==='chargeW'||s==='charge')return false;
   if(s==='roar'){
     const u=clamp(1-e.st/1.5,0,1);e.x=e.x0+(e.tx-e.x0)*u;e.y=e.y0+(e.ty-e.y0)*u;
@@ -5795,9 +5802,6 @@ BMOVES.push({
   }}
 });
 const BHELP=['crawler','bat','bomber','bat','crawler','crawler','crawler','crawler','slime','slime','bat','wraith','crawler','guard','mimic'];
-const BROAR=[['He stirs','He rages','He will not fall'],['She stirs','She weeps','She will not fade'],['Embers wake','The furnace opens','He burns white'],['A light answers','The lamps flare','The last flame'],
-  ['He bares his teeth','The walls squeak','A cornered rat'],['The chains rattle','No one leaves','He throws away the key'],['The heap shifts','The dead stand up','Every last bone'],['He digs deeper','The bell tolls','One grave left'],
-  ['The water rises','The deep calls','The nave drowns'],['The pot bubbles','She cackles','A final curse'],['The flock gathers','Wings beat','The last flight'],['The stars turn','An ill sign','The sky falls'],['','',''],['He remembers his oath','The dead kneel','His last vigil'],['It wants more','The lid bursts open','It bets everything']];
 /* half her health gone, the Mire Witch swallows her own brew and comes out of it as a toad */
 function witchTurn(e){
   const t=2.7-e.st;
@@ -5813,25 +5817,27 @@ function updateBoss(e,dt,p,d,ang){
   if(isKing(e)&&kingStep(e,dt,p,d,ang))return;
   const frac=e.hp/e.maxHp,ph=frac<.25?3:frac<.5?2:frac<.75?1:0;
   if(e.ph==null)e.ph=0;
-  if(ph>e.ph&&e.state!=='roar'&&!e.hide&&!(e.z>0)&&!isKing(e)){
-    /* a new phase: the boss roars, is immune for a moment, clears the hall, calls help and opens with a newly learnt move */
+  if(e.imm>0)e.imm-=dt;
+  const turn=e.bid===9&&ph>1&&!e.frog;
+  if(ph>e.ph&&e.state!=='roar'&&!e.hide&&!(e.z>0)&&!isKing(e)&&!(turn&&acting(e))){
+    /* a new phase: the boss is immune for a moment, calls help and goes on to a newly learnt move. Whatever it was doing, and all
+       that already flies or burns, carries on (e.imm); it only stops to roar when it stands idle. The witch ends her move, then turns. */
     const M=BMOVES[e.bid];e.next=e.ph===0?Object.keys(M).find(k=>M[k].ph===1):null;
-    e.ph=ph;e.state='roar';e.st=1.4;e.w=1;e.faceA=null;e.ghosts=null;e.fade=0;
+    e.ph=ph;
+    if(acting(e))e.imm=1.4;else{e.state='roar';e.st=1.4;e.w=1;e.faceA=null;e.ghosts=null;e.fade=0;}
     burst(e.x,e.y,'#ffffff',30,260,.6,4);ringFx(e.x,e.y,170,.7,'#ffffff');sfx('boss');
-    for(const b of G.shots)if(b.own==='e')b.dead=true;
-    G.zones=[];
     helpers(e,BHELP[e.bid],e.bid===2||e.bid===14?1:1+ph,5);
-    G.banner={t:1.3,max:1.3,title:BROAR[e.bid][ph-1],sub:''};
-    if(e.bid===9&&ph>1&&!e.frog){e.turn=1;e.st=2.7;e.w=5;G.banner.title='She drinks it herself';}
+    if(turn){e.turn=1;e.st=2.7;e.w=5;}
   }
   if(e.state==='roar'){if(e.turn)witchTurn(e);if(e.st<=0){e.turn=0;e.state='walk';e.st=.4;e.w=0;}return;}
   if(e.state==='walk'){
     e.dir=ang;e.w=0;e.st-=dt*.25*e.ph;
     chase(e,dt,e.sp*(1+.1*e.ph),ang);
-    if(e.st<=0){e.mv=e.last=pickMove(e,d);e.state='move';e.mt=0;e.mp=-1;e.k=0;}
+    if(e.st<=0){e.mv=e.last=pickMove(e,d);e.state='move';e.mt=0;e.mp=-1;e.k=0;e.mph=e.ph;}
   }else if(e.state==='move'){
-    e.mp=e.mt===0?-1:e.mt;e.mt+=dt*(1+.07*e.ph);e.dir=ang;
-    BMOVES[e.bid][e.mv].f(e,dt,p,d,ang,e.ph);
+    const m=e.mph==null?e.ph:e.mph; // a move keeps the phase it began in, or its beats would shift halfway
+    e.mp=e.mt===0?-1:e.mt;e.mt+=dt*(1+.07*m);e.dir=ang;
+    BMOVES[e.bid][e.mv].f(e,dt,p,d,ang,m);
   }else if(e.state==='chargeW'){
     e.w=5;if(e.st>.25)e.lockA=ang;e.dir=e.lockA;e.faceA=e.lockA;
     if(Math.random()<dt*14)G.parts.push({x:e.x-Math.cos(e.lockA)*26,y:e.y+26,vx:-Math.cos(e.lockA)*rand(60,150),vy:rand(-70,-20),g:300,life:.35,max:.35,size:5,col:TL().hi});
@@ -6222,7 +6228,7 @@ function updatePet(dt){
   q.cd-=dt;if(q.bt>0)q.bt-=dt;
   const dog=q.kind==='hound';let t=null,bd=dog?300:360;
   if(!p.down)for(const e of G.enemies){
-    if(e.dead||e.echo||e.hide||e.z>40||e.spawnT>0||e.state==='idle'||(e.type==='boss'&&e.state==='roar'))continue;
+    if(e.dead||e.echo||e.hide||e.z>40||e.spawnT>0||e.state==='idle'||untouch(e))continue;
     const d=Math.hypot(e.x-q.x,e.y-q.y);
     if(d<bd&&Math.hypot(e.x-p.x,e.y-p.y)<440&&seesEnt(q.x,q.y,e)){bd=d;t=e;}
   }
@@ -6275,7 +6281,7 @@ function updatePack(dt){
   while(l.length<n){const i=l.length;l.push({x:p.x+[-50,50,-26,26][i%4]*.5,y:p.y,r:8,hp:wolfHp(),cd:0.4+i*0.2,bt:0,inv:1,out:0,m:0,fl:false,stuck:0,look:i*0.07,t:null});}
   l.length=n;
   if(p.huntT>0)p.huntT-=dt;
-  const ok=e=>e&&!e.dead&&!e.echo&&!e.hide&&!(e.z>40)&&!(e.spawnT>0)&&e.state!=='idle'&&!(e.type==='boss'&&e.state==='roar');
+  const ok=e=>e&&!e.dead&&!e.echo&&!e.hide&&!(e.z>40)&&!(e.spawnT>0)&&e.state!=='idle'&&!untouch(e);
   l.forEach((q,i)=>{
     q.big=i===0&&upLv('pr_alpha')?1:0;
     if(q.out>0){q.out-=dt;if(q.out>0)return;q.out=0;q.x=p.x;q.y=p.y;q.hp=wolfHp();q.inv=1;q.ow=0;q.t=null;burst(p.x,p.y+4,'#a8f0cc',12,130,0.4,3);}
@@ -8323,6 +8329,10 @@ function hudText(){
 }
 
 /* ---------- loop ---------- */
+/* a phone held upright shows the hall very small: say so once, and wait meanwhile */
+const TALL=window.matchMedia?matchMedia('(orientation:portrait) and (pointer:coarse)'):{matches:false};let tallOk=false;
+function turnTick(){const on=state==='play'&&!tallOk&&TALL.matches;if(on!==$('turn').hidden)return;$('turn').hidden=!on;if(on)releaseAll();}
+$('btnTall').addEventListener('click',()=>{tallOk=true;});
 let last=performance.now();
 function frame(now){
   const dt=Math.min(0.05,Math.max(0,(now-last)/1000));
@@ -8331,7 +8341,8 @@ function frame(now){
   if(toasts[0]&&state==='play'&&(toasts[0].t+=dt)>4.2)toasts.shift();
   if(G){
     G.clock+=dt;
-    if(state==='play'){if(NET.guest)NET.tick(dt);else update(dt);}
+    turnTick();
+    if(state==='play'){if(NET.guest)NET.tick(dt);else if(NET.on||$('turn').hidden)update(dt);}
     else if(state==='dead'){endT+=dt;updateFx(dt);}
     else if(state==='end')tickEnd(dt);
   }
@@ -9554,6 +9565,24 @@ if(SERVER){
   if(h){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}setTimeout(()=>NET.arrive(h[1]),0);}
   else setTimeout(pull,0);
 }
+}
+/*/online*/
+
+/*online*/
+/* ---------- the installed game (only on the website: manifest.json, sw.js and the icons lie next to it) ---------- */
+{
+  const alone=['fullscreen','standalone'].some(m=>window.matchMedia&&matchMedia('(display-mode: '+m+')').matches)||navigator.standalone===true;
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),phone=ios||/Android/.test(navigator.userAgent);
+  let offer=null;
+  const show=()=>{$('btnInst').hidden=alone||!window.isSecureContext||location.protocol==='file:'||!(offer||phone);};
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;show();});
+  window.addEventListener('appinstalled',()=>{offer=null;$('btnInst').hidden=true;});
+  $('btnInst').addEventListener('click',()=>{
+    if(offer){offer.prompt();offer=null;show();return;}
+    $('runDesc').textContent=ios?'In Safari, tap Share, then Add to Home Screen. Sign in there to bring your progress along.':'Open the menu of your browser, then tap Add to Home screen.';$('runDesc').hidden=false;
+  });
+  show();
+  if('serviceWorker' in navigator&&window.isSecureContext&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 /*/online*/
 

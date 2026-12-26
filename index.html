@@ -2572,8 +2572,8 @@ function drawToast(c){
 
 /* ---------- difficulty ---------- */
 const DIFFS=[
-  {id:'normal',name:'Normal',desc:'The intended experience, attacks hit harder from room 12.',hp:1.7,sp:1.18,bud:1.55,elite:2,eliteRoom:3,heal:0.45,bossHeal:2,shot:1.2,shotRoom:5,inv:0.7,cd:0.72,hpAdj:-1,price:1.3,dmgRoom:12,grow:0.12},
-  {id:'nightmare',name:'Nightmare',desc:'For experienced players, attacks hit harder from room 8. Earns 50% more embers.',hp:2.4,sp:1.35,bud:2.1,elite:3,eliteRoom:2,heal:0.25,bossHeal:1,shot:1.4,shotRoom:4,inv:0.55,cd:0.55,hpAdj:-2,price:1.7,dmgRoom:8,grow:0.175}
+  {id:'normal',name:'Normal',desc:'The intended experience, attacks hit harder from room 12.',hp:1.7,sp:1.18,bud:1.55,elite:2,eliteRoom:3,heal:0.45,bossHeal:2,shot:1.2,shotRoom:5,inv:0.7,cd:0.72,price:1.3,dmgRoom:12,grow:0.12},
+  {id:'nightmare',name:'Nightmare',desc:'For experienced players, attacks hit harder from room 8. Earns 50% more embers.',hp:2.4,sp:1.35,bud:2.1,elite:3,eliteRoom:2,heal:0.25,bossHeal:1,shot:1.4,shotRoom:4,inv:0.55,cd:0.55,price:1.7,dmgRoom:8,grow:0.175}
 ];
 const DIFF_KEY='lanternfall-diff-v1';
 let diffI=0;
@@ -2595,11 +2595,11 @@ const keys={},held=id=>KB[id].some(c=>keys[c]);
 const input={mx:W/2,my:H/2,mode:'mouse',atk:false,dashQ:false,touchAtk:false,touchActive:false,tx:0,ty:0,useQ:false,spellQ:false};
 
 const CLASSES={
-  knight:{name:'Knight',fam:'Sword',desc:'Balanced sword fighter. Average speed and damage. Reflects enemy shots.',hp:6,speed:175,weapon:'sword'},
-  mercenary:{name:'Mercenary',fam:'Hammer',desc:'Area-damage hammer. Huge hits, slow swings, tough.',hp:6,speed:155,weapon:'maul',unlock:'Beat the 2nd boss (room 10) in one run'},
-  mage:{name:'Mage',fam:'Staff',desc:'Ranged spells only, no melee. Frail but fast.',hp:4,speed:185,weapon:'staff',unlock:'Beat the 3rd boss (room 15) in one run'},
-  beast:{name:'Beastcaller',fam:'Horn',desc:'A weak horn, but two spirit wolves do the biting.',hp:6,speed:175,weapon:'horn',unlock:'Beat the 4th boss (room 20) in one run'},
-  thief:{name:'Thief',fam:'Daggers',desc:'Very fast. Dash to hide from everyone. Stabs from behind hurt twice as much.',hp:6,speed:205,weapon:'twind',unlock:'Beat the Fallen King (room 25)'}
+  knight:{name:'Knight',fam:'Sword',desc:'Balanced sword fighter. Average speed and damage. Reflects enemy shots.',hp:4,speed:175,weapon:'sword'},
+  mercenary:{name:'Mercenary',fam:'Hammer',desc:'Area-damage hammer. Huge hits, slow swings, tough.',hp:5,speed:155,weapon:'maul',unlock:'Beat the 2nd boss (room 10) in one run'},
+  mage:{name:'Mage',fam:'Staff',desc:'Ranged spells only, no melee. Frail but fast.',hp:3,speed:185,weapon:'staff',unlock:'Beat the 3rd boss (room 15) in one run'},
+  beast:{name:'Beastcaller',fam:'Horn',desc:'A weak horn, but two spirit wolves do the biting.',hp:4,speed:175,weapon:'horn',unlock:'Beat the 4th boss (room 20) in one run'},
+  thief:{name:'Thief',fam:'Daggers',desc:'Very fast. A dash hides you, though not twice in a row. Stabs from behind hurt far more.',hp:3,speed:205,weapon:'twind',unlock:'Beat the Fallen King (room 25)'}
 };
 const WEAPONS={
   sword:{fam:'blade',name:'Short Sword',tier:0,dmg:2.4,cd:0.36,range:70,arc:1.25},
@@ -2607,13 +2607,13 @@ const WEAPONS={
   flame:{fam:'blade',name:'Flame Brand',tier:2,dmg:4,cd:0.34,range:74,arc:1.3,st:'burn',ch:0.4},
   frost:{fam:'blade',name:'Frostbite',tier:2,dmg:3.7,cd:0.3,range:74,arc:1.3,st:'chill',ch:0.45},
   vorpal:{fam:'blade',name:'Vorpal Edge',tier:3,dmg:5.2,cd:0.3,range:78,arc:1.4,crit:0.2},
-  maul:{fam:'hammer',name:'Iron Maul',tier:0,dmg:5,cd:0.85,range:64},
-  warhammer:{fam:'hammer',name:'War Hammer',tier:1,dmg:6.5,cd:0.8,range:72},
-  thunder:{fam:'hammer',name:'Thunder Maul',tier:2,dmg:7,cd:0.8,range:72,st:'shock',ch:0.5},
-  cinder:{fam:'hammer',name:'Cinder Maul',tier:2,dmg:7,cd:0.8,range:72,st:'burn',ch:0.55},
-  titan:{fam:'hammer',name:'Titan Crusher',tier:3,dmg:9,cd:0.78,range:82,crit:0.1},
+  maul:{fam:'hammer',name:'Iron Maul',tier:0,dmg:4,cd:0.85,range:64},
+  warhammer:{fam:'hammer',name:'War Hammer',tier:1,dmg:5.2,cd:0.8,range:72},
+  thunder:{fam:'hammer',name:'Thunder Maul',tier:2,dmg:5.6,cd:0.8,range:72,st:'shock',ch:0.5},
+  cinder:{fam:'hammer',name:'Cinder Maul',tier:2,dmg:5.6,cd:0.8,range:72,st:'burn',ch:0.55},
+  titan:{fam:'hammer',name:'Titan Crusher',tier:3,dmg:7.2,cd:0.78,range:82,crit:0.1},
   viper:{fam:'blade',name:'Viper Blade',tier:2,dmg:3.6,cd:0.29,range:72,arc:1.3,st:'poison',ch:0.5},
-  plague:{fam:'hammer',name:'Plague Maul',tier:2,dmg:6.5,cd:0.78,range:74,st:'poison',ch:0.65},
+  plague:{fam:'hammer',name:'Plague Maul',tier:2,dmg:5.2,cd:0.78,range:74,st:'poison',ch:0.65},
   briarst:{fam:'staff',name:'Witchwood Staff',tier:2,dmg:2.8,cd:0.29,spd:560,st:'poison',ch:0.45,cols:['#2f7a3a','#8fe36a','#eaffd0']},
   staff:{fam:'staff',name:'Apprentice Staff',tier:0,dmg:2,cd:0.34,spd:520,cols:['#2f6fb8','#8fd0ff','#ffffff']},
   firest:{fam:'staff',name:'Fire Staff',tier:1,dmg:2.5,cd:0.33,spd:540,st:'burn',ch:0.4,cols:['#b04a10','#ff9a3a','#fff0c0']},
@@ -2636,15 +2636,15 @@ const WEAPONS={
   ravend:{fam:'dagger',name:'Raven Talons',tier:3,dmg:5.2,cd:0.26,range:67,arc:1.05,crit:0.15},
   /* legendaries: tier 4, never in shops, forges or ordinary drops */
   kingsbane:{fam:'blade',name:'Kingsbane',tier:4,leg:true,dmg:7,cd:0.28,range:86,arc:1.45,crit:0.2,wave:true,note:'Every swing throws a wave'},
-  worldbreaker:{fam:'hammer',name:'Worldbreaker',tier:4,leg:true,dmg:15,cd:0.72,range:96,quake:true,note:'The ground strikes twice'},
+  worldbreaker:{fam:'hammer',name:'Worldbreaker',tier:4,leg:true,dmg:12,cd:0.72,range:96,quake:true,note:'The ground strikes twice'},
   starfall:{fam:'staff',name:'Starfall',tier:4,leg:true,dmg:5,cd:0.26,spd:640,extra:2,pierce:true,cols:['#a0701a','#ffd76a','#ffffff'],note:'Three piercing bolts'},
   wildhunt:{fam:'horn',name:'Horn of the Hunt',tier:4,leg:true,dmg:3.8,cd:0.34,spd:500,wolves:1,cols:['#a0701a','#ffd76a','#ffffff'],note:'One more wolf runs with you'},
   nightfall:{fam:'dagger',name:'Nightfall',tier:4,leg:true,dmg:6.8,cd:0.24,range:70,arc:1.1,crit:0.15,night:2,note:'You stay hidden for three stabs'},
   /* cursed: very strong, each with a price (`curse`, applied in wield / heal / hurtPlayer). Only from events, altars and vaults */
   bloodlet:{fam:'blade',name:'Bloodletter',tier:3,cursed:true,curse:'heal',dmg:7.4,cd:0.29,range:80,arc:1.4,crit:0.1,note:'Cursed: healing is halved'},
   glassedge:{fam:'blade',name:'Glass Edge',tier:3,cursed:true,curse:'hurt',dmg:8.4,cd:0.32,range:86,arc:1.4,crit:0.1,note:'Cursed: every blow costs 1 more heart'},
-  gravemaker:{fam:'hammer',name:'Gravemaker',tier:3,cursed:true,curse:'slow',dmg:13.5,cd:0.8,range:90,note:'Cursed: you walk 15% slower'},
-  dread:{fam:'hammer',name:'Dread Maul',tier:3,cursed:true,curse:'hp',dmg:12.5,cd:0.74,range:84,crit:0.1,note:'Cursed: 2 less max health'},
+  gravemaker:{fam:'hammer',name:'Gravemaker',tier:3,cursed:true,curse:'slow',dmg:10.8,cd:0.8,range:90,note:'Cursed: you walk 15% slower'},
+  dread:{fam:'hammer',name:'Dread Maul',tier:3,cursed:true,curse:'hp',dmg:10,cd:0.74,range:84,crit:0.1,note:'Cursed: 2 less max health'},
   soulst:{fam:'staff',name:'Soul Staff',tier:3,cursed:true,curse:'heal',dmg:4.6,cd:0.28,spd:600,extra:1,cols:['#1f6a4a','#7af0c0','#ffffff'],note:'Cursed: healing is halved'},
   hexrod:{fam:'staff',name:'Hex Rod',tier:3,cursed:true,curse:'dash',dmg:6.8,cd:0.27,spd:640,pierce:true,cols:['#8a2050','#ff6fa8','#ffffff'],note:'Cursed: dashes return 60% slower'},
   boneh:{fam:'horn',name:'Bone Horn',tier:3,cursed:true,curse:'heal',dmg:3.9,cd:0.36,spd:470,crit:0.1,cols:['#6a6250','#f0e8d0','#ffffff'],note:'Cursed: healing is halved'},
@@ -2749,10 +2749,10 @@ const getShops=()=>G.seats.map(s=>s.shop),putShops=l=>G.seats.forEach((s,i)=>{s.
 function shove(p,dx,dy){const s=G.seats[G.cur];if(s.far){s.kx+=dx;s.ky+=dy;}else moveEnt(p,dx,dy);}
 const ctl=()=>G.seats[G.cur].far?G.seats[G.cur].inp:input;
 /* ---------- the Thief ----------
-   A dash hides (p.hid, for p.hidT seconds, or until p.hidN stabs were made): foes go on after the spot where the Thief was last seen (p.hx, p.hy).
+   A dash hides, but not again until HIDE seconds after it could last (p.hidC counts down; p.hid, for p.hidT seconds, or until p.hidN stabs were made): foes go on after the spot where the Thief was last seen (p.hx, p.hy).
    With a Thief in the run every foe looks somewhere (e.look) and turns only so fast; stabs from behind count BACK times */
-const BACK=2,backMul=()=>BACK+.35*upLv('cruel');
-function hide(p){p.hid=1;p.hidT=1.3+.6*upLv('shade');p.hidN=1+(WEAPONS[p.weapon].night||0);p.hx=p.x;p.hy=p.y;for(let i=0;i<9;i++)burst(p.x+rand(-10,10),p.y+rand(-14,10),i%3?'#5d5488':'#8a80b8',1,60,.5,7);}
+const BACK=1.7,HIDE=.7,hideT=()=>1.3+.6*upLv('shade'),backMul=()=>BACK+.35*upLv('cruel');
+function hide(p){p.hid=1;p.hidT=hideT();p.hidN=1+(WEAPONS[p.weapon].night||0);p.hx=p.x;p.hy=p.y;for(let i=0;i<9;i++)burst(p.x+rand(-10,10),p.y+rand(-14,10),i%3?'#5d5488':'#8a80b8',1,60,.5,7);}
 function turnLook(e,dt){
   const p=G.player,a=Math.atan2(p.y-e.y,p.x-e.x);
   if(e.look==null||e.spawnT>0){e.look=a;return;}
@@ -2814,7 +2814,6 @@ function slipAway(p){
     const l=G.enemies.filter(e=>!e.dead&&!e.echo&&e.spawnT<=0&&Math.hypot(e.x-p.x,e.y-p.y)<270&&seesEnt(p.x,p.y,e)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
     if(l.length)for(let i=0;i<2*upLv('fan');i++){const e=l[i%l.length];knife(Math.atan2(e.y-p.y,e.x-p.x)+(i>=l.length?(i%2?.14:-.14):0),.8);}
   }
-  hide(p);
 }
 /* ---------- upgrades ---------- */
 const curseOf=()=>WEAPONS[G.player.weapon].curse;
@@ -4116,11 +4115,13 @@ function oldTheme(){
 const KINGHP=1.3,MIMICHP=.55; // how long the last fight lasts, and the one with the Great Mimic
 /* how long bosses last against each kind of weapon: this is what evens out the heroes. More damage would not help, boss health follows it.
    Swords must stand close and get hit about twice as often, so their fights are short */
-const BOSSF={blade:.45,hammer:1.3,staff:1.08,horn:.72,dagger:.35},RUSHF={blade:.45,hammer:.95,staff:1.08,horn:.8,dagger:.52}; // RUSHF: in boss rush
+const BOSSF={blade:.45,hammer:1.62,staff:1.08,horn:.72,dagger:.5},RUSHF={blade:.45,hammer:1.19,staff:1.08,horn:.8,dagger:.52}; // RUSHF: in boss rush
+/* the Thief's upgrades for stabs from behind and in a row are not in p.dmg; and the first bosses, who fell in 10 seconds to somebody who kept behind them, last longer */
+const backUps=nth=>famOf()==='dagger'?(1+backMul())/(1+BACK)*(1+.2*upLv('flurry'))*(rush()?1:Math.max(1,1.7-.2*nth)):1;
 function bossHp(bid){
   const nth=G.bossN+(bid?1:0);bid=bid||bossId(G.bossN);
   let dps=0;
-  eachSeat(p=>{dps+=(p.dmg*(p.multi||1)*(1+0.4*(p.wave||0))/Math.max(0.15,p.atkCD)+packDps())*(1+Math.min(1,p.crit||0))*(rush()?RUSHF:BOSSF)[famOf()];});
+  eachSeat(p=>{dps+=(p.dmg*(p.multi||1)*(1+0.4*(p.wave||0))/Math.max(0.15,p.atkCD)+packDps())*(1+Math.min(1,p.crit||0))*(rush()?RUSHF:BOSSF)[famOf()]*backUps(nth);});
   const secs=rush()?24+2.6*nth:34+13*(nth-1);
   if(rule('dmg'))dps/=ruleM('dmg');
   const k=({8:.85,9:.62,10:.75,12:KINGHP,14:MIMICHP}[bid]||1)*crew(CO.boss)*(G.worn?1.2:1); // bosses who spend much of the fight out of reach
@@ -6103,6 +6104,7 @@ function updatePlayer(dt){
   if(p.braceT>0)p.braceT-=dt;
   if(p.ripT>0)p.ripT-=dt;
   if(p.hid&&!guest&&(p.hidT-=dt)<=0)p.hid=0;
+  if(p.hidC>0)p.hidC-=dt;
   if(p.rampT>0)p.rampT-=dt;
   if(p.wardT>0)p.wardT-=dt;
   if(p.cryT>0)p.cryT-=dt;
@@ -6133,7 +6135,10 @@ function updatePlayer(dt){
       p.inv=Math.max(p.inv,upLv('pr_step')?0.5:0.28);
       p.dashId++;
       if(upLv('riposte'))p.ripT=1.5;
-      if(p.cls==='thief'){p.inv=Math.max(p.inv,.6);if(guest)p.hid=1;else slipAway(p);}
+      if(p.cls==='thief'){
+        p.inv=Math.max(p.inv,.6);
+        if(!guest){slipAway(p);if(!(p.hidC>0)){p.hidC=hideT()+HIDE;hide(p);}} // the host alone decides who is hidden
+      }
       if(upLv('rally')&&!guest)for(const q of S.pack||[])if(q.out>0)q.out=Math.max(0.01,q.out-2*upLv('rally'));
       if(upLv('nova')&&!guest){const k=2+2*upLv('nova');for(let i=0;i<k;i++){boltAt(i*TAU/k,p.dmg*0.9,false,420,5,false);Object.assign(G.shots[G.shots.length-1],{life:0.5,pierce:false,seek:0,bounce:0,boom:0});}} // plain small bolts: with the staff's own upgrades on them a dash cleared the room
       if(far)NET.skip=G.cur; // they have seen it on their own screen already
@@ -6909,7 +6914,7 @@ function seeHero(id){
   if(won.nightmare)nm.append(pic(iconSpr('crownn','#d8404e').c,2));
   text.append(nm,ds);box.append(text);
   if(open){
-    const side=el('div','side'),hp=NET.duel?10:Math.max(3,C.hp+D.hpAdj)+perk('hp'),h=pic(SPR.heartF.c,1,hp,1);
+    const side=el('div','side'),hp=NET.duel?10:C.hp+perk('hp'),h=pic(SPR.heartF.c,1,hp,1);
     h.setAttribute('role','img');h.setAttribute('aria-label','Health '+hp);side.append(h);
     if(runMode==='rush'&&!NET.on&&rushBest(id))side.append(el('span','st','Best time '+clock(rushBest(id))));
     /* little squares of cloth: the styles this hero has earned */
@@ -6986,7 +6991,6 @@ function startRun(cls,mate){ // mate: the other heroes, up to three
   if(G.mode==='daily'){G.seed=today();G.bossSet=seeded('bosses',drawBosses);}
   if(G.mode==='custom')G.rules=Object.assign({},mate?NET.rules:meta.rules);
   eachSeat((q,i)=>{
-    if(D.hpAdj&&!duel()){q.maxHp=Math.max(3,q.maxHp+D.hpAdj);q.hp=q.maxHp;}
     applyPerks(duel()||G.mode==='daily'?{}:i?mate[i-1].perks:null);
     if(q.cls==='mage')G.spell={id:'frostnova',t:0};
     q.dye=i?clamp(mate[i-1].dye|0,0,3):myDye(q.cls);
@@ -7879,7 +7883,7 @@ function drawHUDArt(){
     const x=6+i*14,y=18;
     px(x-1,y-1,14,5,'#0d0b12');
     px(x,y,12,3,'#2a3550');
-    if(i<p.dashCharges)px(x,y,12,3,'#8fd0ff');
+    if(i<p.dashCharges)px(x,y,12,3,p.cls==='thief'&&!(p.hidC>0)?'#c09aff':'#8fd0ff'); // violet: the next dash hides
     else if(i===p.dashCharges)px(x,y,Math.round(12*clamp(p.dashRT/p.dashRecharge,0,1)),3,'#8fd0ff');
   }
   if(!duel())blit(SPR.coin,6,25,false);
@@ -8810,7 +8814,7 @@ NET.over=()=>{NET.flush();live=false;shadow=null;for(const l of links)l.EV=[];};
    Each player stands in G.enemies as a stand-in marked `rival`, so every weapon, bolt, spell and upgrade finds them the way it finds any foe.
    For the player whose turn it is their own stand-in counts as dead, and so does somebody who cannot be hit just now.
    DUELK: hearts lost per point of damage, for each kind of weapon; it is what evens out the heroes */
-const DUELK=NET.duelK={blade:.3,hammer:.27,staff:.17,horn:.1,dagger:.18},DUELHP=10,DUELSP=['frostnova','chain','meteor','gale','ward','venom','blades','teeth','cry'];
+const DUELK=NET.duelK={blade:.3,hammer:.34,staff:.17,horn:.1,dagger:.18},DUELHP=10,DUELSP=['frostnova','chain','meteor','gale','ward','venom','blades','teeth','cry'];
 const ARENA=[[[5,4],[17,4],[5,9],[17,9]],[[8,3],[14,3],[8,10],[14,10],[11,7]],[[6,6],[16,6],[11,3],[11,10]]];
 const rival=i=>({rival:true,seat:i,type:'rival',spawnT:0,state:'walk',fx:{},r:12,z:0,t:0,kx:0,ky:0,acc:0,maxHp:DUELHP,
   get x(){return G.seats[i].player.x;},set x(v){},get y(){return G.seats[i].player.y;},set y(v){},
@@ -8829,7 +8833,7 @@ NET.duelRoom=()=>{
   eachSeat((p,i)=>{
     const s=G.seats[i];s.ready=false;s.pet=s.pack=null;G.spell={id:sp,t:0};
     if(G.room===1)p.maxHp=DUELHP;
-    Object.assign(p,{down:false,revT:0,hp:p.maxHp,inv:0,slow:0,wardT:0,cryT:0,braceT:0,ripT:0,dashT:0,atkT:0,hid:0,dashCharges:p.dashMax});
+    Object.assign(p,{down:false,revT:0,hp:p.maxHp,inv:0,slow:0,wardT:0,cryT:0,braceT:0,ripT:0,dashT:0,atkT:0,hid:0,hidC:0,dashCharges:p.dashMax});
     p.x=i?W-120:120;p.y=H/2;p.face=i?Math.PI:0;
     if(s.far){s.wp++;s.kx=s.ky=0;NET.tell(i,'w',p.x,p.y,s.wp);}
   });

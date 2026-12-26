@@ -135,7 +135,6 @@ kbd{font:inherit;padding:0 calc(var(--p)*3);color:var(--text);background:#4a3020
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--p)*9);width:100%}
 .tabs .mbtn{justify-content:center;text-align:center;width:auto}
 #perkTabs{grid-template-columns:repeat(4,minmax(0,1fr))}
-#rkHero{grid-template-columns:repeat(5,auto);gap:calc(var(--p)*6)}
 .stage:not(.narrow) #classCards{grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(var(--p)*5)}
 /* feats: two columns of small plates */
 .cards.feats{gap:calc(var(--p)*4) calc(var(--p)*8)}
@@ -187,8 +186,9 @@ kbd{font:inherit;padding:0 calc(var(--p)*3);color:var(--text);background:#4a3020
 .board.rank{max-width:calc(var(--p)*300);gap:calc(var(--p)*6);padding-top:calc(var(--p)*20);padding-bottom:calc(var(--p)*7)}
 .rank .tabs[hidden],.ranks[hidden]{display:none}
 .ranks{box-sizing:border-box;width:100%;min-height:calc(var(--p)*138);margin:0;padding:calc(var(--p)*5) calc(var(--p)*7) calc(var(--p)*3);list-style:none;background:linear-gradient(#1c1830 0 calc(var(--p)*2),#26223a calc(var(--p)*2));box-shadow:0 0 0 calc(var(--p)*1) var(--ink)}
-.ranks li{display:grid;grid-template-columns:calc(var(--p)*30) minmax(0,1fr) calc(var(--p)*56) calc(var(--p)*50);color:var(--dim);text-align:left;white-space:nowrap}
+.ranks li{display:grid;grid-template-columns:calc(var(--p)*22) minmax(0,1fr) calc(var(--p)*66) calc(var(--p)*50) calc(var(--p)*44);color:var(--dim);text-align:left;white-space:nowrap}
 .ranks li b{font-weight:400;color:var(--text)}
+.ranks li i{font-style:normal;color:var(--c)}
 .ranks li>:last-child{color:var(--gold);text-align:right}
 .ranks li.me,.ranks li.me b{color:var(--gold)}
 .ranks li.far{margin-top:calc(var(--p)*4)}
@@ -332,7 +332,6 @@ body.has-touch .touch{display:block}
       <div class="board rank">
         <h2 class="ribbon">Leaderboard</h2>
         <div class="tabs" id="rkTabs"><button class="mbtn" type="button">Daily run</button><button class="mbtn" type="button">Boss rush</button><button class="mbtn" type="button">Endless</button><button class="mbtn" type="button"></button></div>
-        <div class="tabs" id="rkHero"><button class="mbtn" type="button">Knight</button><button class="mbtn" type="button">Mercenary</button><button class="mbtn" type="button">Mage</button><button class="mbtn" type="button">Beastcaller</button><button class="mbtn" type="button">Thief</button></div>
         <p class="eyebrow" id="rkSay" role="status"></p>
         <ol class="ranks" id="rkList"></ol>
         <div class="step" id="rkName" hidden>
@@ -6657,17 +6656,17 @@ function die(){
   if(G.worn){G.end={kind:'reign'};endT=0;$('touch').hidden=true;}
   const g=G;setTimeout(()=>{if(state==='dead'&&G===g&&ov.dead.hidden)showOv('dead');},G.worn?REIGNT*1000:750);
 }
+const HEROC={knight:'c-Defense',mercenary:'c-Offense',mage:'c-Mobility',beast:'c-Vitality',thief:'c-Loot'}; // the color of each hero in the menus
 function openClass(){
   if(runMode==='daily'){musicStart();startRun(dailyHero());return;}
   state='class';$('whoT').textContent=NET.duel?'Who fights?':'Who descends?';
   musicStart();
   const box=$('classCards');box.innerHTML='';
-  const catc={knight:'c-Defense',mercenary:'c-Offense',mage:'c-Mobility',beast:'c-Vitality',thief:'c-Loot'};
   CLASS_ORDER.forEach((id,i)=>{
     const C=CLASSES[id],open=!!meta.unlocked[id]||!!NET.duel; // every hero may duel
     const b=document.createElement('button');
     b.type='button';b.className='card';b.disabled=!open;
-    b.classList.add(catc[id]);const cat=document.createElement('span');cat.className='cat';cat.textContent=C.fam;
+    b.classList.add(HEROC[id]);const cat=document.createElement('span');cat.className='cat';cat.textContent=C.fam;
     const nm=document.createElement('span');nm.className='nm';nm.textContent=C.name;
     const ds=document.createElement('span');ds.className='ds';ds.textContent=C.desc;
     const lk=document.createElement('span');lk.className='lock';
@@ -9002,15 +9001,16 @@ window.addEventListener('pagehide',()=>{send({k:'bye'});if(room)try{navigator.se
 NET.back=()=>{NET.close();toMenu();};
 
 /* ---------- leaderboards ----------
-   The daily run (a board a day), won boss rushes and endless runs (a board for each hero and difficulty; any ordinary run played
-   alone counts, and wearing the crown is the way past room 25). A run takes a ticket from the
+   The daily run (a board a day), won boss rushes and endless runs (a board for each difficulty, all heroes together: a player's
+   best result with any hero, the hero beside the name; any ordinary run played alone counts, and wearing the crown is the way
+   past room 25). The server keeps the results of each hero apart, so they are posted with the hero at the end of the board's name. A run takes a ticket from the
    server when it starts; without one its result can't be posted. meta.pid is this computer's secret number, meta.name the
    name it plays under. Nothing is sent about a result until the player presses the button. */
 ov.rank=$('ovRank');
-const RK={n:0,kind:'daily',old:false,hero:'knight',lvl:0,from:'title',g:null,run:null,s:null},LVL=['normal','nightmare'],RKK=['daily','rush','endless'];
+const RK={n:0,kind:'daily',old:false,lvl:0,from:'title',g:null,run:null,s:null},LVL=['normal','nightmare'],RKK=['daily','rush','endless'];
 const pid=()=>{if(!/^[0-9a-f]{32}$/.test(meta.pid||'')){meta.pid=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');const z=quiet;quiet=true;saveMeta();quiet=z;}return meta.pid;}; // a guest's; not progress, so no reason to send it
 const rkDay=()=>RK.old?new Date(Date.now()-864e5).toISOString().slice(0,10):today();
-const rkBoard=()=>RK.kind==='daily'?'d '+rkDay():(RK.kind==='rush'?'r ':'e ')+LVL[RK.lvl]+' '+RK.hero;
+const rkBoard=()=>RK.kind==='daily'?'d '+rkDay():(RK.kind==='rush'?'r ':'e ')+LVL[RK.lvl];
 const rkSay=s=>{$('rkSay').textContent=s;};
 const post=document.createElement('button');post.type='button';post.className='mbtn mid1';post.textContent='Post to leaderboard';post.hidden=true;
 NET.began=()=>{
@@ -9032,6 +9032,7 @@ NET.ended=(o,top)=>{
 function rkRow(n,r,cls){
   const li=document.createElement('li'),add=(t,s)=>{const q=document.createElement(t);q.textContent=s;li.append(q);};
   li.className=cls;add('span',n+'.');add('b',String(r.name));
+  const h=RK.kind==='daily'?dailyHero(rkDay()):r.hero,k=Object.hasOwn(CLASSES,h||'');add('i',k?CLASSES[h].name:'');if(k)li.lastChild.className=HEROC[h];
   add('span',RK.kind==='rush'?'':'Room '+r.x);add('span',RK.kind==='rush'?clock(r.v/10):r.v);
   $('rkList').append(li);
 }
@@ -9039,7 +9040,7 @@ async function rankList(got,word){
   const my=++RK.n,d=RK.kind==='daily',t=$('rkTabs').children;
   $('rkName').hidden=true;$('rkList').hidden=false;$('rkList').textContent='';
   RKK.forEach((k,i)=>t[i].classList.toggle('primary',RK.kind===k));t[3].textContent=d?(RK.old?'Yesterday':'Today'):LVL[RK.lvl]==='normal'?'Normal':'Nightmare';
-  $('rkTabs').hidden=false;$('rkHero').hidden=d;[...$('rkHero').children].forEach((b,i)=>b.classList.toggle('primary',CLASS_ORDER[i]===RK.hero));
+  $('rkTabs').hidden=false;
   $('rkWho').textContent=RK.from==='title'?'Account':meta.name?'Change name':'Choose a name';$('rkWho').hidden=false;
   if(!got){rkSay('Looking...');got=await askMe({do:'board',board:rkBoard()});if(my!==RK.n)return;}
   if(!Array.isArray(got.top)){rkSay('The boards cannot be reached now');return;}
@@ -9053,7 +9054,7 @@ NET.unrank=()=>{
   RK.n++;const f=RK.from;showOv(f);if(f==='title')$('btnRanks').focus({preventScroll:true});};
 /* asks for a name, then goes on with what needed it */
 function askName(then,word){
-  RK.n++;RK.then=then;$('rkTabs').hidden=$('rkHero').hidden=$('rkList').hidden=$('rkWho').hidden=true;$('rkName').hidden=false;
+  RK.n++;RK.then=then;$('rkTabs').hidden=$('rkList').hidden=$('rkWho').hidden=true;$('rkName').hidden=false;
   rkSay(word||'The name you play under');$('rkIn').value=meta.name||'';$('rkGo').disabled=false;$('rkIn').focus({preventScroll:true});
 }
 async function saveName(){
@@ -9071,10 +9072,10 @@ async function postIt(){
   const s=RK.s;if(!s)return;
   if(!meta.name){askName(postIt);return;}
   const w=s.board.split(' ');
-  RK.kind={d:'daily',r:'rush',e:'endless'}[w[0]];if(w[0]==='d')RK.old=w[1]!==today();else{RK.lvl=LVL.indexOf(w[1]);RK.hero=w[2];}
+  RK.kind={d:'daily',r:'rush',e:'endless'}[w[0]];if(w[0]==='d')RK.old=w[1]!==today();else RK.lvl=LVL.indexOf(w[1]);
   if(!RK.run){rankList(null,'This run was not checked in');return;}
-  const my=++RK.n;$('rkName').hidden=true;$('rkTabs').hidden=$('rkHero').hidden=$('rkWho').hidden=true;$('rkList').hidden=false;$('rkList').textContent='';rkSay('Posting...');
-  const r=await askMe({do:'post',run:RK.run,...s});
+  const my=++RK.n;$('rkName').hidden=true;$('rkTabs').hidden=$('rkWho').hidden=true;$('rkList').hidden=false;$('rkList').textContent='';rkSay('Posting...');
+  const r=await askMe({do:'post',all:1,run:RK.run,...s});
   if(r.top){RK.run=null;RK.s=null;post.hidden=true;}
   if(my!==RK.n)return;
   if(r.top){sfx('boss');rankList(r,r.me?'You are number '+r.me.place:'');}
@@ -9086,7 +9087,6 @@ $('btnRanks').hidden=!SERVER;
 $('btnRanks').addEventListener('click',()=>{RK.old=false;openRank('title');rankList();$('rkTabs').children[0].focus({preventScroll:true});});
 for(const ev of ['mouseenter','focus'])$('btnRanks').addEventListener(ev,()=>{$('runDesc').textContent='The best of the daily run, the boss rush and the endless run.';});
 [...$('rkTabs').children].forEach((b,i)=>b.addEventListener('click',()=>{if(i<3)RK.kind=RKK[i];else if(RK.kind==='daily')RK.old=!RK.old;else RK.lvl=1-RK.lvl;rankList();}));
-[...$('rkHero').children].forEach((b,i)=>b.addEventListener('click',()=>{RK.hero=CLASS_ORDER[i];rankList();}));
 $('rkWho').addEventListener('click',()=>{if(RK.from==='title')openAcct('rank');else askName(()=>rankList());});
 $('rkGo').addEventListener('click',saveName);
 $('rkIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!$('rkGo').disabled)saveName();}});

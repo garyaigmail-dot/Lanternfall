@@ -184,8 +184,10 @@ kbd{font:inherit;padding:0 calc(var(--p)*3);color:var(--text);background:#4a3020
 
 /*online*/
 /* a small plank in the empty corner of the main menu */
-#btnDiscord{position:absolute;right:max(calc(var(--p)*12),calc((100vw - 160vh)/2 + var(--p)*12));bottom:calc(var(--p)*12);width:auto;text-decoration:none}
-.stage.narrow #btnDiscord{position:relative;right:auto;bottom:auto}
+.corner{position:absolute;right:max(calc(var(--p)*12),calc((100vw - 160vh)/2 + var(--p)*12));bottom:calc(var(--p)*12);display:grid;gap:calc(var(--p)*6)}
+.corner .mbtn{text-decoration:none;justify-content:center}
+#instSay{width:0;min-width:100%;padding:calc(var(--p)*5) calc(var(--p)*6);background:rgba(14,9,22,.8);text-shadow:calc(var(--p)*1) calc(var(--p)*1) 0 var(--ink)}
+.stage.narrow .corner{position:relative;right:auto;bottom:auto;order:2;text-align:center}
 .stage.narrow #diffDesc{order:1}
 /* playing with a friend: two steps, a code each way */
 .board.coop{max-width:calc(var(--p)*280)}
@@ -284,7 +286,6 @@ body.has-touch .touch{display:block}
         <button class="mbtn" id="sNums" type="button">Damage numbers <span></span></button>
         <button class="mbtn" id="btnKeys" type="button">Controls</button>
         <!--online--><button class="mbtn" id="btnAcct" type="button">Account <span></span></button>
-        <button class="mbtn" id="btnInst" type="button" hidden>Install the game</button>
         <!--/online--><button class="mbtn" id="btnSetBack" type="button">Back</button>
       </div>
       <div class="mlist tight" id="menuKeys" hidden>
@@ -293,7 +294,9 @@ body.has-touch .touch{display:block}
       </div>
       <p class="best" id="runDesc" hidden></p>
       <p class="best" id="diffDesc"></p>
-      <!--online--><a class="mbtn" id="btnDiscord" href="https://discord.gg/FjjQSVK6MP" target="_blank" rel="noopener noreferrer">Join the Discord</a>
+      <!--online--><div class="corner"><p id="instSay" role="status" hidden></p>
+        <button class="mbtn" id="btnInst" type="button" hidden>Install the game</button>
+        <a class="mbtn" id="btnDiscord" href="https://discord.gg/FjjQSVK6MP" target="_blank" rel="noopener noreferrer">Join the Discord</a></div>
 <!--/online-->    </div>
 
     <div class="overlay" id="ovShrine" hidden>
@@ -9576,10 +9579,11 @@ if(SERVER){
   let offer=null;
   const show=()=>{$('btnInst').hidden=alone||!window.isSecureContext||location.protocol==='file:'||!(offer||phone);};
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;show();});
-  window.addEventListener('appinstalled',()=>{offer=null;$('btnInst').hidden=true;});
+  window.addEventListener('appinstalled',()=>{offer=null;$('btnInst').hidden=$('instSay').hidden=true;});
   $('btnInst').addEventListener('click',()=>{
     if(offer){offer.prompt();offer=null;show();return;}
-    $('runDesc').textContent=ios?'In Safari, tap Share, then Add to Home Screen. Sign in there to bring your progress along.':'Open the menu of your browser, then tap Add to Home screen.';$('runDesc').hidden=false;
+    if(!$('instSay').hidden){$('instSay').hidden=true;return;}
+    $('instSay').textContent=ios?'In Safari, tap Share, then Add to Home Screen. Sign in there to bring your progress along.':'Open the menu of your browser, then tap Add to Home screen.';$('instSay').hidden=false;
   });
   show();
   if('serviceWorker' in navigator&&window.isSecureContext&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});

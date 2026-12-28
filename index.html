@@ -296,6 +296,7 @@ body.has-touch .touch{display:block}
       <p class="best" id="diffDesc"></p>
       <!--online--><div class="corner"><p id="instSay" role="status" hidden></p>
         <button class="mbtn" id="btnInst" type="button" hidden>Install the game</button>
+        <button class="mbtn" id="btnExit" type="button" hidden>Quit the game</button>
         <a class="mbtn" id="btnDiscord" href="https://discord.gg/FjjQSVK6MP" target="_blank" rel="noopener noreferrer">Join the Discord</a></div>
 <!--/online-->    </div>
 
@@ -2385,7 +2386,25 @@ const moveTip=()=>{const m=['up','left','down','right'].map(id=>keyName(KB[id][0
 const tip=id=>padOn?padName(id):keyName(KB[id][0]);
 const castTip=()=>'Press '+tip('spell')+' to cast';
 let padOn=false,padPS=false;
-const padName=id=>({atk:['X','Square'],dash:['A','Cross'],spell:['B','Circle'],use:['Y','Triangle'],pause:['Menu','Options']})[id][padPS?1:0];
+/* Which buttons do what: PADD on an ordinary controller, STICKD on an arcade stick, whose board only numbers its buttons. The first is the one
+   that is shown and that the player can change (set.pads: controller's name to action to button). PADK is what counts for the controller in use. */
+const PADB=[['A','B','X','Y','LB','RB','LT','RT','View','Menu','L stick','R stick'],['Cross','Circle','Square','Triangle','L1','R1','L2','R2','Create','Options','L3','R3']];
+const PADD={atk:[2,7],dash:[0,6,4],spell:[1,5],use:[3],pause:[9]},STICKD={atk:[0,4],dash:[1,5],spell:[2],use:[3],pause:[6,7,8,9,10,11,12,13]};
+let padStd=true,padKind='',padAt=null,PADK=PADD;
+const isStd=g=>g.mapping==='standard'||g.buttons.length>=14;
+function padBind(){
+  const own=(set.pads&&set.pads[padKind])||{},D=padStd?PADD:STICKD,ok=id=>Number.isInteger(own[id]),taken=new Set(Object.keys(D).filter(ok).map(id=>own[id]));
+  PADK={};for(const id in D)PADK[id]=(ok(id)?[own[id],...D[id].slice(1).filter(i=>!taken.has(i))]:D[id].filter(i=>!taken.has(i)));
+}
+/* like setKey: an action that loses its shown button gets the old one instead */
+function setPad(id,i){
+  const old=PADK[id][0],loser=Object.keys(PADK).find(a=>a!==id&&PADK[a][0]===i),own=Object.assign({},set.pads&&set.pads[padKind],{[id]:i});if(loser)own[loser]=old;
+  set.pads=Object.assign({},set.pads,{[padKind]:own});padBind();
+}
+const padBtn=i=>padStd&&PADB[padPS?1:0][i]||'Button '+(i+1);
+const padName=id=>padBtn(PADK[id][0]);
+/* opened with ?arcade (the launcher for RetroBat): a cabinet without keyboard or mouse */
+let ARC=/[?&]arcade\b/.test(location.search);try{if(ARC)sessionStorage.setItem('arcade','1');else ARC=sessionStorage.getItem('arcade')==='1';}catch(e){} // signing in comes back without it
 function tone(f0,f1,dur,type,vol){
   if(muted||!set.sfx)return;
   vol*=VOL[set.sfx];
@@ -7089,7 +7108,7 @@ function sub(id){
   $('menuMain').hidden=!!id;for(const k of ['menuHow','menuSet','menuRuns','menuCustom','menuKeys'])$(k).hidden=id!==k;
   $('diffDesc').hidden=!!id;
   $('runDesc').hidden=id!=='menuRuns'&&id!=='menuCustom'&&id!=='menuKeys';
-  $('runDesc').textContent=id==='menuCustom'?(NET.hostCustom?'Your rules, for everybody. ':'Your rules. ')+'No embers, crowns or records.':id==='menuKeys'?'Choose one and press its new key. Mouse and Esc stay as they are.':'';
+  $('runDesc').textContent=id==='menuCustom'?(NET.hostCustom?'Your rules, for everybody. ':'Your rules. ')+'No embers, crowns or records.':'';if(id==='menuKeys')fillKeys();
   $('btnBegin').textContent=NET.hostCustom?'Host':'Begin';
   if(id==='menuRuns')fillRuns();
   $({menuHow:'btnHowBack',menuSet:'sMusic',menuRuns:'btnDaily',menuCustom:'btnBegin',menuKeys:'btnKeysBack'}[id]||from).focus({preventScroll:true});
@@ -7106,7 +7125,8 @@ function cycleSet(key,n){
 /* the controls page: click a plank, then press its new key */
 let asking=null,justSet='';
 function fillKeys(){
-  for(const b of document.querySelectorAll('#menuKeys [data-act]')){const id=b.dataset.act,on=asking===id;b.querySelector('span').textContent=on?'Press a key':keyName(KB[id][0]);b.classList.toggle('ask',on);}
+  for(const b of document.querySelectorAll('#menuKeys [data-act]')){const id=b.dataset.act,on=asking===id;b.hidden=padOn&&!PADK[id];if(b.hidden)continue;b.querySelector('span').textContent=on?(padOn?'Press it':'Press a key'):padOn?padName(id):keyName(KB[id][0]);b.classList.toggle('ask',on);}
+  $('runDesc').textContent=padOn?'Choose one and press its new button.':'Choose one and press its new key. Mouse and Esc stay as they are.';
 }
 function answerKey(c){
   if(c!=='Escape'){
@@ -7120,7 +7140,7 @@ function fillHow(){
   const box=$('howKeys'),K=s=>{const k=document.createElement('kbd');k.textContent=s;return k;};box.textContent='';
   const row=(name,l)=>{const p=document.createElement('p'),b=document.createElement('b'),s=document.createElement('span');b.textContent=name;l.forEach((q,i)=>{if(i)s.append(' or ');s.append(q);});p.append(b,' ',s);box.append(p);};
   const two=id=>[...new Set(KB[id].map(keyName))].slice(0,2).map(K);
-  if(padOn){row('Move',['Left stick']);row('Aim',['Right stick']);row('Attack',[K(tip('atk')),K(padPS?'R2':'RT')]);row('Dash',[K(tip('dash')),K(padPS?'L2':'LT')]);row('Spell',[K(tip('spell')),K(padPS?'R1':'RB')]);row('Use',[K(tip('use'))]);row('Pause',[K(tip('pause'))]);return;}
+  if(padOn){row('Move',[padStd?'Left stick':'Joystick']);if(padStd)row('Aim',['Right stick']);for(const [id,name] of ACTS)if(PADK[id])row(name,PADK[id].slice(0,padStd?2:1).map(i=>K(padBtn(i))));return;}
   row('Move',[K(moveTip())].concat(['up','left','down','right'].every(id=>KB[id].slice(1).some(c=>c.startsWith('Arrow')))?['arrows']:[]));
   row('Attack',['Click',K(keyName(KB.atk[0]))]);row('Dash',two('dash'));row('Spell',two('spell'));row('Use',two('use').slice(0,1));row('Pause',[K('Esc'),...two('pause').slice(0,1)]);row('Sound',two('mute'));
 }
@@ -8307,7 +8327,7 @@ function hudText(){
     }
     if(meta.runs===0&&!duel()&&G.room<=2&&!G.prompt&&G.kind==='fight'){
       const touch=input.mode==='touch';
-      const h=G.doorOpen?'Walk through a door to go on':G.room===1?(touch?'Drag on the left to move. Slash and Dash are on the right':padOn?'Left stick to move. '+tip('atk')+' to swing. '+tip('dash')+' to dash':moveTip()+' to move. Click or '+keyName(KB.atk[0])+' to swing. '+keyName(KB.dash[0])+' to dash'):'A swing knocks enemy shots back. You cannot be hit mid-dash';
+      const h=G.doorOpen?'Walk through a door to go on':G.room===1?(touch?'Drag on the left to move. Slash and Dash are on the right':padOn?(padStd?'Left stick':'Joystick')+' to move. '+tip('atk')+' to swing. '+tip('dash')+' to dash':moveTip()+' to move. Click or '+keyName(KB.atk[0])+' to swing. '+keyName(KB.dash[0])+' to dash'):'A swing knocks enemy shots back. You cannot be hit mid-dash';
       c.textAlign='center';shText(c,h,W/2,H-60,'#f0e2c0');
     }
   }
@@ -8460,26 +8480,50 @@ function padUse(on){
   if(padOn===on)return;padOn=on;$('stage').classList.toggle('pad',on);
   if(!on){if(padEl)padEl.classList.remove('pf');padEl=null;padFree();}
   if(!$('menuHow').hidden)fillHow();
+  if(!$('menuKeys').hidden){asking=null;fillKeys();}
 }
+/* The boards in some cabinets pretend to be a keyboard (Ctrl, Alt, Space, Shift, Z, X, 1 and 5, as arcade emulators want it). Read here as one more stick. */
+const KEYPAD={index:-1,id:'keys',connected:true,mapping:'',axes:[0,0],buttons:Array.from({length:8},()=>({pressed:false,value:0})),used:false},KEYPADB=['ControlLeft','AltLeft','Space','ShiftLeft','KeyZ','KeyX','Digit1','Digit5'],KEYPADA=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'],kpad=[0,0,0,0];
+if(ARC){
+  for(const t of ['keydown','keyup'])window.addEventListener(t,e=>{
+    const i=KEYPADB.indexOf(e.code),a=KEYPADA.indexOf(e.code),on=t==='keydown';if(i<0&&a<0||/^(TEXTAREA|INPUT)$/.test(e.target.tagName))return;
+    e.preventDefault();e.stopImmediatePropagation();KEYPAD.used=true;
+    if(i>=0)KEYPAD.buttons[i].pressed=on;else{kpad[a]=on?1:0;KEYPAD.axes[0]=kpad[1]-kpad[0];KEYPAD.axes[1]=kpad[3]-kpad[2];}
+  },{capture:true});
+  window.addEventListener('blur',()=>{kpad.fill(0);KEYPAD.axes.fill(0);for(const b of KEYPAD.buttons)b.pressed=false;});
+}
+/* a stick may also arrive as a hat: one axis with eight steps, starting at up and going round */
+const HAT=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]];
+function padHat(g){if(g.mapping==='standard'||g.axes.length<10)return [0,0];const k=(g.axes[9]+1)*3.5,i=Math.round(k);return Math.abs(k-i)<.15&&HAT[i]||[0,0];}
 function padFree(){if(padMove){padMove=false;input.touchActive=false;input.tx=input.ty=0;}if(padAtk){padAtk=false;input.touchAtk=false;}}
 const padStick=(g,i)=>{const x=g.axes[i]||0,y=g.axes[i+1]||0,m=Math.hypot(x,y);if(m<.25)return [0,0,0];const k=Math.min(1,(m-.25)/.65);return [x/m*k,y/m*k,k];};
 function padTick(dt){
   if(padOff||!navigator.getGamepads)return;
-  let g=null;try{for(const q of navigator.getGamepads())if(q&&q.connected&&(q.mapping==='standard'||q.buttons.length>=14)&&(!g||q.buttons.some(b=>b.pressed)))g=q;}catch(e){padOff=true;return;} // a page inside another page may not be allowed to
+  let l;try{l=[...navigator.getGamepads()].filter(q=>q&&q.connected&&(isStd(q)||q.buttons.length>=4&&q.axes.length>=2));}catch(e){padOff=true;return;} // a page inside another page may not be allowed to
+  if(KEYPAD.used)l.push(KEYPAD);
+  /* the one in use stays until another is touched; anything that isn't an ordinary controller only counts once a button on it was pressed */
+  const live=q=>q.buttons.some(b=>b.pressed)||isStd(q)&&padStick(q,0)[2]>.5,mine=q=>q.index===padAt,g=l.find(q=>mine(q)&&live(q))||l.find(live)||l.find(mine)||l.find(isStd);
   if(!g){if(padOn){padUse(false);if(state==='play'&&!NET.on)pauseGame();}padWas=[];return;}
-  const now=g.buttons.map(b=>b.pressed||b.value>.4),hit=i=>now[i]&&!padWas[i],any=now.some((b,i)=>hit(i)),L1=padStick(g,0),R=padStick(g,2);
+  if(g.index!==padAt||g.id!==padKind){padAt=g.index;padKind=g.id;padStd=isStd(g);padWas=[];padBind();if(padOn){padOn=false;padUse(true);}}
+  const now=g.buttons.map(b=>b.pressed||b.value>.4),act=id=>PADK[id].some(hit),hit=i=>now[i]&&!padWas[i],any=now.some((b,i)=>hit(i)),L1=padStick(g,0),R=padStd?padStick(g,2):[0,0,0],hat=padHat(g);
   if(any||L1[2]>.3||R[2]>.3){if(!padOn){padPS=/054c|playstation|dualsense|dualshock/i.test(g.id);padUse(true);}if(any)musicStart();}
   if(padOn){
-    let x=L1[0],y=L1[1];const dx=(now[15]?1:0)-(now[14]?1:0),dy=(now[13]?1:0)-(now[12]?1:0);if(dx||dy){const m=Math.hypot(dx,dy);x=dx/m;y=dy/m;}
+    let x=L1[0],y=L1[1];const dx=padStd?(now[15]?1:0)-(now[14]?1:0)||hat[0]:hat[0],dy=padStd?(now[13]?1:0)-(now[12]?1:0)||hat[1]:hat[1];if(dx||dy){const m=Math.hypot(dx,dy);x=dx/m;y=dy/m;}
+    if(asking){ // the controls page wants a button for this action; the stick calls it off
+      const i=now.findIndex((b,i)=>hit(i)&&!(padStd&&i>11));
+      if(i>=0&&PADK[asking]){setPad(asking,i);saveSet();sfx('pick');asking=null;fillKeys();}
+      else if(Math.max(Math.abs(x),Math.abs(y))>.6){asking=null;fillKeys();}
+      padWas=now;return;
+    }
     if(state==='play'){
       const p=G.seats[ME].player;
       if(x||y){padMove=input.touchActive=true;input.tx=x;input.ty=y;}else if(padMove){padMove=input.touchActive=false;input.tx=input.ty=0;}
       if(R[2]>.1){const m=Math.hypot(R[0],R[1]);input.mode='mouse';input.mx=p.x+R[0]/m*150;input.my=p.y+R[1]/m*150;}else input.mode='key';
-      if(now[2]||now[7])padAtk=input.touchAtk=true;else if(padAtk)padAtk=input.touchAtk=false;
-      if(hit(0)||hit(4)||hit(6))input.dashQ=true;
-      if(hit(1)||hit(5))input.spellQ=true;
-      if(hit(3))input.useQ=true;
-      if(hit(9))pauseGame();
+      if(PADK.atk.some(i=>now[i]))padAtk=input.touchAtk=true;else if(padAtk)padAtk=input.touchAtk=false;
+      if(act('dash'))input.dashQ=true;
+      if(act('spell'))input.spellQ=true;
+      if(act('use'))input.useQ=true;
+      if(act('pause'))pauseGame();
     }else{padFree();if(padState!==state)padHold=state==='upgrade'||state==='dead'||state==='crown'?.4:0;else padHold-=dt;if(padHold<=0)padMenu(dt,hit,x,y);} // or a dash through the door would pick a card
     padState=state;
     const el=state==='play'?null:document.activeElement;
@@ -8488,24 +8532,25 @@ function padTick(dt){
   padWas=now;
 }
 function padMenu(dt,hit,x,y){
-  if(hit(0)&&skipEnd())return;
+  /* dash presses a plank and spell goes back, wherever they are; on a stick attack presses too */
+  const one=id=>padStd?hit(PADK[id][0]):PADK[id].some(hit),go=one('dash')||!padStd&&one('atk');
+  if(go&&skipEnd())return;
   const o=topOv()||Object.values(ov).find(q=>q&&!q.hidden);if(!o)return;
   const l=[...o.querySelectorAll('button,a,textarea')].filter(b=>b.offsetParent!==null&&!b.disabled),at=document.activeElement,on=l.includes(at);
-  if(hit(1)){
-    if(asking){asking=null;fillKeys();}
-    else if(state==='crown')pickCrown(-1);
+  if(one('spell')){
+    if(state==='crown')pickCrown(-1);
     else if(state!=='upgrade')onEscape('Escape');
     return;
   }
-  if(hit(9)){if(state==='pause'||state==='upgrade')togglePause();return;}
-  if(hit(3)&&state==='upgrade'){redraw();return;}
-  if((hit(4)||hit(5))&&state==='class'){ // the hero's styles
+  if(one('pause')){if(state==='pause'||state==='upgrade')togglePause();return;}
+  if(one('use')&&state==='upgrade'){redraw();return;}
+  if(padStd&&(hit(4)||hit(5))&&state==='class'){ // the hero's styles
     const q=[...o.querySelectorAll('.dyes button:not(.no)')],i=q.findIndex(e=>e.classList.contains('on')),n=q[(i+(hit(5)?1:q.length-1))%q.length];
     if(n)n.click();
     return;
   }
   if(!l.length)return;
-  if(hit(0)){if(on)at.click();else l[0].focus();return;}
+  if(go){if(on)at.click();else l[0].focus();return;}
   const d=Math.max(Math.abs(x),Math.abs(y))<.5?'':Math.abs(x)>Math.abs(y)?(x>0?'r':'l'):(y>0?'d':'u');
   if(d!==padDir){padDir=d;padT=.38;}else if(!d||(padT-=dt)>0)return;else padT=.13;
   if(!d)return;
@@ -8568,7 +8613,7 @@ ACTS.forEach(([id,name])=>{
 });
 $('btnKeys').addEventListener('click',()=>{asking=null;fillKeys();sub('menuKeys');});
 $('btnKeysBack').addEventListener('click',()=>{sub('menuSet');$('btnKeys').focus({preventScroll:true});});
-$('btnKeysOld').addEventListener('click',()=>{delete set.keys;bindKeys();saveSet();fillKeys();sfx('pick');});
+$('btnKeysOld').addEventListener('click',()=>{if(padOn){if(set.pads)delete set.pads[padKind];padBind();}else{delete set.keys;bindKeys();}saveSet();fillKeys();sfx('pick');});
 window.addEventListener('pointerdown',e=>{if(asking&&!(e.target.closest&&e.target.closest('[data-act]'))){asking=null;fillKeys();}});
 $('btnQuit').addEventListener('click',()=>pauseAsk(true));
 $('btnStay').addEventListener('click',()=>pauseAsk(false));
@@ -9577,7 +9622,9 @@ if(SERVER){
   const alone=['fullscreen','standalone'].some(m=>window.matchMedia&&matchMedia('(display-mode: '+m+')').matches)||navigator.standalone===true;
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),phone=ios||/Android/.test(navigator.userAgent);
   let offer=null;
-  const show=()=>{$('btnInst').hidden=alone||!window.isSecureContext||location.protocol==='file:'||!(offer||phone);};
+  /* in a cabinet those two planks would lead out of the game; there has to be a way to end it instead */
+  if(ARC){$('btnDiscord').hidden=true;$('btnExit').hidden=false;$('btnExit').addEventListener('click',()=>{window.close();setTimeout(()=>{$('instSay').textContent='Press Alt and F4 to close the game.';$('instSay').hidden=false;},600);});}
+  const show=()=>{$('btnInst').hidden=ARC||alone||!window.isSecureContext||location.protocol==='file:'||!(offer||phone);};
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;show();});
   window.addEventListener('appinstalled',()=>{offer=null;$('btnInst').hidden=$('instSay').hidden=true;});
   $('btnInst').addEventListener('click',()=>{

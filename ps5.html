@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Controller test</title>
+<style>body{margin:0;background:#120f1a;color:#f3e6c8;font:24px/1.35 monospace;height:220vh}#f{position:fixed;left:0;top:0;right:0;bottom:0;padding:24px 32px;overflow:hidden}h1{margin:0 0 6px;font-size:32px;color:#ffd76a}b{color:#ffd76a;font-weight:400}#log{margin-top:10px;white-space:pre-wrap;word-break:break-all}small{font-size:18px;color:#b9b0c4}</style></head>
+<body><div id="f"><h1>Controller test</h1>Press each once: left stick, right stick, d-pad, X, Square, Triangle, L1, R1, R2.<br>Then take a photo of this screen. <small>Nothing is sent anywhere.</small>
+<div>Controllers: <b id="pads">none</b></div><div>Cursor: <b id="cur">not moved</b> &nbsp; Scrolled: <b id="scr">0</b></div><div id="log"></div><small id="ua"></small></div>
+<script>
+var seen={},order=[],ge=function(i){return document.getElementById(i);},moves=0;
+function note(s){if(!seen[s]){seen[s]=0;order.push(s);}seen[s]++;var o=[];for(var i=Math.max(0,order.length-36);i<order.length;i++)o.push(order[i]+(seen[order[i]]>1?' x'+seen[order[i]]:''));ge('log').textContent=o.join('   ');}
+function safe(f){return function(e){try{f(e);}catch(x){note('error '+x.message);}};}
+['keydown','keyup'].forEach(function(t){window.addEventListener(t,safe(function(e){if(!e.repeat)note((t==='keydown'?'down ':'up ')+(e.code||'-')+'/'+(e.key||'-')+'/'+e.keyCode);}),true);});
+['mousedown','click','contextmenu','touchstart','pointerdown'].forEach(function(t){window.addEventListener(t,safe(function(e){note(t+(e.button!=null?' '+e.button:'')+(e.pointerType?' '+e.pointerType:''));}),true);});
+window.addEventListener('mousemove',safe(function(e){ge('cur').textContent=e.clientX+', '+e.clientY+' ('+(++moves)+' moves)';}),true);
+window.addEventListener('wheel',safe(function(e){note('wheel '+(e.deltaY>0?'down':e.deltaY<0?'up':e.deltaX>0?'right':'left'));}),true);
+window.addEventListener('scroll',safe(function(){ge('scr').textContent=Math.round(window.pageYOffset);}));
+window.addEventListener('gamepadconnected',safe(function(e){note('gamepad found');}));
+var api=!!navigator.getGamepads,was={};
+function look(){var l=[],p=[];try{p=api?navigator.getGamepads():[];}catch(x){l.push('blocked: '+x.message);}
+for(var i=0;i<p.length;i++){var g=p[i];if(!g)continue;l.push(g.id+' ['+(g.mapping||'no mapping')+', '+g.buttons.length+' buttons, '+g.axes.length+' axes]');
+for(var j=0;j<g.buttons.length;j++){var d=g.buttons[j].pressed;if(d&&!was[i+'b'+j])note('pad button '+j);was[i+'b'+j]=d;}
+for(j=0;j<g.axes.length;j++){var a=Math.abs(g.axes[j])>.6&&Math.abs(g.axes[j])<=1;if(a&&!was[i+'a'+j])note('pad axis '+j);was[i+'a'+j]=a;}}
+ge('pads').textContent=(api?'supported, ':'NOT supported by this browser, ')+(l.length?l.join(' | '):'none seen');}
+setInterval(look,30);look();ge('ua').textContent=navigator.userAgent+' '+window.innerWidth+'x'+window.innerHeight;
+</script></body></html>

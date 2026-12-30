@@ -1959,6 +1959,27 @@ CAST.merchant={box:[30,28,14,25],draw(P,f){
   P.o(-11,-15+B,9,10,'#b8946a');P.t(-4,6,-14+B,-7,8,0,'#7a5233');P.r(-5,-6+B,12,2,'#c9404b');P.o(4,-6+B,4,4,'#f2c14e');
   P.o(-5,-22+B,12,10,'#6a4426');P.o(-2,-20+B,8,8,'#e8bd92');P.r(0,-18+B,1,2,DK).r(4,-18+B,1,2,DK);P.r(-1,-15+B,7,4,'#f0eef6');
 }};
+/* OJ, who keeps the shop: big curls, a dark jacket with white stripes, sitting on his treasure chest. He tosses a coin, swings his legs and winks */
+CAST.oj={box:[48,52,23,48],draw(P,f){
+  const B=bobOf(f),n=Math.round(f.p*NFR)%NFR,H='#5a3a2b',HL='#7a5240',HD='#3a241c',SK='#c98d5c',J='#30333f',W='#e8ecf5',G='#f2c14e',GL='#ffe08a',BR='#7a5233',M='#6a2c2a';
+  P.o(-15,-13,32,12,BR);P.r(-15,-13,32,2,'#9a6a3a');P.r(-15,-8,32,2,G);P.r(-12,-13,2,12,G).r(12,-13,2,12,G);P.o(-1,-10,5,6,G);P.r(1,-8,1,2,DK);
+  for(const [x,y] of [[-17,-2],[-20,-2],[18,-2],[16,-4],[21,-2]])P.o(x,y,4,2,GL);
+  const k=S2(f.p),l=Math.round(k),r=Math.round(-k);
+  P.r(-4,-16,4,8,J).r(3,-16,4,8,J);P.o(-5+l,-9,5,3,W).o(3+r,-9,6,3,W);
+  P.o(-5,-24+B,12,10,J);P.r(1,-23+B,1,8,W);P.r(-3,-17+B,8,1,G);
+  P.o(-9,-24+B,6,8,J);P.r(-8,-23+B,4,1,W).r(-8,-21+B,4,1,W);P.r(-8,-16+B,3,2,SK);
+  const up=n>0&&n<6?1:0,c=[0,-5,-9,-11,-9,-5,0,0][n];
+  P.o(6,-24+B,6,6,J);P.r(7,-23+B,4,1,W).r(7,-21+B,4,1,W);P.r(11,-22+B-up,3,3,SK);
+  if(n%2&&n<7)P.r(16,-26+B+c,1,4,GL);else P.o(up?15:12,-26+B+c,4,4,G);
+  P.o(-3,-24+B,8,2,G);P.o(0,-22+B,3,3,G);
+  /* the curls, then his face */
+  const y=-24+B;P.e(-10,y-20,22,18,H);P.o(-11,y-14,5,8,H).o(9,y-14,4,7,H).o(-6,y-21,14,5,H).o(-2,y-22,7,3,H).o(-9,y-18,5,5,H).o(7,y-18,5,5,H);
+  for(const [a,b] of [[-5,-19],[0,-20],[5,-19],[-8,-15],[-3,-16],[2,-17],[-6,-12]])P.r(a,y+b,2,1,HL);
+  for(const [a,b] of [[-9,-10],[7,-15],[10,-12],[-4,-13],[5,-14],[9,-9]])P.r(a,y+b,2,1,HD);
+  P.o(-4,y-10,11,10,SK);P.r(-3,y-1,9,1,'#a86c42');P.r(-4,y-11,3,3,H).r(0,y-11,3,2,H).r(4,y-11,3,3,H);
+  P.r(0,y-6,2,2,DK);if(f.w)P.r(4,y-5,2,1,HD);else P.r(4,y-6,2,2,DK);
+  P.r(0,y-3,5,2,M);P.r(1,y-3,3,1,'#ffffff');
+}};
 /* companions. w: 1 biting / shooting */
 CAST.hound={box:[34,24,15,21],draw(P,f){
   const B=bobOf(f),fu='#a8744a',fd='#8a5a38',X=f.w?3:0,a=f.m?S2(f.p):0;
@@ -3124,7 +3145,7 @@ function promptFor(o){
   if(o.door&&o.vault&&G.hid)return {l1:'['+key+'] Enter the sealed chapel',l2:'Cold air, and the smell of old candles. You can return'};
   if(o.door&&o.vault)return {l1:'['+key+'] Enter the hidden vault',l2:'A secret passage. You can return afterwards'};
   if(o.b)return G.pz.type==='rune'?{l1:'['+key+'] Touch the brazier',l2:'Repeat the pattern  '+G.pz.pos+'/'+G.pz.seq.length}:{l1:'['+key+'] Open this chest',l2:'A wrong choice wakes the Great Mimic'};
-  if(o.door)return {l1:'['+key+'] Visit the merchant',l2:'Optional. You can return to the hall afterwards'};
+  if(o.door)return {l1:'['+key+"] Visit OJ's shop",l2:'Optional. You can return to the hall afterwards'};
   if(o.ch)return {l1:'['+key+'] Open the secret chest',l2:'Something glitters inside'};
   if(o.crown)return {l1:'['+key+'] Pick up the crown',l2:'Break it, or wear it'};
   if(o.k){
@@ -4356,7 +4377,7 @@ function startRoom0(kind){
     placePlayer(d);
     G.doorOpen=true;G.wave=0;G.wavesTotal=1;
     if(rec.shopStock)putShops(rec.shopStock);else{eachSeat(()=>makeShop());rec.shopStock=getShops();}
-    G.banner={t:2.2,max:2.2,title:'The Merchant',sub:'Spend your gold'};
+    G.banner={t:2.2,max:2.2,title:"OJ's Shop",sub:'Spend your gold'};
     sfx('door');
     return;
   }
@@ -6541,7 +6562,7 @@ function update(dt){
         }
         if(G.pz&&G.pz.phase==='boss'){G.pz.phase='input';G.banner={t:2.4,max:2.4,title:'The mimic is dead',sub:'The true chest is still here'};return;}
         if(anyHurt()&&Math.random()<0.4*D.heal)G.pickups.push({x:W/2,y:H/2,t:0});
-        if(!bossRoom()||G.shopSide!=null||G.exits.length>1)G.banner={t:1.8,max:1.8,title:'Hall cleared',sub:G.exits.length>1?'Two doors lead on. Choose your path':G.shopSide!=null?'A merchant waits behind the '+SIDEN[G.shopSide]+' door':'The gate is open'};
+        if(!bossRoom()||G.shopSide!=null||G.exits.length>1)G.banner={t:1.8,max:1.8,title:'Hall cleared',sub:G.exits.length>1?'Two doors lead on. Choose your path':G.shopSide!=null?'OJ waits behind the '+SIDEN[G.shopSide]+' door':'The gate is open'};
       }
     }
   }else if(G.kind==='shop'){
@@ -7386,8 +7407,8 @@ function drawShop(){
   px(120,100,240,3,'#9a6a3a');px(120,103,240,12,'#27345e');px(120,103,240,1,'#4a5f9a');
   px(120,115,240,5,'#3a2412');px(120,115,240,1,'#6a4526');
   for(let x=122;x<360;x+=6)px(x,115,2,2,'#f2c14e');
-  shadow(W/2,166,16);
-  put(castFrame('merchant',{p:Math.floor(G.clock*4)%NFR}),W/4,84,false,false);
+  shadow(W/2,166,36);
+  put(castFrame('oj',{p:Math.floor(G.clock*6)%NFR,w:G.clock%6<.5?1:0}),W/4,84,false,false);
   drawShopItems();
 }
 function drawCampfire(t,cx){
